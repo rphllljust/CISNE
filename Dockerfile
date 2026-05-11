@@ -16,8 +16,10 @@ RUN npm prune --omit=dev
 
 FROM deps AS migrator
 COPY prisma ./prisma
+COPY scripts/deploy/prisma-migrate-safe.sh ./scripts/deploy/prisma-migrate-safe.sh
+RUN chmod +x ./scripts/deploy/prisma-migrate-safe.sh
 RUN npx prisma generate
-CMD ["npx", "prisma", "migrate", "deploy"]
+CMD ["sh", "./scripts/deploy/prisma-migrate-safe.sh"]
 
 FROM node:22-alpine AS runner
 WORKDIR /app
