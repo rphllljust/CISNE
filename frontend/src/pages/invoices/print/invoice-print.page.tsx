@@ -76,9 +76,9 @@ export function InvoicePrintPage(): React.JSX.Element {
       <div className="invoice-print-container">
         <NFSeModel
           ref={printRef}
-          invoiceNumber={invoice.invoiceNumber}
+          invoiceNumber={String(invoice.invoiceNumber)}
           series="A"
-          issueDate={invoice.issuedAt ? new Date(invoice.issuedAt) : new Date()}
+          issueDate={invoice.issueDate ? new Date(invoice.issueDate) : new Date()}
           accessKey="1122 3344 5566 7788 9900 1122 3344 5566 7788 9900 1122"
           issuer={{
             name: 'Cisne Rondonia Comercio e Servicos Ltda',
@@ -101,15 +101,15 @@ export function InvoicePrintPage(): React.JSX.Element {
               description: serviceOrder?.title ?? 'Servico prestado',
               quantity: 1,
               unit: 'UN',
-              unitPrice: invoice.subtotal,
-              total: invoice.subtotal
+              unitPrice: invoice.grossAmount,
+              total: invoice.grossAmount
             }
           ]}
-          subtotal={invoice.subtotal}
-          discount={invoice.discount}
-          tax={invoice.tax}
-          total={invoice.total}
-          notes={invoice.notes}
+          subtotal={invoice.grossAmount}
+          discount={invoice.discountAmount}
+          tax={invoice.taxAmount}
+          total={invoice.netAmount}
+          notes={invoice.description ?? undefined}
           transport={{}}
         />
       </div>

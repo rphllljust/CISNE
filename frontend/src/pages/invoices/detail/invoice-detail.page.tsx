@@ -74,11 +74,11 @@ export function InvoiceDetailPage(): React.JSX.Element {
             items={[
               { label: 'Painel', to: appRoutes.dashboard },
               { label: 'Notas Fiscais', to: appRoutes.invoices },
-              { label: invoice.invoiceNumber }
+              { label: String(invoice.invoiceNumber) }
             ]}
           />
         }
-        title={invoice.invoiceNumber}
+        title={String(invoice.invoiceNumber)}
         subtitle={`Ordem de Servico #${invoice.serviceOrder?.orderNumber ?? '-'} - ${invoice.client?.name ?? '-'}`}
         actions={
           <div style={{ display: 'flex', gap: '0.5rem' }}>

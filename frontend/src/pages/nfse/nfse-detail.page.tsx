@@ -229,36 +229,36 @@ export default function NfseDetailPage() {
               </span>
             </div>
             <div className="pt-3 space-y-2 border-t text-sm">
-              {nfse.retencaoIrrf > 0 && (
+              {(nfse.retencaoIrrf ?? 0) > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">IRRF</span>
                   <span>
                     -{new Intl.NumberFormat('pt-BR', {
                       style: 'currency',
                       currency: 'BRL'
-                    }).format(nfse.retencaoIrrf)}
+                    }).format(nfse.retencaoIrrf ?? 0)}
                   </span>
                 </div>
               )}
-              {nfse.retencaoPis > 0 && (
+              {(nfse.retencaoPis ?? 0) > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">PIS</span>
                   <span>
                     -{new Intl.NumberFormat('pt-BR', {
                       style: 'currency',
                       currency: 'BRL'
-                    }).format(nfse.retencaoPis)}
+                    }).format(nfse.retencaoPis ?? 0)}
                   </span>
                 </div>
               )}
-              {nfse.retencaoCofins > 0 && (
+              {(nfse.retencaoCofins ?? 0) > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">COFINS</span>
                   <span>
                     -{new Intl.NumberFormat('pt-BR', {
                       style: 'currency',
                       currency: 'BRL'
-                    }).format(nfse.retencaoCofins)}
+                    }).format(nfse.retencaoCofins ?? 0)}
                   </span>
                 </div>
               )}

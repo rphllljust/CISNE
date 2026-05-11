@@ -1,5 +1,4 @@
-﻿import { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+﻿import { useQuery, useMutation } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import { httpClient } from '@/shared/api/http-client';
@@ -208,4 +207,5 @@ export default function NfseEmitPage() {
     </section>
   );
 }
+
 
