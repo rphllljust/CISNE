@@ -3,7 +3,7 @@ export interface JwtUserPayload {
   email: string;
   fullName: string;
   status: string;
-  mustChangePassword?: boolean;
+  mustChangePassword: boolean;
   roles: string[];
   permissions: string[];
 }

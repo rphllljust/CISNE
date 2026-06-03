@@ -206,6 +206,7 @@ export class PortalService {
       email: user.email,
       fullName: user.fullName,
       status: user.status,
+      mustChangePassword: user.mustChangePassword,
       roles: ['CLIENT'],
       permissions: []
     };

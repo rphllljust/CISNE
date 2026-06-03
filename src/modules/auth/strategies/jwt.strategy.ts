@@ -48,6 +48,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: user.email,
       fullName: user.fullName,
       status: user.status,
+      mustChangePassword: user.mustChangePassword,
       roles: user.userRoles.map((userRole) => userRole.role.name),
       permissions: [
         ...new Set(
