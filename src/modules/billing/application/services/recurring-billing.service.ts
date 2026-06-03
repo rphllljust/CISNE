@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
+
 import { PrismaService } from '@/infrastructure/prisma/prisma.service';
-import { NfseService } from '@/modules/nfse/application/services/nfse.service';
 import { AuditService } from '@/modules/audit/application/services/audit.service';
+import { NfseService } from '@/modules/nfse/application/services/nfse.service';
 
 const SYSTEM_ACTOR = { sub: 'SYSTEM_BILLING', email: 'system@oms.local', roles: ['SUPER_ADMIN'] };
 
@@ -147,7 +148,7 @@ export class RecurringBillingService {
     mesDoAno?: number
   ): Date {
     const hoje = new Date();
-    let proxima = new Date(hoje);
+    const proxima = new Date(hoje);
 
     switch (frequencia) {
       case 'MONTHLY':

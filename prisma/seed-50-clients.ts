@@ -5,6 +5,7 @@ import {
   ServiceOrderStatus
 } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+
 import { validateInitialPassword } from './seed-password-policy';
 
 const prisma = new PrismaClient();

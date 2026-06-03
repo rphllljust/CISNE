@@ -1,5 +1,6 @@
 // Validador de NFS-e conforme padrões SEFAZ e LC 116/2003
 import { Injectable } from '@nestjs/common';
+
 import type { NfseEntity, NfseValidacao } from '../entities/nfse.entity';
 
 @Injectable()
@@ -143,7 +144,7 @@ export class NfseValidatorService {
 
     let tamanho = cnpj.length - 2;
     let numeros = cnpj.substring(0, tamanho);
-    let digitos = cnpj.substring(tamanho);
+    const digitos = cnpj.substring(tamanho);
     let soma = 0;
     let pos = 0;
 

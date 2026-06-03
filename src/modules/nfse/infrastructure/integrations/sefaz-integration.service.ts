@@ -1,8 +1,8 @@
 // Integração com SEFAZ via webservice SOAP/REST
 // Conforme ABRASF (Associação Brasileira de Emissores de RPS e Nota Fiscal Eletrônica)
+import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 
 export interface SefazResponse {

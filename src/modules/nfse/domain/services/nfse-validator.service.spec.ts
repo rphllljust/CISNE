@@ -1,5 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+
 import { NfseValidatorService } from './nfse-validator.service';
 
 describe('NfseValidatorService', () => {

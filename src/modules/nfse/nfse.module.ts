@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
+import { Module } from '@nestjs/common';
 
 import { AuditModule } from '../audit/audit.module';
+
 import { NfseService } from './application/services/nfse.service';
 import { ServiceCodeSyncService } from './application/services/service-code-sync.service';
 import { NfseValidatorService } from './domain/services/nfse-validator.service';

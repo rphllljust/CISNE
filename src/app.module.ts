@@ -4,23 +4,25 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 
-import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { AuthThrottlerGuard } from './common/guards/auth-throttler.guard';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
 import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { AssetsModule } from './modules/assets/assets.module';
-import { DocumentAutomationModule } from './modules/document-automation/document-automation.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BillingModule } from './modules/billing/billing.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { DispatchModule } from './modules/dispatch/dispatch.module';
+import { DocumentAutomationModule } from './modules/document-automation/document-automation.module';
 import { HealthModule } from './modules/health/health.module';
 import { InvoicesModule } from './modules/invoices/invoices.module';
 import { ItsmModule } from './modules/itsm/itsm.module';
 import { KnowledgeBaseModule } from './modules/knowledge-base/knowledge-base.module';
+import { NfseModule } from './modules/nfse/nfse.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { OperationsToolsModule } from './modules/operations-tools/operations-tools.module';
 import { PortalModule } from './modules/portal/portal.module';
@@ -29,8 +31,6 @@ import { ServiceOrdersModule } from './modules/service-orders/service-orders.mod
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { UsersModule } from './modules/users/users.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
-import { NfseModule } from './modules/nfse/nfse.module';
-import { BillingModule } from './modules/billing/billing.module';
 
 @Module({
   imports: [

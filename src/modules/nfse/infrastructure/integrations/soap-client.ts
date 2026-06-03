@@ -1,5 +1,5 @@
 // Cliente SOAP para integração com SEFAZ
-import { HttpService } from '@nestjs/axios';
+import type { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 
 export interface SoapRequest {

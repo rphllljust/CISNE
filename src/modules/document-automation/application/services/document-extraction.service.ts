@@ -246,7 +246,7 @@ export class DocumentExtractionService {
     }
 
     // Resolver cliente existente
-    let clientId = extracted.clientEmail || extracted.clientPhone
+    const clientId = extracted.clientEmail || extracted.clientPhone
       ? (await this.prisma.client.findFirst({
           where: {
             deletedAt: null,

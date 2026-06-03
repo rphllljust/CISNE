@@ -1,5 +1,6 @@
 import { PrismaClient, Priority, ServiceOrderStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+
 import { validateInitialPassword } from './seed-password-policy';
 
 

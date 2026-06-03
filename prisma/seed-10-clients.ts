@@ -1,6 +1,7 @@
 import { PrismaClient, Priority, ServiceOrderStatus, InvoiceStatus } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import * as bcrypt from 'bcrypt';
+
 import { validateInitialPassword } from './seed-password-policy';
 
 const prisma = new PrismaClient();
