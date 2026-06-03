@@ -69,9 +69,9 @@ export default function ContractsListPage() {
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold">Contratos</h1>
-          <p className="text-muted-foreground mt-2">Gerencie contratos recorrentes e faturamento automatico</p>
+          <p className="text-muted-foreground mt-2">Gerencie contratos recorrentes e faturamento automático</p>
         </div>
-        <Button onClick={() => void navigate('/contracts/new')}>
+        <Button onClick={() => navigate('/contracts/new')}>
           <Plus className="mr-2" size={16} />
           Novo Contrato
         </Button>
@@ -86,7 +86,7 @@ export default function ContractsListPage() {
             <div className="flex-1 relative">
               <Search className="absolute left-2 top-2.5 text-muted-foreground" size={18} />
               <Input
-                placeholder="Buscar por codigo, titulo ou cliente..."
+                placeholder="Buscar por código, título ou cliente..."
                 value={search}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
                 className="pl-8"
@@ -121,7 +121,7 @@ export default function ContractsListPage() {
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold">{contract.title}</h3>
-                      <p className="text-sm text-muted-foreground">Codigo: {contract.code}</p>
+                      <p className="text-sm text-muted-foreground">Código: {contract.code}</p>
                     </div>
                     <Badge className={status.color}>{status.label}</Badge>
                   </div>
@@ -133,7 +133,7 @@ export default function ContractsListPage() {
                     </div>
                     {frequency && (
                       <div>
-                        <p className="text-muted-foreground mb-1">Frequencia</p>
+                        <p className="text-muted-foreground mb-1">Frequência</p>
                         <p className="font-medium">{frequency}</p>
                       </div>
                     )}
@@ -145,7 +145,7 @@ export default function ContractsListPage() {
                     )}
                     {contract.nextBillingDate && (
                       <div>
-                        <p className="text-muted-foreground mb-1 flex items-center"><Calendar size={14} className="mr-1" />Proximo faturamento</p>
+                        <p className="text-muted-foreground mb-1 flex items-center"><Calendar size={14} className="mr-1" />Próximo faturamento</p>
                         <div className="flex items-center gap-2">
                           {isToday && <CheckCircle size={14} className="text-green-600" />}
                           <p className={`font-medium ${isToday ? 'text-green-600' : ''}`}>{new Date(contract.nextBillingDate).toLocaleDateString('pt-BR')}</p>
@@ -162,7 +162,7 @@ export default function ContractsListPage() {
         <Card className="text-center py-12">
           <CardContent>
             <p className="text-muted-foreground mb-4">Nenhum contrato encontrado</p>
-            <Button onClick={() => void navigate('/contracts/new')}>
+            <Button onClick={() => navigate('/contracts/new')}>
               <Plus className="mr-2" size={16} />
               Criar novo contrato
             </Button>
