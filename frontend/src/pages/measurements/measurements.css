@@ -1,0 +1,293 @@
+.measurements-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.measurements-filters {
+  margin-top: 1rem;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 1rem;
+  align-items: end;
+}
+
+@media (max-width: 768px) {
+  .filter-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filter-input {
+  width: 100%;
+}
+
+.measurements-table {
+  overflow-x: auto;
+}
+
+.measurements-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.measurements-table thead {
+  background: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.measurements-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.875rem;
+}
+
+.measurements-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+  color: #111827;
+}
+
+.measurements-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.action-btn {
+  padding: 0.5rem;
+  border: none;
+  background: #e5e7eb;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  background: #d1d5db;
+  color: #111827;
+}
+
+.action-btn.send:hover {
+  background: #3b82f6;
+  color: white;
+}
+
+.action-btn.delete:hover {
+  background: #ef4444;
+  color: white;
+}
+
+/* Detail page */
+.measurement-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.header-with-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.back-button {
+  padding: 0.5rem;
+  border: none;
+  background: #e5e7eb;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.back-button:hover {
+  background: #d1d5db;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.status-card,
+.values-card {
+  padding: 1.5rem;
+}
+
+.status-info {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.status-badge {
+  display: flex;
+}
+
+.status-details {
+  flex: 1;
+}
+
+.status-details .label {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0.5rem 0 0;
+}
+
+.status-details .label:first-child {
+  margin-top: 0;
+}
+
+.status-details .value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.status-details .mt-4 {
+  margin-top: 1rem;
+}
+
+.value-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.value-row:last-child {
+  border-bottom: none;
+}
+
+.value-row .label {
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.value-row .value {
+  font-weight: 600;
+  font-family: 'Monaco', 'Courier New', monospace;
+  color: #111827;
+}
+
+.value-row .value.approved {
+  color: #059669;
+}
+
+.value-row .value.gloss {
+  color: #dc2626;
+}
+
+.items-card {
+  padding: 1.5rem;
+}
+
+.card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  color: #111827;
+}
+
+.items-table {
+  overflow-x: auto;
+}
+
+.items-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.items-table thead {
+  background: #f9fafb;
+}
+
+.items-table th {
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.875rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.items-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  color: #111827;
+}
+
+.items-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.items-table .text-right {
+  text-align: right;
+}
+
+.items-table .font-mono {
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.actions-card {
+  padding: 1.5rem;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+/* Dialogs */
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.dialog-content p {
+  margin: 0;
+  color: #111827;
+}
+
+.dialog-content .text-sm {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.dialog-content .mt-2 {
+  margin-top: 0.5rem;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
