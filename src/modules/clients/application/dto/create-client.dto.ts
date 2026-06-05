@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ClientType } from '@prisma/client';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
@@ -11,6 +11,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  ValidateIf,
   ValidateNested
 } from 'class-validator';
 
@@ -81,8 +82,7 @@ class CreateClientContractDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @ValidateIf((obj) => obj.slaId !== undefined && obj.slaId !== null && obj.slaId !== '')
   @IsUUID()
   slaId?: string;
 

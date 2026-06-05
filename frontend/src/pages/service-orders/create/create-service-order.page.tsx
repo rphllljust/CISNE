@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -31,6 +31,13 @@ import {
   resolveSectorFromCategoryName,
   serviceOrderSectorNames
 } from '../service-order-taxonomy';
+import {
+  attachmentCategoryOptions,
+  attachmentDraftsToPayload,
+  createAttachmentDraft,
+  formatAttachmentSize,
+  type AttachmentDraft
+} from '../service-order-attachments';
 import '../../pages.css';
 
 const createServiceOrderSchema = z.object({
@@ -76,6 +83,8 @@ export function CreateServiceOrderPage(): React.JSX.Element {
   const serviceTypeGroups = useMemo(() => groupServiceTypesByCategory(catalogQuery.data), [catalogQuery.data]);
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [dynamicValues, setDynamicValues] = useState<Record<string, string>>({});
+  const [attachmentDrafts, setAttachmentDrafts] = useState<AttachmentDraft[]>([]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     register,
@@ -133,6 +142,7 @@ export function CreateServiceOrderPage(): React.JSX.Element {
         estimatedValue: toNumber(values.estimatedValue),
         scheduledStartAt: toIso(values.scheduledStartAt),
         scheduledEndAt: toIso(values.scheduledEndAt),
+        attachments: attachmentDraftsToPayload(attachmentDrafts),
         dynamicFields: dynamicValues,
         internalNotes: dynamicValues.internalNotes,
         customerNotes: dynamicValues.customerNotes
@@ -318,6 +328,103 @@ export function CreateServiceOrderPage(): React.JSX.Element {
                 { value: 'nao', label: 'Nao' }
               ]}
             />
+          </div>
+
+          <hr className="section-divider" />
+
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+              <div>
+                <p className="detail-field-label" style={{ marginBottom: 4 }}>
+                  Anexos
+                </p>
+                <p style={{ margin: 0, color: 'var(--text-soft)', fontSize: '0.82rem' }}>
+                  Selecione arquivos para registrar os metadados do anexo junto com a OS.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Adicionar arquivos
+              </Button>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              hidden
+              onChange={(event) => {
+                const files = Array.from(event.target.files ?? []);
+                if (!files.length) {
+                  return;
+                }
+
+                setAttachmentDrafts((current) => [...current, ...files.map(createAttachmentDraft)]);
+                event.target.value = '';
+              }}
+            />
+            <div style={{ display: 'grid', gap: 10 }}>
+              {attachmentDrafts.length === 0 ? (
+                <div className="empty-state" style={{ padding: '14px 16px' }}>
+                  Nenhum anexo selecionado.
+                </div>
+              ) : (
+                attachmentDrafts.map((attachment) => (
+                  <div
+                    key={attachment.id}
+                    style={{
+                      display: 'grid',
+                      gap: 10,
+                      padding: 14,
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 14,
+                      background: 'var(--surface-elevated)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                      <div>
+                        <strong>{attachment.originalFileName}</strong>
+                        <p style={{ margin: '4px 0 0', color: 'var(--text-soft)', fontSize: '0.78rem' }}>
+                          {attachment.mimeType} • {formatAttachmentSize(attachment.sizeBytes)}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          setAttachmentDrafts((current) => current.filter((item) => item.id !== attachment.id))
+                        }
+                      >
+                        Remover
+                      </Button>
+                    </div>
+                    <div className="inline-form">
+                      <Select
+                        label="Categoria"
+                        value={attachment.category}
+                        onChange={(event) =>
+                          setAttachmentDrafts((current) =>
+                            current.map((item) =>
+                              item.id === attachment.id
+                                ? { ...item, category: event.target.value as AttachmentDraft['category'] }
+                                : item
+                            )
+                          )
+                        }
+                        options={attachmentCategoryOptions.map((option) => ({
+                          value: option.value,
+                          label: option.label
+                        }))}
+                      />
+                      <Input label="Storage path" value={attachment.storagePath} readOnly />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
 
           <hr className="section-divider" />

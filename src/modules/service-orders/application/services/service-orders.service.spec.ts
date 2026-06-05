@@ -55,18 +55,17 @@ describe('ServiceOrdersService notification regression', () => {
         phone: '65999990000',
         mobile: null,
         contactName: null,
-        addresses: []
+        city: null,
+        state: null
       },
       serviceType: {
         id: 'service-type-1',
         code: 'ST-1',
         name: 'Servico Teste',
-        subcategory: null,
-        category: {
-          id: 'category-1',
-          code: 'CAT',
-          name: 'Categoria'
-        }
+        categoryId: 'category-1',
+        categoryCode: 'CAT',
+        categoryName: 'Categoria',
+        subcategory: null
       },
       assignedTeam: null,
       assignedTechnician: null,

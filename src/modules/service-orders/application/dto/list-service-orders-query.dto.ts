@@ -5,6 +5,9 @@ import { IsBoolean, IsDateString, IsEnum, IsOptional, IsString, IsUUID } from 'c
 
 import { PaginationQueryDto } from '../../../../common/dto/pagination-query.dto';
 
+const normalizeOptionalUuid = ({ value }: { value: unknown }): string | undefined =>
+  value === '' || value === null ? undefined : (value as string);
+
 export class ListServiceOrdersQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: ServiceOrderStatus })
   @IsOptional()
@@ -18,33 +21,25 @@ export class ListServiceOrdersQueryDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   clientId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   assignedTeamId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   assignedTechnicianId?: string;
 
@@ -69,7 +64,7 @@ export class ListServiceOrdersQueryDto extends PaginationQueryDto {
   state?: string;
 
   @ApiPropertyOptional()
-  @Transform(({ value }) => value === 'true')
+  @Transform(({ value }) => value === 'true' || value === true)
   @IsOptional()
   @IsBoolean()
   slaBreached?: boolean;

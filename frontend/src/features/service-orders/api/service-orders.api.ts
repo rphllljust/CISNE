@@ -5,6 +5,17 @@ import { httpClient } from '@/shared/api/http-client';
 import type { PaginatedResult } from '@/shared/types/pagination';
 import { queryKeys } from '@/shared/constants/query-keys';
 
+export type ServiceOrderAttachmentCategory = 'BEFORE' | 'AFTER' | 'DOCUMENT' | 'SIGNATURE' | 'OTHER';
+
+export interface ServiceOrderAttachmentInput {
+  fileName: string;
+  originalFileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  storagePath: string;
+  category?: ServiceOrderAttachmentCategory;
+}
+
 export interface ServiceOrderCatalogResponse {
   categories: Array<{
     id: string;
@@ -69,6 +80,7 @@ export interface CreateServiceOrderInput {
   scheduledEndAt?: string;
   internalNotes?: string;
   customerNotes?: string;
+  attachments?: ServiceOrderAttachmentInput[];
   dynamicFields?: Record<string, unknown>;
 }
 
@@ -85,6 +97,7 @@ export interface UpdateServiceOrderInput {
   scheduledEndAt?: string;
   internalNotes?: string;
   customerNotes?: string;
+  attachments?: ServiceOrderAttachmentInput[];
   dynamicFields?: Record<string, unknown>;
 }
 

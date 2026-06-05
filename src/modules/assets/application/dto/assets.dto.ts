@@ -6,7 +6,7 @@ import {
   AssetStatus,
   InventoryTransactionType
 } from '@prisma/client';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
@@ -17,7 +17,8 @@ import {
   IsString,
   IsUUID,
   MaxLength,
-  Min
+  Min,
+  ValidateIf
 } from 'class-validator';
 
 import { PaginationQueryDto } from '../../../../common/dto/pagination-query.dto';
@@ -98,8 +99,7 @@ export class CreateAssetDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @ValidateIf((obj) => obj.supplierId !== undefined && obj.supplierId !== null && obj.supplierId !== '')
   @IsUUID()
   supplierId?: string;
 
@@ -213,8 +213,7 @@ export class UpdateAssetDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @ValidateIf((obj) => obj.supplierId !== undefined && obj.supplierId !== null && obj.supplierId !== '')
   @IsUUID()
   supplierId?: string;
 
@@ -268,8 +267,7 @@ export class ListAssetsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @ValidateIf((obj) => obj.supplierId !== undefined && obj.supplierId !== null && obj.supplierId !== '')
   @IsUUID()
   supplierId?: string;
 

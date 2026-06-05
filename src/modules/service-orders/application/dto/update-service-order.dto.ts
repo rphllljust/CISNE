@@ -1,36 +1,39 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Priority } from '@prisma/client';
-import { Type } from 'class-transformer';
-import { IsDateString, IsEnum, IsNumber, IsObject, IsOptional, IsString, IsUUID } from 'class-validator';
+import { AttachmentCategory, Priority } from '@prisma/client';
+import { Transform, Type } from 'class-transformer';
+import { IsArray, IsDateString, IsEnum, IsNumber, IsObject, IsOptional, IsString, IsUUID, ValidateNested } from 'class-validator';
+
+const normalizeOptionalUuid = ({ value }: { value: unknown }): string | undefined =>
+  value === '' || value === null ? undefined : (value as string);
 
 export class UpdateServiceOrderDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   clientId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   assignedTeamId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   assignedTechnicianId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   locationAddressId?: string;
 
@@ -93,4 +96,39 @@ export class UpdateServiceOrderDto {
   @IsOptional()
   @IsObject()
   dynamicFields?: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: [Object] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ServiceOrderAttachmentInputDto)
+  attachments?: ServiceOrderAttachmentInputDto[];
+}
+
+class ServiceOrderAttachmentInputDto {
+  @ApiPropertyOptional()
+  @IsString()
+  fileName!: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  originalFileName!: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  mimeType!: string;
+
+  @ApiPropertyOptional({ example: 1240000 })
+  @Type(() => Number)
+  @IsNumber()
+  sizeBytes!: number;
+
+  @ApiPropertyOptional()
+  @IsString()
+  storagePath!: string;
+
+  @ApiPropertyOptional({ enum: AttachmentCategory })
+  @IsOptional()
+  @IsEnum(AttachmentCategory)
+  category?: AttachmentCategory;
 }

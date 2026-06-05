@@ -1,9 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsOptional, IsString, IsUUID, IsNotEmpty, Transform } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsDateString, IsOptional, IsString, IsUUID } from 'class-validator';
+
+const normalizeOptionalUuid = ({ value }: { value: unknown }): string | undefined =>
+  value === '' || value === null ? undefined : (value as string);
 
 export class ScheduleServiceOrderDto {
   @ApiProperty({ format: 'uuid' })
-  @IsNotEmpty()
   @IsUUID()
   serviceOrderId!: string;
 
@@ -17,26 +20,26 @@ export class ScheduleServiceOrderDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' ? null : value))
-  @IsUUID('4', { each: false, message: 'teamId must be a valid UUID' })
+  @Transform(normalizeOptionalUuid)
+  @IsUUID()
   teamId?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' ? null : value))
-  @IsUUID('4', { each: false, message: 'technicianId must be a valid UUID' })
+  @Transform(normalizeOptionalUuid)
+  @IsUUID()
   technicianId?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' ? null : value))
-  @IsUUID('4', { each: false, message: 'vehicleId must be a valid UUID' })
+  @Transform(normalizeOptionalUuid)
+  @IsUUID()
   vehicleId?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' ? null : value))
-  @IsUUID('4', { each: false, message: 'driverId must be a valid UUID' })
+  @Transform(normalizeOptionalUuid)
+  @IsUUID()
   driverId?: string | null;
 
   @ApiPropertyOptional({ format: 'date-time' })
@@ -56,8 +59,7 @@ export class ScheduleServiceOrderDto {
 
   @ApiPropertyOptional({ format: 'uuid', description: 'Id do agendamento anterior, em caso de reagendamento' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   rescheduledFromId?: string;
 }

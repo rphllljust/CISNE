@@ -1,16 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Priority, ServiceOrderStatus } from '@prisma/client';
-import { Type } from 'class-transformer';
-import {
-  IsBoolean,
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Max,
-  Min
-} from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
+
+const normalizeOptionalUuid = ({ value }: { value: unknown }): string | undefined =>
+  value === '' || value === null ? undefined : (value as string);
 
 export class CreateServiceOrderTemplateDto {
   @ApiProperty()
@@ -48,8 +42,7 @@ export class CreateServiceOrderTemplateDto {
 export class ListServiceOrderTemplateQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId?: string;
 
@@ -66,8 +59,7 @@ export class CreateServiceOrderClassificationRuleDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId?: string;
 
@@ -77,7 +69,7 @@ export class CreateServiceOrderClassificationRuleDto {
   requesterRole?: string;
 
   @ApiProperty({
-    description: 'Palavras-chave separadas por vírgula. Ex.: queda energia,disjuntor'
+    description: 'Palavras-chave separadas por virgula. Ex.: queda energia,disjuntor'
   })
   @IsString()
   keywordPattern!: string;
@@ -113,8 +105,7 @@ export class CreateServiceOrderClassificationRuleDto {
 export class ListServiceOrderClassificationRuleQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId?: string;
 
@@ -127,8 +118,7 @@ export class ListServiceOrderClassificationRuleQueryDto {
 export class CreateWorkflowTransitionDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId?: string;
 
@@ -171,8 +161,7 @@ export class CreateWorkflowTransitionDto {
 export class ListWorkflowTransitionQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId?: string;
 
@@ -189,8 +178,7 @@ export class ListWorkflowTransitionQueryDto {
 
 export class UpsertDynamicFieldSchemaDto {
   @ApiProperty({ format: 'uuid' })
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId!: string;
 
@@ -229,8 +217,7 @@ export class UpsertDynamicFieldSchemaDto {
 
 export class ListDynamicFieldSchemaQueryDto {
   @ApiProperty({ format: 'uuid' })
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @Transform(normalizeOptionalUuid)
   @IsUUID()
   serviceTypeId!: string;
 

@@ -450,6 +450,10 @@ export class ServiceOrdersService {
       await this.replaceDynamicFields(id, dto.dynamicFields);
     }
 
+    if (dto.attachments?.length) {
+      await this.appendAttachments(id, actor.sub, dto.attachments);
+    }
+
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SERVICE_ORDER_UPDATED',
@@ -464,6 +468,10 @@ export class ServiceOrdersService {
         priority: updated.priority
       }
     });
+
+    if (dto.dynamicFields || dto.attachments?.length) {
+      return this.findById(id);
+    }
 
     return updated;
   }
@@ -490,6 +498,14 @@ export class ServiceOrdersService {
         estimatedValue: current.estimatedValue ? Number(current.estimatedValue) : undefined,
         internalNotes: current.internalNotes ?? undefined,
         customerNotes: current.customerNotes ?? undefined,
+        attachments: current.attachments.map((attachment) => ({
+          fileName: attachment.fileName,
+          originalFileName: attachment.originalFileName,
+          mimeType: attachment.mimeType,
+          sizeBytes: attachment.sizeBytes,
+          storagePath: attachment.storagePath,
+          category: attachment.category as AttachmentCategory
+        })),
         dynamicFields,
         scheduledStartAt: undefined,
         scheduledEndAt: undefined,
@@ -1534,19 +1550,40 @@ export class ServiceOrdersService {
     }
 
     if (input.attachments?.length) {
-      await this.prisma.attachment.createMany({
-        data: input.attachments.map((attachment) => ({
-          serviceOrderId,
-          uploaderId: input.actorId,
-          fileName: attachment.fileName,
-          originalFileName: attachment.originalFileName,
-          mimeType: attachment.mimeType,
-          sizeBytes: Math.floor(attachment.sizeBytes),
-          storagePath: attachment.storagePath,
-          category: attachment.category ?? AttachmentCategory.DOCUMENT
-        }))
-      });
+      await this.appendAttachments(serviceOrderId, input.actorId, input.attachments);
     }
+  }
+
+  private async appendAttachments(
+    serviceOrderId: string,
+    actorId: string,
+    attachments?: Array<{
+      fileName: string;
+      originalFileName: string;
+      mimeType: string;
+      sizeBytes: number;
+      storagePath: string;
+      category?: AttachmentCategory;
+    }>
+  ): Promise<void> {
+    if (!attachments?.length) {
+      return;
+    }
+
+    this.validateAttachments(attachments);
+
+    await this.prisma.attachment.createMany({
+      data: attachments.map((attachment) => ({
+        serviceOrderId,
+        uploaderId: actorId,
+        fileName: attachment.fileName,
+        originalFileName: attachment.originalFileName,
+        mimeType: attachment.mimeType,
+        sizeBytes: Math.floor(attachment.sizeBytes),
+        storagePath: attachment.storagePath,
+        category: attachment.category ?? AttachmentCategory.DOCUMENT
+      }))
+    });
   }
 
   /**
