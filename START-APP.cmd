@@ -24,7 +24,7 @@ if errorlevel 1 (
     echo ⚠️  AVISO: PostgreSQL não detectado na porta 5432
     echo.
     echo SOLUÇÃO:
-    echo 1. Docker: docker run -d --name postgres-oms -e POSTGRES_USER=postgres ^
+    echo 1. Docker: docker run -d --restart unless-stopped --name postgres-oms -e POSTGRES_USER=postgres ^
     echo            -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=oms -p 5432:5432 ^
     echo            postgres:15-alpine
     echo.

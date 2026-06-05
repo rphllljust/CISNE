@@ -102,9 +102,11 @@ if ($postgresRunning) {
         if ($containerExists) {
             Write-Host "  Iniciando container existente..." -ForegroundColor Yellow
             docker start postgres-oms 2>$null | Out-Null
+            docker update --restart unless-stopped postgres-oms 2>$null | Out-Null
         } else {
             Write-Host "  Criando novo container..." -ForegroundColor Yellow
             docker run -d `
+                --restart unless-stopped `
                 --name postgres-oms `
                 -e POSTGRES_USER=postgres `
                 -e POSTGRES_PASSWORD=postgres `

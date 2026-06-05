@@ -92,9 +92,11 @@ else
         if docker ps -a --format '{{.Names}}' | grep -q "^postgres-oms$"; then
             echo -e "  Iniciando container existente..."
             docker start postgres-oms 2>/dev/null || true
+            docker update --restart unless-stopped postgres-oms 2>/dev/null || true
         else
             echo -e "  Criando novo container..."
             docker run -d \
+                --restart unless-stopped \
                 --name postgres-oms \
                 -e POSTGRES_USER=postgres \
                 -e POSTGRES_PASSWORD=postgres \

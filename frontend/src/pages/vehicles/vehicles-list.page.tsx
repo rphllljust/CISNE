@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, Edit2, Trash2 } from 'lucide-react';
 
 import {
   PageHeader,
@@ -13,23 +13,52 @@ import {
   type ColumnDef,
   EmptyState,
   Modal,
+  Alert,
+  PageLoader,
 } from '@/shared/ui';
-
-interface Vehicle {
-  id: string;
-  placa: string;
-  anoModelo: number | null;
-  km: number | null;
-  status: string;
-}
+import { vehiclesApi, type Vehicle } from '@/features/vehicles/api/vehicles.api';
 
 export function VehiclesListPage() {
   const navigate = useNavigate();
-  const [vehicles] = useState<Vehicle[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    loadVehicles();
+  }, [statusFilter]);
+
+  const loadVehicles = async () => {
+    setLoading(true);
+    try {
+      const data = await vehiclesApi.list(statusFilter || undefined);
+      setVehicles(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao carregar veículos');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedVehicle) return;
+    setDeleting(true);
+    try {
+      await vehiclesApi.delete(selectedVehicle.id);
+      setVehicles(vehicles.filter(v => v.id !== selectedVehicle.id));
+      setShowDeleteDialog(false);
+      setSelectedVehicle(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao deletar veículo');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const statusOptions = [
     { value: '', label: 'Todos os status' },
@@ -70,7 +99,32 @@ export function VehiclesListPage() {
       title: 'Status',
       render: (row) => row.status,
     },
+    {
+      key: 'actions',
+      title: 'Ações',
+      render: (row) => (
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button
+            onClick={() => navigate(`/vehicles/${row.id}/edit`)}
+            style={{ padding: '0.5rem', cursor: 'pointer', border: 'none', background: 'none' }}
+          >
+            <Edit2 size={16} />
+          </button>
+          <button
+            onClick={() => {
+              setSelectedVehicle(row);
+              setShowDeleteDialog(true);
+            }}
+            style={{ padding: '0.5rem', cursor: 'pointer', border: 'none', background: 'none', color: 'red' }}
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
+      ),
+    },
   ];
+
+  if (loading) return <PageLoader />;
 
   return (
     <div>
@@ -84,6 +138,8 @@ export function VehiclesListPage() {
           Novo Veículo
         </Button>
       </div>
+
+      {error && <Alert variant="danger" title="Erro" message={error} />}
 
       <Card>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: '1rem' }}>

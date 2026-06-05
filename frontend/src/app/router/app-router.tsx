@@ -51,8 +51,14 @@ const ContractsListPage = lazy(() => import('@/pages/contracts/contracts-list.pa
 const MeasurementsListPage = lazy(() => import('@/pages/measurements/list/measurements-list.page').then((m) => ({ default: m.MeasurementsListPage })));
 const MeasurementDetailPage = lazy(() => import('@/pages/measurements/detail/measurements-detail.page').then((m) => ({ default: m.MeasurementDetailPage })));
 const VehiclesListPage = lazy(() => import('@/pages/vehicles/vehicles-list.page').then((m) => ({ default: m.VehiclesListPage })));
+const VehicleCreatePage = lazy(() => import('@/pages/vehicles/create/vehicle-create.page').then((m) => ({ default: m.VehicleCreatePage })));
+const VehicleEditPage = lazy(() => import('@/pages/vehicles/edit/vehicle-edit.page').then((m) => ({ default: m.VehicleEditPage })));
 const DriversListPage = lazy(() => import('@/pages/drivers/drivers-list.page').then((m) => ({ default: m.DriversListPage })));
+const DriverCreatePage = lazy(() => import('@/pages/drivers/create/driver-create.page').then((m) => ({ default: m.DriverCreatePage })));
+const DriverEditPage = lazy(() => import('@/pages/drivers/edit/driver-edit.page').then((m) => ({ default: m.DriverEditPage })));
 const CostsListPage = lazy(() => import('@/pages/costs/costs-list.page').then((m) => ({ default: m.CostsListPage })));
+const CostCreatePage = lazy(() => import('@/pages/costs/create/cost-create.page').then((m) => ({ default: m.CostCreatePage })));
+const CostEditPage = lazy(() => import('@/pages/costs/edit/cost-edit.page').then((m) => ({ default: m.CostEditPage })));
 const GlossListPage = lazy(() => import('@/pages/gloss/gloss-list.page').then((m) => ({ default: m.GlossListPage })));
 
 const NotFoundPage = lazy(() => import('@/pages/not-found.page').then((m) => ({ default: m.NotFoundPage })));
@@ -321,15 +327,39 @@ export const appRouter = createBrowserRouter([
             path: '/vehicles',
             element: <Lazy><VehiclesListPage /></Lazy>
           },
+          {
+            path: '/vehicles/create',
+            element: <Lazy><VehicleCreatePage /></Lazy>
+          },
+          {
+            path: '/vehicles/:id/edit',
+            element: <Lazy><VehicleEditPage /></Lazy>
+          },
           // FASE 1 - Drivers
           {
             path: '/drivers',
             element: <Lazy><DriversListPage /></Lazy>
           },
+          {
+            path: '/drivers/create',
+            element: <Lazy><DriverCreatePage /></Lazy>
+          },
+          {
+            path: '/drivers/:id/edit',
+            element: <Lazy><DriverEditPage /></Lazy>
+          },
           // FASE 1 - Costs
           {
             path: '/costs',
             element: <Lazy><CostsListPage /></Lazy>
+          },
+          {
+            path: '/costs/create',
+            element: <Lazy><CostCreatePage /></Lazy>
+          },
+          {
+            path: '/costs/:id/edit',
+            element: <Lazy><CostEditPage /></Lazy>
           },
           // FASE 1 - Gloss
           {
