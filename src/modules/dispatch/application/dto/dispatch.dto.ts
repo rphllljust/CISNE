@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsNumber,
@@ -7,7 +7,9 @@ import {
   IsString,
   IsUUID,
   Max,
-  Min
+
+  Min,
+  ValidateIf
 } from 'class-validator';
 
 export class UpdateTechnicianLocationDto {
@@ -54,8 +56,9 @@ export class OptimizeRouteDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+
+
+  @ValidateIf((obj) => obj.technicianId !== undefined && obj.technicianId !== null && obj.technicianId !== '')
   @IsUUID()
   technicianId?: string;
 
