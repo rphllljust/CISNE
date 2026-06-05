@@ -134,7 +134,7 @@ describe('ServiceOrdersService integration flows', () => {
       execute: jest.fn()
     } as unknown as TransitionServiceOrderStatusUseCase;
     const statusPolicyMock = {} as ServiceOrderStatusPolicy;
-    const prismaMock = {
+    const prismaMock: any = {
       serviceOrderTemplate: {
         findFirst: jest.fn().mockResolvedValue(null)
       },
@@ -301,10 +301,7 @@ describe('ServiceOrdersService integration flows', () => {
             storagePath: 'service-orders/contrato.pdf',
             category: 'DOCUMENT'
           }
-        ],
-        status: ServiceOrderStatus.OPEN,
-        openedAt: new Date('2026-06-04T21:00:00.000Z'),
-        createdById: actor.sub
+        ]
       },
       actor
     );
@@ -429,7 +426,7 @@ describe('ServiceOrdersService integration flows', () => {
   });
 
   it('duplicates a service order including dynamic fields and attachments metadata', async () => {
-    const { service, serviceOrdersRepositoryMock, currentOrder, createdOrder } = buildSut();
+    const { service, serviceOrdersRepositoryMock, prismaMock, currentOrder, createdOrder } = buildSut();
     serviceOrdersRepositoryMock.findById.mockResolvedValue(currentOrder);
     serviceOrdersRepositoryMock.create.mockResolvedValue(createdOrder);
 
@@ -439,10 +436,15 @@ describe('ServiceOrdersService integration flows', () => {
       expect.objectContaining({
         clientId: 'client-1',
         serviceTypeId: 'service-type-1',
-        title: 'OS teste - Copia',
-        attachments: [
+        title: 'OS teste - Copia'
+      })
+    );
+    expect(prismaMock.attachment.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [
           expect.objectContaining({
-            originalFileName: 'contrato.pdf'
+            originalFileName: 'contrato.pdf',
+            category: 'DOCUMENT'
           })
         ]
       })

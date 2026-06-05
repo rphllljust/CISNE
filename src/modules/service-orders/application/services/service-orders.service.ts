@@ -584,8 +584,8 @@ export class ServiceOrdersService {
 
     await this.serviceOrdersRepository.createSchedule({
       serviceOrderId: id,
-      teamId: dto.teamId,
-      technicianId: dto.technicianId,
+      teamId: dto.teamId ?? undefined,
+      technicianId: dto.technicianId ?? undefined,
       scheduledStart: new Date(dto.scheduledStart),
       scheduledEnd: new Date(dto.scheduledEnd),
       windowStart: dto.windowStart ? new Date(dto.windowStart) : undefined,

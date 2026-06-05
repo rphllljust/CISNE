@@ -88,24 +88,21 @@ export class ListInvoicesQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @ValidateIf((obj) => obj.clientId !== undefined && obj.clientId !== null && obj.clientId !== '')
   @IsUUID()
   clientId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @ValidateIf((obj) => obj.serviceOrderId !== undefined && obj.serviceOrderId !== null && obj.serviceOrderId !== '')
   @IsUUID()
   serviceOrderId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
+  @ValidateIf((obj) => obj.contractId !== undefined && obj.contractId !== null && obj.contractId !== '')
   @IsUUID()
   contractId?: string;
 

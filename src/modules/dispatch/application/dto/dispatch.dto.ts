@@ -7,7 +7,6 @@ import {
   IsString,
   IsUUID,
   Max,
-
   Min,
   ValidateIf
 } from 'class-validator';
@@ -56,8 +55,6 @@ export class OptimizeRouteDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-
-
   @ValidateIf((obj) => obj.technicianId !== undefined && obj.technicianId !== null && obj.technicianId !== '')
   @IsUUID()
   technicianId?: string;
