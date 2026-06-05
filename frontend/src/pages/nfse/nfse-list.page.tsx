@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { useNfseList } from '@/features/nfse/api/nfse.api';
-import { appRoutes } from '@/shared/constants/routes';
 import {
   Alert, Button, Card, DataTable, EmptyState, FilterBar, Input, PageHeader, Pagination, Select, StatusBadge, Skeleton
 } from '@/shared/ui';
@@ -68,7 +67,7 @@ export default function NfseListPage() {
   ];
 
   const rows = data?.items ?? data?.data ?? [];
-  const total = data?.total ?? data?.meta?.total ?? 0;
+  const total = data?.total ?? data?.meta?.total ?? rows.length ?? 0;
   const totalPages = Math.ceil(total / 20);
 
   return (
@@ -90,10 +89,10 @@ export default function NfseListPage() {
           <Input
             placeholder="Buscar por numero, tomador..."
             value={search}
-            onChange={(e: any) => { setSearch(e.target.value); setPage(1); }}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             style={{ paddingLeft: '2rem' }}
           />
-          <Select value={statusFilter} onChange={(e: any) => { setStatusFilter(e.target.value); setPage(1); }}>
+          <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
             <option value="">Todos os status</option>
             <option value="RASCUNHO">Rascunho</option>
             <option value="EMITIDA">Emitida</option>

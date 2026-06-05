@@ -1,8 +1,31 @@
-﻿import { cn } from '@/shared/lib/cn';
+import { cn } from '@/shared/lib/cn';
 
 import './status-badge.css';
 
-type BadgeTone = 'blue' | 'orange' | 'green' | 'red' | 'gray';
+type BadgeTone =
+  | 'blue'
+  | 'orange'
+  | 'green'
+  | 'red'
+  | 'gray'
+  | 'info'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'muted';
+
+const toneClassMap: Record<BadgeTone, string> = {
+  blue: 'badge-blue',
+  orange: 'badge-orange',
+  green: 'badge-green',
+  red: 'badge-red',
+  gray: 'badge-gray',
+  info: 'badge-blue',
+  success: 'badge-green',
+  warning: 'badge-orange',
+  danger: 'badge-red',
+  muted: 'badge-gray'
+};
 
 interface StatusBadgeProps {
   label: string;
@@ -10,7 +33,5 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ label, tone = 'gray' }: StatusBadgeProps): React.JSX.Element {
-  return <span className={cn('badge', `badge-${tone}`)}>{label}</span>;
+  return <span className={cn('badge', toneClassMap[tone])}>{label}</span>;
 }
-
-

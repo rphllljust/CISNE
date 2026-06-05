@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-import { useContractById, useUpdateContract, BillingFrequency } from '@/features/contracts/api/contracts.api';
+import { useContractById, useUpdateContract } from '@/features/contracts/api/contracts.api';
 import { Alert, Button, Card, Input, PageHeader, Skeleton } from '@/shared/ui';
 
 export default function ContractEditPage() {

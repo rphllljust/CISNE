@@ -156,7 +156,7 @@ export function SchedulesPage(): React.JSX.Element {
     limit: 500
   });
 
-  const rawSchedules = schedulesQuery.data?.items ?? [];
+  const rawSchedules = useMemo(() => schedulesQuery.data?.items ?? [], [schedulesQuery.data?.items]);
 
   const technicianOptions = useMemo(() => {
     const items = new Map<string, string>();

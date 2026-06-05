@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, ArrowDown, TrendingFlat } from 'lucide-react';
+import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
 import styles from './reliability-widgets.module.css';
 
 interface ReliabilityMetricsCardProps {
@@ -34,7 +34,7 @@ export function ReliabilityMetricsCard({
           <div className={`${styles.trendBadge} ${trend > 0 ? styles.trendUp : trend < 0 ? styles.trendDown : styles.trendFlat}`}>
             {trend > 0 && <ArrowUp size={14} />}
             {trend < 0 && <ArrowDown size={14} />}
-            {trend === 0 && <TrendingFlat size={14} />}
+            {trend === 0 && <Minus size={14} />}
             <span>{trendSign}{trend}%</span>
           </div>
         )}

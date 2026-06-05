@@ -9,7 +9,11 @@ import '@/app/styles/index.css';
 
 console.log('✅ CSS PREMIUM MODULES LOADED - Premium design is active!');
 if (typeof window !== 'undefined') {
-  (window as any).__PREMIUM_CSS_LOADED = true;
+  interface PremiumWindow extends Window {
+    __PREMIUM_CSS_LOADED?: boolean;
+  }
+
+  (window as PremiumWindow).__PREMIUM_CSS_LOADED = true;
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -21,4 +25,3 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>
 );
-

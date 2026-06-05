@@ -1,5 +1,4 @@
-import { useParams } from 'react-router-dom';
-import { PageHeader, Breadcrumbs, Card, Modal, Button, Input, Textarea, Alert } from '@/shared/ui';
+import { PageHeader, Breadcrumbs, Card, Modal, Button, Input, Alert } from '@/shared/ui';
 import { useState } from 'react';
 
 interface Measurement {
@@ -12,7 +11,6 @@ interface Measurement {
 }
 
 export function MeasurementDetailPage() {
-  const { id } = useParams<{ id: string }>();
   const [measurement] = useState<Measurement | null>(null);
   const [showApproveDialog, setShowApproveDialog] = useState(false);
   const [approveValue, setApproveValue] = useState('');
@@ -21,9 +19,7 @@ export function MeasurementDetailPage() {
     return (
       <div>
         <Breadcrumbs items={[{ label: 'Dashboard' }, { label: 'Medições' }]} />
-        <Alert variant="danger" title="Erro">
-          Medição não encontrada
-        </Alert>
+        <Alert variant="danger" title="Erro" message="Medição não encontrada" />
       </div>
     );
   }
@@ -87,7 +83,7 @@ export function MeasurementDetailPage() {
       )}
 
       <Modal
-        isOpen={showApproveDialog}
+        open={showApproveDialog}
         title="Aprovar Medição"
         onClose={() => setShowApproveDialog(false)}
       >

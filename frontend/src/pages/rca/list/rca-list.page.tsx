@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Alert,
@@ -60,17 +60,6 @@ export function RCAListPage(): React.JSX.Element {
   const [method, setMethod] = useState('');
   const [page, setPage] = useState(1);
 
-  const filter = useMemo(
-    () => ({
-      page,
-      limit: 20,
-      search: search || undefined,
-      status: status || undefined,
-      method: method || undefined
-    }),
-    [page, search, status, method]
-  );
-
   // Dados mock
   const mockRCAs: RCAListItem[] = [
     {
@@ -129,7 +118,7 @@ export function RCAListPage(): React.JSX.Element {
     {
       header: 'Status',
       cell: (row: RCAListItem) => (
-        <StatusBadge status={statusLabels[row.status]} tone={statusTones[row.status]} />
+        <StatusBadge label={statusLabels[row.status]} tone={statusTones[row.status]} />
       )
     },
     {

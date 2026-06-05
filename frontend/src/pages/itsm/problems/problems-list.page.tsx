@@ -23,7 +23,7 @@ import '../../pages.css';
 const statusTone: Record<ProblemStatus, 'red' | 'orange' | 'blue' | 'green' | 'gray'> = {
   OPEN: 'red', INVESTIGATING: 'orange', KNOWN_ERROR: 'blue', RESOLVED: 'green', CLOSED: 'gray'
 };
-const riskTone: Record<RiskLevel, 'green' | 'orange' | 'red' | 'red'> = {
+const riskTone: Record<RiskLevel, 'green' | 'orange' | 'red'> = {
   LOW: 'green', MEDIUM: 'orange', HIGH: 'red', CRITICAL: 'red'
 };
 

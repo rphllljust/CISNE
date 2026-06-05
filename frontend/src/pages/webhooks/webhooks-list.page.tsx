@@ -3,9 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Play, Trash2 } from 'lucide-react';
 
 import { useWebhooks, useDeleteWebhook, useTestWebhook } from '@/features/webhooks/api/webhooks.api';
-import { Alert, Button, Card, DataTable, EmptyState, PageHeader, Pagination, StatusBadge, Skeleton, FilterBar, Input, Select } from '@/shared/ui';
+import { Alert, Button, Card, DataTable, EmptyState, PageHeader, Pagination, StatusBadge, Skeleton, FilterBar, Select } from '@/shared/ui';
 import { formatDateTime } from '@/shared/lib/date';
-import { appRoutes } from '@/shared/constants/routes';
 
 const eventTypeLabels: Record<string, string> = {
   ALL: 'Todos os eventos',
@@ -30,7 +29,7 @@ export default function WebhooksListPage() {
   const testMutation = useTestWebhook();
 
   const rows = data?.items ?? data?.data ?? [];
-  const total = data?.total ?? data?.meta?.total ?? 0;
+  const total = data?.total ?? data?.meta?.total ?? rows.length ?? 0;
   const totalPages = Math.ceil(total / 20);
 
   const columns = [
@@ -108,7 +107,7 @@ export default function WebhooksListPage() {
 
       <Card>
         <FilterBar>
-          <Select value={eventType} onChange={(e: any) => { setEventType(e.target.value); setPage(1); }}>
+          <Select value={eventType} onChange={(e) => { setEventType(e.target.value); setPage(1); }}>
             <option value="">Todos os eventos</option>
             <option value="ALL">Todos (ALL)</option>
             <option value="os.created">OS Criada</option>
@@ -118,7 +117,7 @@ export default function WebhooksListPage() {
             <option value="invoice.issued">Fatura Emitida</option>
             <option value="nfse.emitted">NFS-e Emitida</option>
           </Select>
-          <Select value={activeFilter} onChange={(e: any) => { setActiveFilter(e.target.value); setPage(1); }}>
+          <Select value={activeFilter} onChange={(e) => { setActiveFilter(e.target.value); setPage(1); }}>
             <option value="">Todos os status</option>
             <option value="active">Ativos</option>
             <option value="inactive">Inativos</option>

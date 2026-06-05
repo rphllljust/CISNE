@@ -10,16 +10,57 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  Cell,
-  ScatterChart,
-  Scatter
+  Cell
 } from 'recharts';
 import styles from './reliability-widgets.module.css';
 
-// MTTR Trend Chart
 interface MTTRTrendDataPoint {
   date: string;
   mttr: number;
+}
+
+interface MTBFTrendDataPoint {
+  date: string;
+  mtbf: number;
+}
+
+interface ParetoDataPoint {
+  failureType: string;
+  frequency: number;
+  percentage: number;
+  avgRepairTime: number;
+}
+
+interface AssetCriticalityData {
+  assetId: string;
+  assetName: string;
+  criticalityScore: number;
+  level: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+  mtbf: number;
+  mttr: number;
+  availability: number;
+  riskFactors: string[];
+}
+
+interface ABCAsset {
+  assetId: string;
+  assetName: string;
+  criticalityScore: number;
+  level: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+  mtbf: number;
+  mttr: number;
+  availability: number;
+}
+
+interface ABCCurveData {
+  A: ABCAsset[];
+  B: ABCAsset[];
+  C: ABCAsset[];
+  insights: string[];
+}
+
+function formatNumericTooltip(value: number | string | undefined, unit: string): [string, string] {
+  return [`${Number(value ?? 0).toFixed(0)} ${unit}`, unit];
 }
 
 export function MTTRChart({ data }: { data: MTTRTrendDataPoint[] }): React.JSX.Element {
@@ -31,37 +72,20 @@ export function MTTRChart({ data }: { data: MTTRTrendDataPoint[] }): React.JSX.E
           <XAxis
             dataKey="date"
             tick={{ fontSize: 12 }}
-            tickFormatter={(date) => new Date(date).toLocaleDateString('pt-BR', { month: 'short', day: 'numeric' })}
+            tickFormatter={(date: string) => new Date(date).toLocaleDateString('pt-BR', { month: 'short', day: 'numeric' })}
           />
-          <YAxis
-            label={{ value: 'Minutos', angle: -90, position: 'insideLeft' }}
-            tick={{ fontSize: 12 }}
-          />
+          <YAxis label={{ value: 'Minutos', angle: -90, position: 'insideLeft' }} tick={{ fontSize: 12 }} />
           <Tooltip
             contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '6px' }}
-            formatter={(value) => [`${value.toFixed(0)} min`, 'MTTR']}
-            labelFormatter={(label) => new Date(label).toLocaleDateString('pt-BR')}
+            formatter={((value: unknown) => formatNumericTooltip(value as number | string | undefined, 'min')) as any}
+            labelFormatter={((label: unknown) => new Date(String(label)).toLocaleDateString('pt-BR')) as any}
           />
           <Legend />
-          <Line
-            type="monotone"
-            dataKey="mttr"
-            name="MTTR"
-            stroke="#ef4444"
-            strokeWidth={2}
-            dot={{ fill: '#ef4444', r: 4 }}
-            activeDot={{ r: 6 }}
-          />
+          <Line type="monotone" dataKey="mttr" name="MTTR" stroke="#ef4444" strokeWidth={2} dot={{ fill: '#ef4444', r: 4 }} activeDot={{ r: 6 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
   );
-}
-
-// MTBF Trend Chart
-interface MTBFTrendDataPoint {
-  date: string;
-  mtbf: number;
 }
 
 export function MTBFChart({ data }: { data: MTBFTrendDataPoint[] }): React.JSX.Element {
@@ -73,39 +97,20 @@ export function MTBFChart({ data }: { data: MTBFTrendDataPoint[] }): React.JSX.E
           <XAxis
             dataKey="date"
             tick={{ fontSize: 12 }}
-            tickFormatter={(date) => new Date(date).toLocaleDateString('pt-BR', { month: 'short', day: 'numeric' })}
+            tickFormatter={(date: string) => new Date(date).toLocaleDateString('pt-BR', { month: 'short', day: 'numeric' })}
           />
-          <YAxis
-            label={{ value: 'Horas', angle: -90, position: 'insideLeft' }}
-            tick={{ fontSize: 12 }}
-          />
+          <YAxis label={{ value: 'Horas', angle: -90, position: 'insideLeft' }} tick={{ fontSize: 12 }} />
           <Tooltip
             contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '6px' }}
-            formatter={(value) => [`${value.toFixed(0)} h`, 'MTBF']}
-            labelFormatter={(label) => new Date(label).toLocaleDateString('pt-BR')}
+            formatter={((value: unknown) => formatNumericTooltip(value as number | string | undefined, 'h')) as any}
+            labelFormatter={((label: unknown) => new Date(String(label)).toLocaleDateString('pt-BR')) as any}
           />
           <Legend />
-          <Line
-            type="monotone"
-            dataKey="mtbf"
-            name="MTBF"
-            stroke="#10b981"
-            strokeWidth={2}
-            dot={{ fill: '#10b981', r: 4 }}
-            activeDot={{ r: 6 }}
-          />
+          <Line type="monotone" dataKey="mtbf" name="MTBF" stroke="#10b981" strokeWidth={2} dot={{ fill: '#10b981', r: 4 }} activeDot={{ r: 6 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
   );
-}
-
-// Failure Pareto Chart
-interface ParetoDataPoint {
-  failureType: string;
-  frequency: number;
-  percentage: number;
-  avgRepairTime: number;
 }
 
 export function FailureParetoChart({ data }: { data: ParetoDataPoint[] }): React.JSX.Element {
@@ -119,7 +124,7 @@ export function FailureParetoChart({ data }: { data: ParetoDataPoint[] }): React
           <XAxis
             dataKey="failureType"
             tick={{ fontSize: 12 }}
-            tickFormatter={(type) => {
+            tickFormatter={(type: string) => {
               const labels: Record<string, string> = {
                 ELECTRICAL: 'Elétrica',
                 MECHANICAL: 'Mecânica',
@@ -132,63 +137,30 @@ export function FailureParetoChart({ data }: { data: ParetoDataPoint[] }): React
               return labels[type] || type;
             }}
           />
-          <YAxis
-            yAxisId="left"
-            label={{ value: 'Frequência', angle: -90, position: 'insideLeft' }}
-            tick={{ fontSize: 12 }}
-          />
-          <YAxis
-            yAxisId="right"
-            orientation="right"
-            label={{ value: 'Percentual %', angle: 90, position: 'insideRight' }}
-            tick={{ fontSize: 12 }}
-          />
+          <YAxis yAxisId="left" label={{ value: 'Frequência', angle: -90, position: 'insideLeft' }} tick={{ fontSize: 12 }} />
+          <YAxis yAxisId="right" orientation="right" label={{ value: 'Percentual %', angle: 90, position: 'insideRight' }} tick={{ fontSize: 12 }} />
           <Tooltip
             contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '6px' }}
-            formatter={(value, name) => {
-              if (name === 'frequency') return [`${value}`, 'Frequência'];
-              if (name === 'percentage') return [`${value}%`, 'Percentual'];
-              return [value, name];
-            }}
+            formatter={((value: number | string | undefined, name: string) => {
+              if (name === 'frequency') return [String(value ?? 0), 'Frequência'];
+              if (name === 'percentage') return [`${String(value ?? 0)}%`, 'Percentual'];
+              return [String(value ?? ''), name];
+            }) as any}
           />
           <Legend />
           <Bar yAxisId="left" dataKey="frequency" name="Frequência" radius={[8, 8, 0, 0]}>
-            {data.map((entry, index) => (
+            {data.map((_, index) => (
               <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
             ))}
           </Bar>
-          <Line
-            yAxisId="right"
-            type="monotone"
-            dataKey="percentage"
-            name="Acumulado %"
-            stroke="#1f2937"
-            strokeWidth={2}
-            dot={{ fill: '#1f2937', r: 4 }}
-          />
+          <Line yAxisId="right" type="monotone" dataKey="percentage" name="Acumulado %" stroke="#1f2937" strokeWidth={2} dot={{ fill: '#1f2937', r: 4 }} />
         </BarChart>
       </ResponsiveContainer>
     </div>
   );
 }
 
-// Asset Criticality Ranking Table
-interface AssetCriticalityData {
-  assetId: string;
-  assetName: string;
-  criticalityScore: number;
-  level: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-  mtbf: number;
-  mttr: number;
-  availability: number;
-  riskFactors: string[];
-}
-
-export function AssetCriticalityRanking({
-  assets
-}: {
-  assets: AssetCriticalityData[];
-}): React.JSX.Element {
+export function AssetCriticalityRanking({ assets }: { assets: AssetCriticalityData[] }): React.JSX.Element {
   return (
     <div className={styles.criticalityRanking}>
       <table className={styles.rankingTable}>
@@ -207,11 +179,11 @@ export function AssetCriticalityRanking({
           {assets.map((asset) => (
             <tr key={asset.assetId} className={styles.rankingBodyRow}>
               <td className={`${styles.rankingCell} ${styles.assetName}`}>{asset.assetName}</td>
-              <td className={`${styles.rankingCell} ${styles.criticalityScore} ${styles[`criticality-${asset.level.toLowerCase()}`]}`}>
+              <td className={`${styles.rankingCell} ${styles.criticalityScore} ${styles[`criticality-${asset.level.toLowerCase()}` as keyof typeof styles]}`}>
                 {asset.criticalityScore.toFixed(1)}
               </td>
               <td className={styles.rankingCell}>
-                <span className={`${styles.levelBadge} ${styles[`levelBadge-${asset.level.toLowerCase()}`]}`}>
+                <span className={`${styles.levelBadge} ${styles[`levelBadge-${asset.level.toLowerCase()}` as keyof typeof styles]}`}>
                   {asset.level}
                 </span>
               </td>
@@ -239,29 +211,10 @@ export function AssetCriticalityRanking({
   );
 }
 
-// ABC Curve Analysis
-interface ABCAsset {
-  assetId: string;
-  assetName: string;
-  criticalityScore: number;
-  level: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-  mtbf: number;
-  mttr: number;
-  availability: number;
-}
-
-interface ABCCurveData {
-  A: ABCAsset[];
-  B: ABCAsset[];
-  C: ABCAsset[];
-  insights: string[];
-}
-
 export function ABCCurveChart({ data }: { data: ABCCurveData }): React.JSX.Element {
   return (
     <div className={styles.abcCurveChart}>
       <div className={styles.abcCurveGrid}>
-        {/* Classe A */}
         <div className={`${styles.abcCategory} ${styles.abcA}`}>
           <div className={styles.abcCategoryHeader}>
             <span className={styles.abcCategoryLabel}>A</span>
@@ -279,7 +232,6 @@ export function ABCCurveChart({ data }: { data: ABCCurveData }): React.JSX.Eleme
           ))}
         </div>
 
-        {/* Classe B */}
         <div className={`${styles.abcCategory} ${styles.abcB}`}>
           <div className={styles.abcCategoryHeader}>
             <span className={styles.abcCategoryLabel}>B</span>
@@ -297,7 +249,6 @@ export function ABCCurveChart({ data }: { data: ABCCurveData }): React.JSX.Eleme
           ))}
         </div>
 
-        {/* Classe C */}
         <div className={`${styles.abcCategory} ${styles.abcC}`}>
           <div className={styles.abcCategoryHeader}>
             <span className={styles.abcCategoryLabel}>C</span>
@@ -316,7 +267,6 @@ export function ABCCurveChart({ data }: { data: ABCCurveData }): React.JSX.Eleme
         </div>
       </div>
 
-      {/* Insights */}
       <div className={styles.abcInsights}>
         <p className={styles.abcInsightsTitle}>📋 Recomendações</p>
         <ul className={styles.abcInsightsList}>

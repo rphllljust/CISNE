@@ -1,4 +1,4 @@
-﻿import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import type { PaginationMeta } from '@/shared/types/pagination';
 import { Button } from '@/shared/ui/button';
@@ -9,41 +9,52 @@ interface PaginationProps {
   meta?: PaginationMeta;
   loading?: boolean;
   onPageChange: (page: number) => void;
+  page?: number;
+  totalPages?: number;
+  total?: number;
 }
 
-export function Pagination({ meta, loading = false, onPageChange }: PaginationProps): React.JSX.Element | null {
-  if (!meta || meta.totalPages <= 1) {
+export function Pagination({
+  meta,
+  loading = false,
+  onPageChange,
+  page,
+  totalPages,
+  total
+}: PaginationProps): React.JSX.Element | null {
+  const resolvedMeta =
+    meta ??
+    (page !== undefined && totalPages !== undefined
+      ? {
+          page,
+          totalPages,
+          total: total ?? 0,
+          limit: 0
+        }
+      : undefined);
+
+  if (!resolvedMeta || resolvedMeta.totalPages <= 1) {
     return null;
   }
 
-  const canPrev = meta.page > 1;
-  const canNext = meta.page < meta.totalPages;
+  const canPrev = resolvedMeta.page > 1;
+  const canNext = resolvedMeta.page < resolvedMeta.totalPages;
 
   return (
     <div className="pagination-v2" role="navigation" aria-label="Paginacao">
       <p className="pagination-v2-info">
-        {meta.total.toLocaleString('pt-BR')} registros • Pagina {meta.page} de {meta.totalPages}
+        {resolvedMeta.total.toLocaleString('pt-BR')} registros • Pagina {resolvedMeta.page} de {resolvedMeta.totalPages}
       </p>
 
       <div className="pagination-v2-controls">
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={!canPrev || loading}
-          onClick={() => onPageChange(meta.page - 1)}
-        >
+        <Button variant="secondary" size="sm" disabled={!canPrev || loading} onClick={() => onPageChange(resolvedMeta.page - 1)}>
           <ChevronLeft size={14} />
           Anterior
         </Button>
 
-        <span className="pagination-v2-current">{meta.page}</span>
+        <span className="pagination-v2-current">{resolvedMeta.page}</span>
 
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={!canNext || loading}
-          onClick={() => onPageChange(meta.page + 1)}
-        >
+        <Button variant="secondary" size="sm" disabled={!canNext || loading} onClick={() => onPageChange(resolvedMeta.page + 1)}>
           Proxima
           <ChevronRight size={14} />
         </Button>
@@ -51,4 +62,3 @@ export function Pagination({ meta, loading = false, onPageChange }: PaginationPr
     </div>
   );
 }
-

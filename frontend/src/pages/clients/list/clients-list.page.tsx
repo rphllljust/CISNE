@@ -132,13 +132,15 @@ async function exportClientsCsv(filter: ClientsFilter): Promise<void> {
   const firstPage = await httpClient.get<PaginatedResult<ClientListItem>>('/clients', {
     params: { ...filter, page: 1, limit: pageSize }
   });
-  const allClients = [...firstPage.data.items];
+  const firstPageData = firstPage.data;
+  const allClients = [...(firstPageData.items ?? firstPageData.data ?? [])];
+  const totalPages = firstPageData.meta?.totalPages ?? Math.max(1, Math.ceil((firstPageData.total ?? allClients.length) / pageSize));
 
-  for (let page = 2; page <= firstPage.data.meta.totalPages; page += 1) {
+  for (let page = 2; page <= totalPages; page += 1) {
     const { data } = await httpClient.get<PaginatedResult<ClientListItem>>('/clients', {
       params: { ...filter, page, limit: pageSize }
     });
-    allClients.push(...data.items);
+    allClients.push(...(data.items ?? data.data ?? []));
   }
 
   const headers = [

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Breadcrumbs,
@@ -8,7 +8,6 @@ import {
   Skeleton
 } from '@/shared/ui';
 import { appRoutes } from '@/shared/constants/routes';
-import { getApiErrorMessage } from '@/shared/lib/api-error';
 import {
   ReliabilityMetricsCard,
   MTTRChart,
@@ -20,28 +19,15 @@ import {
 
 import '../../../pages.css';
 
-interface ReliabilityDashboardFilters {
-  assetId?: string;
-  dayWindow?: number;
-}
-
 /**
  * Painel de Confiabilidade (Reliability Dashboard)
  * Mostra MTBF, MTTR, Disponibilidade, Confiabilidade e análises de falhas
  */
-export function ReliabilityDashboardPage(): React.JSX.Element {
+export function ReliabilityDashboardPage() {
   const [assetId, setAssetId] = useState('');
   const [dayWindow, setDayWindow] = useState(365);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const filters = useMemo(
-    () => ({
-      assetId: assetId || undefined,
-      dayWindow: dayWindow || 365
-    }),
-    [assetId, dayWindow]
-  );
+  const error = null;
 
   // Simular dados até ter API implementada
   const mockData = useMemo(
@@ -153,13 +139,12 @@ export function ReliabilityDashboardPage(): React.JSX.Element {
     []
   );
 
-  // Simular carregamento
-  useState(() => {
+  useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 1000);
     return () => clearTimeout(timer);
-  });
+  }, []);
 
   const handleClear = () => {
     setAssetId('');

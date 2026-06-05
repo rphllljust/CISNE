@@ -270,7 +270,7 @@ export default function NfseDetailPage() {
       {isEmitted && nfse.urlNfse && (
         <Card className="border-blue-200 bg-blue-50">
           <CardHeader>
-            <CardTitle>Acesso Ã  NFS-e</CardTitle>
+            <CardTitle>Acesso à NFS-e</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm">

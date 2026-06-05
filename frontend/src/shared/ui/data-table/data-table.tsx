@@ -1,4 +1,4 @@
-﻿import './data-table.css';
+import './data-table.css';
 
 export interface ColumnDef<T> {
   key: keyof T | string;
@@ -10,10 +10,19 @@ export interface ColumnDef<T> {
   render?: (row: T) => React.ReactNode;
 }
 
+type LegacyColumnDef<T> = {
+  header: string;
+  cell: (row: T) => React.ReactNode;
+  width?: string;
+  align?: 'left' | 'center' | 'right';
+  headerClassName?: string;
+  cellClassName?: string;
+};
+
 interface DataTableProps<T> {
-  columns: ColumnDef<T>[];
+  columns: Array<ColumnDef<T> | LegacyColumnDef<T>>;
   rows: T[];
-  rowKey: (row: T) => string;
+  rowKey?: (row: T, index: number) => string;
   loading?: boolean;
   emptyMessage?: string;
   caption?: string;
@@ -31,13 +40,27 @@ export function DataTable<T>({
   onRowClick,
   rowClassName
 }: DataTableProps<T>): React.JSX.Element {
+  const normalizedColumns: ColumnDef<T>[] = columns.map((column) =>
+    'header' in column
+      ? {
+          key: column.header,
+          title: column.header,
+          width: column.width,
+          align: column.align,
+          headerClassName: column.headerClassName,
+          cellClassName: column.cellClassName,
+          render: column.cell
+        }
+      : column
+  );
+
   return (
     <div className="table-wrapper scroll-soft">
       <table className="table">
         {caption ? <caption className="table-caption">{caption}</caption> : null}
         <thead>
           <tr>
-            {columns.map((column) => (
+            {normalizedColumns.map((column) => (
               <th
                 key={column.key.toString()}
                 className={column.headerClassName}
@@ -55,7 +78,7 @@ export function DataTable<T>({
           {loading ? (
             Array.from({ length: 5 }).map((_, i) => (
               <tr key={i} className="table-row-skeleton">
-                {columns.map((column) => (
+                {normalizedColumns.map((column) => (
                   <td key={column.key.toString()}>
                     <div className="table-skeleton-cell" />
                   </td>
@@ -64,18 +87,18 @@ export function DataTable<T>({
             ))
           ) : rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="table-empty">
+              <td colSpan={normalizedColumns.length} className="table-empty">
                 {emptyMessage}
               </td>
             </tr>
           ) : (
-            rows.map((row) => (
+            rows.map((row, index) => (
               <tr
-                key={rowKey(row)}
+                key={rowKey ? rowKey(row, index) : String(index)}
                 className={`${onRowClick ? 'table-row-clickable' : ''} ${rowClassName?.(row) ?? ''}`.trim()}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
-                {columns.map((column) => (
+                {normalizedColumns.map((column) => (
                   <td
                     key={column.key.toString()}
                     className={column.cellClassName}
@@ -92,4 +115,3 @@ export function DataTable<T>({
     </div>
   );
 }
-

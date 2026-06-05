@@ -6,7 +6,6 @@ import {
   Button,
   Input,
   PageHeader,
-  Select
 } from '@/shared/ui';
 import { appRoutes } from '@/shared/constants/routes';
 
@@ -44,6 +43,10 @@ export function RCACreatePage(): React.JSX.Element {
 
   const handleAddWhyLevel = (index: number, answer: string) => {
     const newChain = [...fiveWhysChain];
+    if (!newChain[index]) {
+      return;
+    }
+
     newChain[index].answer = answer;
     setFiveWhysChain(newChain);
   };
@@ -396,7 +399,7 @@ export function RCACreatePage(): React.JSX.Element {
             Cancelar
           </Button>
           <Button
-            onClick={handleSubmit}
+            onClick={() => void handleSubmit()}
             disabled={isSubmitting || !failureHistoryId || !problem || !rootCause}
             style={{ opacity: isSubmitting ? 0.6 : 1 }}
           >

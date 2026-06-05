@@ -123,7 +123,7 @@ export function DriversListPage() {
       )}
 
       <Modal
-        isOpen={showDeleteDialog}
+        open={showDeleteDialog}
         title="Deletar Motorista"
         onClose={() => {
           setShowDeleteDialog(false);

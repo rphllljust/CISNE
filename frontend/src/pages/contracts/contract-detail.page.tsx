@@ -1,8 +1,6 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useContractById, useCancelContract } from '@/features/contracts/api/contracts.api';
-import { appRoutes } from '@/shared/constants/routes';
 import { Alert, Button, Card, PageHeader, Skeleton, StatusBadge } from '@/shared/ui';
-import { formatDateTime } from '@/shared/lib/date';
 
 const statusConfig: Record<string, { label: string; tone: 'info' | 'success' | 'warning' | 'danger' | 'muted' }> = {
   DRAFT: { label: 'Rascunho', tone: 'info' },
@@ -44,7 +42,7 @@ export default function ContractDetailPage() {
     );
   }
 
-  const status = statusConfig[contract.status] ?? statusConfig.DRAFT;
+  const status = statusConfig[contract.status as keyof typeof statusConfig] ?? { label: contract.status, tone: 'gray' as const };
   const canCancel = contract.status === 'DRAFT' || contract.status === 'ACTIVE' || contract.status === 'SUSPENDED';
 
   return (

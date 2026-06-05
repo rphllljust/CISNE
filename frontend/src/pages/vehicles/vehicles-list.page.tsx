@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import {
   PageHeader,
@@ -112,7 +112,7 @@ export function VehiclesListPage() {
       )}
 
       <Modal
-        isOpen={showDeleteDialog}
+        open={showDeleteDialog}
         title="Deletar Veículo"
         onClose={() => {
           setShowDeleteDialog(false);
