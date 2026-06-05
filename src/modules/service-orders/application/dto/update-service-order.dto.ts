@@ -1,20 +1,27 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Priority } from '@prisma/client';
-import { IsDateString, IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDateString, IsEnum, IsNumber, IsObject, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class UpdateServiceOrderDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   assignedTeamId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   assignedTechnicianId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   locationAddressId?: string;
 
@@ -32,6 +39,12 @@ export class UpdateServiceOrderDto {
   @IsOptional()
   @IsEnum(Priority)
   priority?: Priority;
+
+  @ApiPropertyOptional({ example: 1250.5 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  estimatedValue?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -62,4 +75,13 @@ export class UpdateServiceOrderDto {
   @IsOptional()
   @IsString()
   customerNotes?: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    description: 'Campos dinamicos condicionais do setor'
+  })
+  @IsOptional()
+  @IsObject()
+  dynamicFields?: Record<string, unknown>;
 }

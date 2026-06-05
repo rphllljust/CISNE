@@ -55,6 +55,18 @@ export class TransitionServiceOrderStatusUseCase {
       }
     }
 
+    if (input.toStatus === ServiceOrderStatus.COMPLETED) {
+      if (!serviceOrder.clientId) {
+        throw new BadRequestException('Nao e possivel concluir a OS sem cliente vinculado');
+      }
+      if (!serviceOrder.description?.trim()) {
+        throw new BadRequestException('Nao e possivel concluir a OS sem descricao do servico');
+      }
+      if (!serviceOrder.assignedTechnicianId && !serviceOrder.assignedTeamId) {
+        throw new BadRequestException('Nao e possivel concluir a OS sem responsavel definido');
+      }
+    }
+
     const configuredTransitions = await this.prisma.serviceOrderWorkflowTransition.findMany({
       where: {
         active: true,

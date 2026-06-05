@@ -5,13 +5,55 @@ import { httpClient } from '@/shared/api/http-client';
 import type { PaginatedResult } from '@/shared/types/pagination';
 import { queryKeys } from '@/shared/constants/query-keys';
 
+export interface ServiceOrderCatalogResponse {
+  categories: Array<{
+    id: string;
+    code: string;
+    name: string;
+    description: string | null;
+  }>;
+  serviceTypes: Array<{
+    id: string;
+    code: string;
+    name: string;
+    categoryId: string;
+    categoryCode: string;
+    categoryName: string;
+    subcategory: string | null;
+    defaultPriority: ServiceOrder['priority'];
+    estimatedDurationMinutes: number;
+    active: boolean;
+  }>;
+}
+
 export interface ServiceOrdersFilter {
   page?: number;
   limit?: number;
   status?: string;
   priority?: string;
   search?: string;
+  clientId?: string;
+  serviceTypeId?: string;
   assignedTechnicianId?: string;
+  assignedTeamId?: string;
+  city?: string;
+  state?: string;
+}
+
+export interface ServiceOrdersSummary {
+  total: number;
+  open: number;
+  inProgress: number;
+  completed: number;
+  canceled: number;
+  estimatedValueTotal: number;
+  costValueTotal: number;
+  activeRentals: number;
+  transportInProgress: number;
+}
+
+export interface ServiceOrdersResponse extends PaginatedResult<ServiceOrder> {
+  summary: ServiceOrdersSummary;
 }
 
 export interface CreateServiceOrderInput {
@@ -20,22 +62,28 @@ export interface CreateServiceOrderInput {
   title: string;
   description: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  assignedTechnicianId?: string;
-  assignedTeamId?: string;
-  scheduledStartAt?: string;
-  scheduledEndAt?: string;
-}
-
-export interface UpdateServiceOrderInput {
-  title?: string;
-  description?: string;
-  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  estimatedValue?: number;
   assignedTechnicianId?: string;
   assignedTeamId?: string;
   scheduledStartAt?: string;
   scheduledEndAt?: string;
   internalNotes?: string;
   customerNotes?: string;
+  dynamicFields?: Record<string, unknown>;
+}
+
+export interface UpdateServiceOrderInput {
+  title?: string;
+  description?: string;
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  estimatedValue?: number;
+  assignedTechnicianId?: string;
+  assignedTeamId?: string;
+  scheduledStartAt?: string;
+  scheduledEndAt?: string;
+  internalNotes?: string;
+  customerNotes?: string;
+  dynamicFields?: Record<string, unknown>;
 }
 
 export interface ScheduleServiceOrderInput {
@@ -94,6 +142,11 @@ export async function checkOutServiceOrder(id: string, at?: string): Promise<Ser
   return data;
 }
 
+export async function duplicateServiceOrder(id: string): Promise<ServiceOrder> {
+  const { data } = await httpClient.post<ServiceOrder>(`/service-orders/${id}/duplicate`);
+  return data;
+}
+
 /** @deprecated Use useAllowedTransitions hook instead */
 export async function getAllowedTransitions(serviceOrderStatus: string): Promise<string[]> {
   const { data } = await httpClient.get<{ status: string; allowedTransitions: string[] }>(
@@ -120,7 +173,7 @@ export function useServiceOrders(filter: ServiceOrdersFilter) {
   return useQuery({
     queryKey: queryKeys.serviceOrders(filter),
     queryFn: async () => {
-      const { data } = await httpClient.get<PaginatedResult<ServiceOrder>>('/service-orders', {
+      const { data } = await httpClient.get<ServiceOrdersResponse>('/service-orders', {
         params: filter
       });
       return data;
@@ -136,6 +189,17 @@ export function useServiceOrderById(id: string) {
       return data;
     },
     enabled: Boolean(id)
+  });
+}
+
+export function useServiceOrderCatalog() {
+  return useQuery({
+    queryKey: ['service-orders', 'catalog'],
+    queryFn: async () => {
+      const { data } = await httpClient.get<ServiceOrderCatalogResponse>('/service-orders/catalog');
+      return data;
+    },
+    staleTime: 15 * 60_000
   });
 }
 

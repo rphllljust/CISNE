@@ -48,6 +48,7 @@ export class CreateServiceOrderTemplateDto {
 export class ListServiceOrderTemplateQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 
@@ -64,6 +65,7 @@ export class CreateServiceOrderClassificationRuleDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 
@@ -109,6 +111,7 @@ export class CreateServiceOrderClassificationRuleDto {
 export class ListServiceOrderClassificationRuleQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 
@@ -121,6 +124,7 @@ export class ListServiceOrderClassificationRuleQueryDto {
 export class CreateWorkflowTransitionDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 
@@ -163,6 +167,7 @@ export class CreateWorkflowTransitionDto {
 export class ListWorkflowTransitionQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 
@@ -179,6 +184,7 @@ export class ListWorkflowTransitionQueryDto {
 
 export class UpsertDynamicFieldSchemaDto {
   @ApiProperty({ format: 'uuid' })
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId!: string;
 
@@ -217,6 +223,7 @@ export class UpsertDynamicFieldSchemaDto {
 
 export class ListDynamicFieldSchemaQueryDto {
   @ApiProperty({ format: 'uuid' })
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId!: string;
 

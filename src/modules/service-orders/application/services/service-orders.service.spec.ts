@@ -26,6 +26,8 @@ describe('ServiceOrdersService notification regression', () => {
       title: 'OS teste',
       description: 'Regressao de notificacao',
       priority: 'HIGH' as Priority,
+      estimatedValue: null,
+      costValue: null,
       status: ServiceOrderStatus.OPEN,
       openedAt: new Date('2026-06-04T20:00:00.000Z'),
       scheduledStartAt: null,
@@ -45,6 +47,33 @@ describe('ServiceOrdersService notification regression', () => {
       updatedById: null,
       createdAt: new Date('2026-06-04T20:00:00.000Z'),
       updatedAt: new Date('2026-06-04T20:00:00.000Z'),
+      client: {
+        id: 'client-1',
+        name: 'Cliente de Regressao',
+        taxId: '00000000000000',
+        email: null,
+        phone: '65999990000',
+        mobile: null,
+        contactName: null,
+        addresses: []
+      },
+      serviceType: {
+        id: 'service-type-1',
+        code: 'ST-1',
+        name: 'Servico Teste',
+        subcategory: null,
+        category: {
+          id: 'category-1',
+          code: 'CAT',
+          name: 'Categoria'
+        }
+      },
+      assignedTeam: null,
+      assignedTechnician: null,
+      locationAddress: null,
+      attachments: [],
+      comments: [],
+      dynamicFields: [],
       statusHistory: []
     };
 

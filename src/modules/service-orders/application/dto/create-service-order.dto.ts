@@ -73,6 +73,8 @@ class ServiceOrderAttachmentInputDto {
 
 export class CreateServiceOrderDto {
   @ApiProperty({ format: 'uuid' })
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   clientId!: string;
 
@@ -82,26 +84,36 @@ export class CreateServiceOrderDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   contractId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   slaId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   assignedTeamId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   assignedTechnicianId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   locationAddressId?: string;
 
@@ -119,6 +131,12 @@ export class CreateServiceOrderDto {
   @IsOptional()
   @IsEnum(Priority)
   priority?: Priority;
+
+  @ApiPropertyOptional({ example: 1250.5 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  estimatedValue?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -152,16 +170,22 @@ export class CreateServiceOrderDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   parentServiceOrderId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   templateId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   linkedAssetId?: string;
 

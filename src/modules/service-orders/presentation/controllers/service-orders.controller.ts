@@ -69,6 +69,13 @@ export class ServiceOrdersController {
     return this.serviceOrdersService.findAll(query);
   }
 
+  @Get('catalog')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
+  @ApiOperation({ summary: 'Catalogo de setores e tipos de servico para OS' })
+  async getCatalog(): Promise<unknown> {
+    return this.serviceOrdersService.getCatalog();
+  }
+
   @Get('calendar')
   @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
   @ApiOperation({ summary: 'Lista eventos do calendario operacional' })
@@ -195,6 +202,16 @@ export class ServiceOrdersController {
     @CurrentUser() actor: JwtUserPayload
   ): Promise<unknown> {
     return this.serviceOrdersService.update(id, dto, actor);
+  }
+
+  @Post(':id/duplicate')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'ATTENDANT')
+  @ApiOperation({ summary: 'Duplica ordem de servico para reaproveitamento operacional' })
+  async duplicate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() actor: JwtUserPayload
+  ): Promise<unknown> {
+    return this.serviceOrdersService.duplicate(id, actor);
   }
 
   @Post(':id/transition-status')

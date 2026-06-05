@@ -191,6 +191,35 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       return tx.serviceOrder.findFirstOrThrow({
         where: { id: order.id },
         include: {
+          client: {
+            include: {
+              addresses: {
+                select: {
+                  id: true,
+                  city: true,
+                  state: true
+                }
+              }
+            }
+          },
+          serviceType: {
+            include: {
+              category: true
+            }
+          },
+          assignedTeam: true,
+          assignedTechnician: true,
+          locationAddress: true,
+          attachments: {
+            orderBy: {
+              createdAt: 'desc'
+            }
+          },
+          comments: {
+            orderBy: {
+              createdAt: 'desc'
+            }
+          },
           statusHistory: {
             orderBy: {
               changedAt: 'desc'
@@ -223,6 +252,35 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
         updatedById: input.updatedById
       },
       include: {
+        client: {
+          include: {
+            addresses: {
+              select: {
+                id: true,
+                city: true,
+                state: true
+              }
+            }
+          }
+        },
+        serviceType: {
+          include: {
+            category: true
+          }
+        },
+        assignedTeam: true,
+        assignedTechnician: true,
+        locationAddress: true,
+        attachments: {
+          orderBy: {
+            createdAt: 'desc'
+          }
+        },
+        comments: {
+          orderBy: {
+            createdAt: 'desc'
+          }
+        },
         statusHistory: {
           orderBy: {
             changedAt: 'desc'
@@ -291,6 +349,35 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       return tx.serviceOrder.findFirstOrThrow({
         where: { id: input.serviceOrderId },
         include: {
+          client: {
+            include: {
+              addresses: {
+                select: {
+                  id: true,
+                  city: true,
+                  state: true
+                }
+              }
+            }
+          },
+          serviceType: {
+            include: {
+              category: true
+            }
+          },
+          assignedTeam: true,
+          assignedTechnician: true,
+          locationAddress: true,
+          attachments: {
+            orderBy: {
+              createdAt: 'desc'
+            }
+          },
+          comments: {
+            orderBy: {
+              createdAt: 'desc'
+            }
+          },
           statusHistory: {
             orderBy: {
               changedAt: 'desc'
@@ -462,6 +549,8 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
     title: string;
     description: string;
     priority: Priority;
+    estimatedValue: Prisma.Decimal | null;
+    costValue: Prisma.Decimal | null;
     status: ServiceOrderStatus;
     openedAt: Date;
     scheduledStartAt: Date | null;
@@ -481,6 +570,73 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
     updatedById: string | null;
     createdAt: Date;
     updatedAt: Date;
+    client?: {
+      id: string;
+      name: string;
+      taxId: string;
+      email: string | null;
+      phone: string | null;
+      mobile: string | null;
+      contactName: string | null;
+      addresses: Array<{
+        id: string;
+        city: string;
+        state: string;
+      }>;
+    };
+    serviceType?: {
+      id: string;
+      code: string;
+      name: string;
+      subcategory: string | null;
+      category: {
+        id: string;
+        code: string;
+        name: string;
+      };
+    };
+    assignedTeam?: {
+      id: string;
+      code: string;
+      name: string;
+      region: string | null;
+    } | null;
+    assignedTechnician?: {
+      id: string;
+      fullName: string;
+      email: string;
+      phone: string | null;
+      jobTitle: string | null;
+    } | null;
+    locationAddress?: {
+      id: string;
+      label: string | null;
+      street: string;
+      number: string;
+      complement: string | null;
+      district: string;
+      city: string;
+      state: string;
+      zipCode: string;
+      country: string;
+    } | null;
+    attachments?: Array<{
+      id: string;
+      fileName: string;
+      originalFileName: string;
+      mimeType: string;
+      sizeBytes: number;
+      category: string;
+      storagePath: string;
+      createdAt: Date;
+    }>;
+    comments?: Array<{
+      id: string;
+      message: string;
+      visibility: string;
+      authorId: string;
+      createdAt: Date;
+    }>;
     statusHistory: Array<{
       id: string;
       fromStatus: ServiceOrderStatus | null;
@@ -503,6 +659,8 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       title: serviceOrder.title,
       description: serviceOrder.description,
       priority: serviceOrder.priority,
+      estimatedValue: serviceOrder.estimatedValue?.toString() ?? null,
+      costValue: serviceOrder.costValue?.toString() ?? null,
       status: serviceOrder.status,
       openedAt: serviceOrder.openedAt,
       scheduledStartAt: serviceOrder.scheduledStartAt,
@@ -522,6 +680,84 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       updatedById: serviceOrder.updatedById,
       createdAt: serviceOrder.createdAt,
       updatedAt: serviceOrder.updatedAt,
+      client: serviceOrder.client
+        ? {
+            id: serviceOrder.client.id,
+            name: serviceOrder.client.name,
+            taxId: serviceOrder.client.taxId,
+            email: serviceOrder.client.email ?? null,
+            phone: serviceOrder.client.phone ?? null,
+            mobile: serviceOrder.client.mobile ?? null,
+            contactName: serviceOrder.client.contactName ?? null,
+            addresses: serviceOrder.client.addresses.map((address) => ({
+              id: address.id,
+              city: address.city,
+              state: address.state
+            }))
+          }
+        : null,
+      serviceType: serviceOrder.serviceType
+        ? {
+            id: serviceOrder.serviceType.id,
+            code: serviceOrder.serviceType.code,
+            name: serviceOrder.serviceType.name,
+            subcategory: serviceOrder.serviceType.subcategory,
+            category: {
+              id: serviceOrder.serviceType.category.id,
+              code: serviceOrder.serviceType.category.code,
+              name: serviceOrder.serviceType.category.name
+            }
+          }
+        : null,
+      assignedTeam: serviceOrder.assignedTeam
+        ? {
+            id: serviceOrder.assignedTeam.id,
+            code: serviceOrder.assignedTeam.code,
+            name: serviceOrder.assignedTeam.name,
+            region: serviceOrder.assignedTeam.region ?? null
+          }
+        : null,
+      assignedTechnician: serviceOrder.assignedTechnician
+        ? {
+            id: serviceOrder.assignedTechnician.id,
+            fullName: serviceOrder.assignedTechnician.fullName,
+            email: serviceOrder.assignedTechnician.email,
+            phone: serviceOrder.assignedTechnician.phone ?? null,
+            jobTitle: serviceOrder.assignedTechnician.jobTitle ?? null
+          }
+        : null,
+      locationAddress: serviceOrder.locationAddress
+        ? {
+            id: serviceOrder.locationAddress.id,
+            label: serviceOrder.locationAddress.label ?? null,
+            street: serviceOrder.locationAddress.street,
+            number: serviceOrder.locationAddress.number,
+            complement: serviceOrder.locationAddress.complement ?? null,
+            district: serviceOrder.locationAddress.district,
+            city: serviceOrder.locationAddress.city,
+            state: serviceOrder.locationAddress.state,
+            zipCode: serviceOrder.locationAddress.zipCode,
+            country: serviceOrder.locationAddress.country
+          }
+        : null,
+      attachments: (serviceOrder.attachments ?? []).map((attachment) => ({
+        id: attachment.id,
+        fileName: attachment.fileName,
+        originalFileName: attachment.originalFileName,
+        mimeType: attachment.mimeType,
+        sizeBytes: attachment.sizeBytes,
+        category: attachment.category,
+        storagePath: attachment.storagePath,
+        createdAt: attachment.createdAt
+      })),
+      comments: (serviceOrder.comments ?? []).map((comment) => ({
+        id: comment.id,
+        message: comment.message,
+        visibility: comment.visibility,
+        authorId: comment.authorId,
+        createdAt: comment.createdAt
+      })),
+      dynamicFields: [],
       statusHistory: serviceOrder.statusHistory.map((item) => ({
         id: item.id,
         fromStatus: item.fromStatus,

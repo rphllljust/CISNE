@@ -1,54 +1,145 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 
 import { useClients } from '@/features/clients/api/clients.api';
-import { createServiceOrder } from '@/features/service-orders/api/service-orders.api';
+import {
+  createServiceOrder,
+  useServiceOrderCatalog
+} from '@/features/service-orders/api/service-orders.api';
+import { useUsers } from '@/features/users/api/users.api';
 import { appRoutes } from '@/shared/constants/routes';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
-import { Alert, Breadcrumbs, Button, Card, Input, PageHeader, Select } from '@/shared/ui';
+import {
+  Alert,
+  Breadcrumbs,
+  Button,
+  Card,
+  Input,
+  PageHeader,
+  Select,
+  Skeleton
+} from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/toast';
 
+import {
+  getFieldsForSector,
+  groupServiceTypesByCategory,
+  resolveSectorFromCategoryName,
+  serviceOrderSectorNames
+} from '../service-order-taxonomy';
 import '../../pages.css';
 
 const createServiceOrderSchema = z.object({
   clientId: z.string().uuid('Selecione um cliente valido.'),
-  serviceTypeId: z.string().uuid('Informe um UUID de tipo de servico valido.'),
+  serviceTypeId: z.string().uuid('Selecione um tipo de servico valido.'),
   title: z.string().min(3, 'O titulo deve ter no minimo 3 caracteres.'),
   description: z.string().min(10, 'A descricao deve ter no minimo 10 caracteres.'),
-  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'])
+  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+  estimatedValue: z.string().optional(),
+  scheduledStartAt: z.string().optional(),
+  scheduledEndAt: z.string().optional()
 });
 
 type CreateServiceOrderValues = z.infer<typeof createServiceOrderSchema>;
 
+function toIso(value?: string): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+
+  return new Date(value).toISOString();
+}
+
+function toNumber(value?: string): number | undefined {
+  if (!value) {
+    return undefined;
+  }
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? undefined : parsed;
+}
+
+function getInitialCategoryId(catalog: ReturnType<typeof groupServiceTypesByCategory>): string {
+  return catalog[0]?.id ?? '';
+}
+
 export function CreateServiceOrderPage(): React.JSX.Element {
   const navigate = useNavigate();
   const pushToast = useToastStore((state) => state.push);
-  const [searchParams] = useSearchParams();
-  const initialClientId = searchParams.get('clientId') ?? '';
+  const catalogQuery = useServiceOrderCatalog();
+  const clientsQuery = useClients({ page: 1, limit: 200, active: true });
+  const usersQuery = useUsers({ page: 1, limit: 200, status: 'ACTIVE' });
 
-  const clientsQuery = useClients({ page: 1, limit: 100, active: true });
-  const clientOptions = clientsQuery.data?.items ?? [];
+  const serviceTypeGroups = useMemo(() => groupServiceTypesByCategory(catalogQuery.data), [catalogQuery.data]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [dynamicValues, setDynamicValues] = useState<Record<string, string>>({});
 
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors }
   } = useForm<CreateServiceOrderValues>({
     resolver: zodResolver(createServiceOrderSchema),
     defaultValues: {
-      clientId: initialClientId,
+      clientId: '',
       serviceTypeId: '',
       title: '',
       description: '',
-      priority: 'MEDIUM'
+      priority: 'MEDIUM',
+      estimatedValue: '',
+      scheduledStartAt: '',
+      scheduledEndAt: ''
     }
   });
 
+  const selectedServiceTypeId = watch('serviceTypeId');
+
+  useEffect(() => {
+    if (!catalogQuery.data || selectedCategoryId) {
+      return;
+    }
+
+    setSelectedCategoryId(getInitialCategoryId(serviceTypeGroups));
+  }, [catalogQuery.data, selectedCategoryId, serviceTypeGroups]);
+
+  useEffect(() => {
+    if (!selectedServiceTypeId || !catalogQuery.data) {
+      return;
+    }
+
+    const serviceType = catalogQuery.data.serviceTypes.find((item) => item.id === selectedServiceTypeId);
+    if (serviceType && serviceType.categoryId !== selectedCategoryId) {
+      setSelectedCategoryId(serviceType.categoryId);
+    }
+  }, [catalogQuery.data, selectedCategoryId, selectedServiceTypeId]);
+
+  const selectedCategory = serviceTypeGroups.find((group) => group.id === selectedCategoryId);
+  const selectedSector = resolveSectorFromCategoryName(selectedCategory?.name);
+  const conditionalFields = getFieldsForSector(selectedSector);
+
   const createMutation = useMutation({
-    mutationFn: createServiceOrder,
+    mutationFn: async (values: CreateServiceOrderValues) => {
+      const payload = {
+        clientId: values.clientId,
+        serviceTypeId: values.serviceTypeId,
+        title: values.title,
+        description: values.description,
+        priority: values.priority,
+        estimatedValue: toNumber(values.estimatedValue),
+        scheduledStartAt: toIso(values.scheduledStartAt),
+        scheduledEndAt: toIso(values.scheduledEndAt),
+        dynamicFields: dynamicValues,
+        internalNotes: dynamicValues.internalNotes,
+        customerNotes: dynamicValues.customerNotes
+      };
+
+      return createServiceOrder(payload);
+    },
     onSuccess: (data) => {
       pushToast({ type: 'success', message: `Ordem de servico #${data.orderNumber} criada.` });
       void navigate(`${appRoutes.serviceOrders}/${data.id}`);
@@ -57,6 +148,15 @@ export function CreateServiceOrderPage(): React.JSX.Element {
       pushToast({ type: 'error', message: getApiErrorMessage(error) });
     }
   });
+
+  if (catalogQuery.isLoading || clientsQuery.isLoading || usersQuery.isLoading) {
+    return (
+      <section className="page-grid">
+        <Skeleton height={72} />
+        <Skeleton height={520} />
+      </section>
+    );
+  }
 
   return (
     <section className="page-grid">
@@ -72,7 +172,7 @@ export function CreateServiceOrderPage(): React.JSX.Element {
           />
         }
         title="Criar ordem de servico"
-        subtitle="Registre uma nova operacao com rastreabilidade completa da abertura ao encerramento."
+        subtitle="Registre locacoes, transportes e servicos prestados com campos condicionais por setor."
         actions={
           <Button variant="secondary" onClick={() => void navigate(appRoutes.serviceOrders)}>
             Cancelar
@@ -87,88 +187,189 @@ export function CreateServiceOrderPage(): React.JSX.Element {
             void handleSubmit((values) => createMutation.mutate(values))(event);
           }}
         >
-          <div>
-            <p
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: 'var(--text-muted)',
-                marginBottom: 10
+          <div className="inline-form">
+            <Select
+              label="Cliente"
+              error={errors.clientId?.message}
+              options={[
+                { value: '', label: 'Selecione o cliente...' },
+                ...(clientsQuery.data?.items ?? []).map((client) => ({ value: client.id, label: client.name }))
+              ]}
+              {...register('clientId')}
+            />
+            <Select
+              label="Prioridade"
+              error={errors.priority?.message}
+              options={[
+                { value: 'LOW', label: 'Baixa' },
+                { value: 'MEDIUM', label: 'Media' },
+                { value: 'HIGH', label: 'Alta' },
+                { value: 'CRITICAL', label: 'Critica' }
+              ]}
+              {...register('priority')}
+            />
+          </div>
+
+          <div className="inline-form">
+            <Input label="Titulo da OS" placeholder="Ex.: Transporte de carga fracionada" error={errors.title?.message} {...register('title')} />
+            <Input
+              label="Valor estimado"
+              type="number"
+              step="0.01"
+              placeholder="0,00"
+              error={errors.estimatedValue?.message}
+              {...register('estimatedValue')}
+            />
+          </div>
+
+          <div className="field">
+            <label>Descricao do servico</label>
+            <textarea
+              rows={4}
+              placeholder="Descreva o contexto operacional, o objetivo e os criterios de conclusao..."
+              style={{ resize: 'vertical', minHeight: 110 }}
+              {...register('description')}
+            />
+            {errors.description ? <p className="field-error">{errors.description.message}</p> : null}
+          </div>
+
+          <div className="inline-form">
+            <Input type="datetime-local" label="Inicio previsto" {...register('scheduledStartAt')} />
+            <Input type="datetime-local" label="Conclusao prevista" {...register('scheduledEndAt')} />
+          </div>
+
+          <hr className="section-divider" />
+
+          <div className="inline-form">
+            <Select
+              label="Setor"
+              value={selectedCategoryId}
+              onChange={(event) => {
+                setSelectedCategoryId(event.target.value);
+                setValue('serviceTypeId', '');
               }}
-            >
-              Escopo e responsabilidade
-            </p>
-            <div className="inline-form">
-              <Select
-                label="Cliente"
-                error={errors.clientId?.message}
-                options={[
-                  { value: '', label: clientsQuery.isLoading ? 'Carregando clientes...' : 'Selecione o cliente...' },
-                  ...clientOptions.map((c) => ({ value: c.id, label: c.name }))
-                ]}
-                disabled={clientsQuery.isLoading}
-                {...register('clientId')}
-              />
-              <Input
-                label="ID do tipo de servico"
-                placeholder="UUID do tipo de servico"
-                error={errors.serviceTypeId?.message}
-                {...register('serviceTypeId')}
-              />
-            </div>
+              options={[
+                { value: '', label: 'Selecione o setor...' },
+                ...serviceTypeGroups.map((group) => ({ value: group.id, label: group.name }))
+              ]}
+            />
+            <Select
+              label="Tipo de servico"
+              error={errors.serviceTypeId?.message}
+              {...register('serviceTypeId')}
+              options={[
+                { value: '', label: selectedCategory ? 'Selecione o tipo...' : 'Escolha um setor primeiro' },
+                ...(selectedCategory?.serviceTypes ?? []).map((serviceType) => ({
+                  value: serviceType.id,
+                  label: serviceType.name
+                }))
+              ]}
+            />
+          </div>
+
+          <div className="inline-form">
+            <Input
+              label="Cidade/UF"
+              placeholder="Porto Velho / RO"
+              onChange={(event) => setDynamicValues((current) => ({ ...current, operationCity: event.target.value }))}
+              value={dynamicValues.operationCity ?? ''}
+            />
+            <Input
+              label="Local de execucao"
+              placeholder="Pátio, obra, porto, cliente..."
+              onChange={(event) => setDynamicValues((current) => ({ ...current, operationLocation: event.target.value }))}
+              value={dynamicValues.operationLocation ?? ''}
+            />
+          </div>
+
+          <div className="inline-form">
+            <Input
+              label="Responsavel interno"
+              placeholder="Nome do responsavel ou equipe"
+              onChange={(event) => setDynamicValues((current) => ({ ...current, internalResponsible: event.target.value }))}
+              value={dynamicValues.internalResponsible ?? ''}
+            />
+            <Input
+              label="Aprovacao do cliente"
+              placeholder="Nome do aprovador"
+              onChange={(event) => setDynamicValues((current) => ({ ...current, clientApprover: event.target.value }))}
+              value={dynamicValues.clientApprover ?? ''}
+            />
+          </div>
+
+          <div className="inline-form">
+            <Select
+              label="Servico recorrente?"
+              value={dynamicValues.isRecurring ?? ''}
+              onChange={(event) => setDynamicValues((current) => ({ ...current, isRecurring: event.target.value }))}
+              options={[
+                { value: '', label: 'Selecione...' },
+                { value: 'sim', label: 'Sim' },
+                { value: 'nao', label: 'Nao' }
+              ]}
+            />
+            <Select
+              label="Necessita aprovacao do cliente?"
+              value={dynamicValues.requiresApproval ?? ''}
+              onChange={(event) => setDynamicValues((current) => ({ ...current, requiresApproval: event.target.value }))}
+              options={[
+                { value: '', label: 'Selecione...' },
+                { value: 'sim', label: 'Sim' },
+                { value: 'nao', label: 'Nao' }
+              ]}
+            />
           </div>
 
           <hr className="section-divider" />
 
           <div>
-            <p
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: 'var(--text-muted)',
-                marginBottom: 10
-              }}
-            >
-              Detalhes do servico
+            <p className="detail-field-label" style={{ marginBottom: 10 }}>
+              Campos condicionais de {serviceOrderSectorNames[selectedSector]}
             </p>
-            <div className="page-grid">
-              <Input
-                label="Titulo"
-                placeholder="Exemplo: Falha de energia na Area A3"
-                error={errors.title?.message}
-                {...register('title')}
-              />
-              <div className="field">
-                <label>Descricao</label>
-                <textarea
-                  rows={4}
-                  placeholder="Descreva o problema e as expectativas de atendimento em campo..."
-                  style={{ resize: 'vertical', minHeight: 96 }}
-                  {...register('description')}
+            <div className="inline-form">
+              {conditionalFields.map((field) => (
+                <Input
+                  key={field.key}
+                  type={field.type ?? 'text'}
+                  label={field.label}
+                  placeholder={field.placeholder}
+                  value={dynamicValues[field.key] ?? ''}
+                  onChange={(event) => setDynamicValues((current) => ({ ...current, [field.key]: event.target.value }))}
+                  inputMode={field.type === 'number' ? 'decimal' : undefined}
                 />
-                {errors.description ? <p className="field-error">{errors.description.message}</p> : null}
-              </div>
-              <Select
-                label="Prioridade"
-                error={errors.priority?.message}
-                options={[
-                  { value: 'LOW', label: 'Baixa' },
-                  { value: 'MEDIUM', label: 'Media' },
-                  { value: 'HIGH', label: 'Alta' },
-                  { value: 'CRITICAL', label: 'Critica - impacto imediato' }
-                ]}
-                {...register('priority')}
+              ))}
+            </div>
+          </div>
+
+          <div className="inline-form">
+            <div className="field">
+              <label>Observacoes internas</label>
+              <textarea
+                rows={4}
+                placeholder="Uso interno, planejamento, observações de operação..."
+                value={dynamicValues.internalNotes ?? ''}
+                onChange={(event) => setDynamicValues((current) => ({ ...current, internalNotes: event.target.value }))}
+              />
+            </div>
+            <div className="field">
+              <label>Observacoes para o cliente</label>
+              <textarea
+                rows={4}
+                placeholder="Texto de acompanhamento ou alinhamento com o cliente..."
+                value={dynamicValues.customerNotes ?? ''}
+                onChange={(event) => setDynamicValues((current) => ({ ...current, customerNotes: event.target.value }))}
               />
             </div>
           </div>
 
+          <Alert
+            variant="info"
+            message={`O setor selecionado é ${serviceOrderSectorNames[selectedSector].toLowerCase()}. Os dados específicos são salvos como campos condicionais da OS.`}
+          />
+
           {createMutation.isError ? <Alert variant="danger" message={getApiErrorMessage(createMutation.error)} /> : null}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 4 }}>
+          <div className="form-actions">
             <Button variant="secondary" onClick={() => void navigate(appRoutes.serviceOrders)}>
               Cancelar
             </Button>

@@ -16,12 +16,14 @@ export class ListSchedulesQueryDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @IsUUID('4', { message: 'technicianId must be a valid UUID' })
   technicianId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @IsUUID('4', { message: 'teamId must be a valid UUID' })
   teamId?: string;
 
   @ApiPropertyOptional({ enum: ServiceOrderStatus })

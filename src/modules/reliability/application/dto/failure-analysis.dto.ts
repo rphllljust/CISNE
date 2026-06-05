@@ -278,6 +278,8 @@ export class FMEARowDto {
 
 export class FMEAAnalysisDto {
   @ApiProperty({ format: 'uuid' })
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   assetId!: string;
 

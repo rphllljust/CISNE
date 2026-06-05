@@ -211,6 +211,7 @@ export class ServiceOrdersService {
         classification.priority ??
         serviceType.defaultPriority ??
         Priority.MEDIUM,
+      estimatedValue: dto.estimatedValue,
       status,
       openedAt,
       scheduledStartAt: dto.scheduledStartAt ? new Date(dto.scheduledStartAt) : undefined,
@@ -277,8 +278,19 @@ export class ServiceOrdersService {
   async findAll(query: ListServiceOrdersQueryDto): Promise<{
     items: ServiceOrderView[];
     meta: { page: number; limit: number; total: number; totalPages: number };
+    summary: {
+      total: number;
+      open: number;
+      inProgress: number;
+      completed: number;
+      canceled: number;
+      estimatedValueTotal: number;
+      costValueTotal: number;
+      activeRentals: number;
+      transportInProgress: number;
+    };
   }> {
-    const { items, total } = await this.serviceOrdersRepository.findMany({
+    const filters = {
       page: query.page,
       limit: query.limit,
       search: query.search,
@@ -286,21 +298,30 @@ export class ServiceOrdersService {
       status: query.status,
       priority: query.priority,
       clientId: query.clientId,
+      serviceTypeId: query.serviceTypeId,
       assignedTeamId: query.assignedTeamId,
       assignedTechnicianId: query.assignedTechnicianId,
+      city: query.city,
+      state: query.state,
       startDate: query.startDate ? new Date(query.startDate) : undefined,
       endDate: query.endDate ? new Date(query.endDate) : undefined,
       slaBreached: query.slaBreached
-    });
+    };
+
+    const [result, summary] = await Promise.all([
+      this.serviceOrdersRepository.findMany(filters),
+      this.buildServiceOrderSummary(filters)
+    ]);
 
     return {
-      items,
+      items: result.items,
       meta: {
         page: query.page,
         limit: query.limit,
-        total,
-        totalPages: Math.ceil(total / query.limit)
-      }
+        total: result.total,
+        totalPages: Math.ceil(result.total / query.limit)
+      },
+      summary
     };
   }
 
@@ -310,7 +331,18 @@ export class ServiceOrdersService {
       throw new NotFoundException('Ordem de servico nao encontrada');
     }
 
-    return serviceOrder;
+    const dynamicFields = await this.prisma.serviceOrderDynamicFieldValue.findMany({
+      where: { serviceOrderId: id },
+      orderBy: { fieldKey: 'asc' }
+    });
+
+    return {
+      ...serviceOrder,
+      dynamicFields: dynamicFields.map((item) => ({
+        fieldKey: item.fieldKey,
+        value: item.value
+      }))
+    };
   }
 
   async findContextById(id: string): Promise<Record<string, unknown>> {
@@ -383,6 +415,7 @@ export class ServiceOrdersService {
       title: dto.title,
       description: dto.description,
       priority: dto.priority,
+      estimatedValue: dto.estimatedValue,
       scheduledStartAt: dto.scheduledStartAt ? new Date(dto.scheduledStartAt) : undefined,
       scheduledEndAt: dto.scheduledEndAt ? new Date(dto.scheduledEndAt) : undefined,
       windowStart: dto.windowStart ? new Date(dto.windowStart) : undefined,
@@ -391,6 +424,10 @@ export class ServiceOrdersService {
       customerNotes: dto.customerNotes,
       updatedById: actor.sub
     });
+
+    if (dto.dynamicFields) {
+      await this.replaceDynamicFields(id, dto.dynamicFields);
+    }
 
     await this.auditService.register({
       actorId: actor.sub,
@@ -408,6 +445,38 @@ export class ServiceOrdersService {
     });
 
     return updated;
+  }
+
+  async duplicate(id: string, actor: JwtUserPayload): Promise<ServiceOrderView> {
+    const current = await this.findById(id);
+    const dynamicFields = current.dynamicFields.reduce<Record<string, unknown>>((acc, item) => {
+      acc[item.fieldKey] = item.value;
+      return acc;
+    }, {});
+
+    return this.create(
+      {
+        clientId: current.clientId,
+        serviceTypeId: current.serviceTypeId,
+        contractId: current.contractId ?? undefined,
+        slaId: current.slaId ?? undefined,
+        assignedTeamId: current.assignedTeamId ?? undefined,
+        assignedTechnicianId: current.assignedTechnicianId ?? undefined,
+        locationAddressId: current.locationAddressId ?? undefined,
+        title: `${current.title} - Copia`,
+        description: current.description,
+        priority: current.priority,
+        estimatedValue: current.estimatedValue ? Number(current.estimatedValue) : undefined,
+        internalNotes: current.internalNotes ?? undefined,
+        customerNotes: current.customerNotes ?? undefined,
+        dynamicFields,
+        scheduledStartAt: undefined,
+        scheduledEndAt: undefined,
+        windowStart: undefined,
+        windowEnd: undefined
+      },
+      actor
+    );
   }
 
   async transitionStatus(
@@ -904,6 +973,242 @@ export class ServiceOrdersService {
     if (!serviceOrder) {
       throw new NotFoundException('Ordem de servico nao encontrada');
     }
+  }
+
+  async getCatalog(): Promise<{
+    categories: Array<{
+      id: string;
+      code: string;
+      name: string;
+      description: string | null;
+    }>;
+    serviceTypes: Array<{
+      id: string;
+      code: string;
+      name: string;
+      categoryId: string;
+      categoryCode: string;
+      categoryName: string;
+      subcategory: string | null;
+      defaultPriority: Priority;
+      estimatedDurationMinutes: number;
+      active: boolean;
+    }>;
+  }> {
+    const [categories, serviceTypes] = await Promise.all([
+      this.prisma.serviceCategory.findMany({
+        orderBy: [{ name: 'asc' }],
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          description: true
+        }
+      }),
+      this.prisma.serviceType.findMany({
+        where: { active: true },
+        orderBy: [{ category: { name: 'asc' } }, { name: 'asc' }],
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          categoryId: true,
+          subcategory: true,
+          defaultPriority: true,
+          estimatedDurationMinutes: true,
+          active: true,
+          category: {
+            select: {
+              code: true,
+              name: true
+            }
+          }
+        }
+      })
+    ]);
+
+    return {
+      categories,
+      serviceTypes: serviceTypes.map((item) => ({
+        id: item.id,
+        code: item.code,
+        name: item.name,
+        categoryId: item.categoryId,
+        categoryCode: item.category.code,
+        categoryName: item.category.name,
+        subcategory: item.subcategory,
+        defaultPriority: item.defaultPriority,
+        estimatedDurationMinutes: item.estimatedDurationMinutes,
+        active: item.active
+      }))
+    };
+  }
+
+  private async buildServiceOrderSummary(filters: {
+    search?: string;
+    sort?: string;
+    status?: ServiceOrderStatus;
+    priority?: Priority;
+    clientId?: string;
+    serviceTypeId?: string;
+    assignedTeamId?: string;
+    assignedTechnicianId?: string;
+    city?: string;
+    state?: string;
+    startDate?: Date;
+    endDate?: Date;
+    slaBreached?: boolean;
+  }): Promise<{
+    total: number;
+    open: number;
+    inProgress: number;
+    completed: number;
+    canceled: number;
+    estimatedValueTotal: number;
+    costValueTotal: number;
+    activeRentals: number;
+    transportInProgress: number;
+  }> {
+    const where: Prisma.ServiceOrderWhereInput = {
+      deletedAt: null,
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.priority ? { priority: filters.priority } : {}),
+      ...(filters.clientId ? { clientId: filters.clientId } : {}),
+      ...(filters.serviceTypeId ? { serviceTypeId: filters.serviceTypeId } : {}),
+      ...(filters.assignedTeamId ? { assignedTeamId: filters.assignedTeamId } : {}),
+      ...(filters.assignedTechnicianId ? { assignedTechnicianId: filters.assignedTechnicianId } : {}),
+      ...(filters.city || filters.state
+        ? {
+            locationAddress: {
+              ...(filters.city ? { city: { contains: filters.city, mode: 'insensitive' } } : {}),
+              ...(filters.state ? { state: { contains: filters.state, mode: 'insensitive' } } : {})
+            }
+          }
+        : {}),
+      ...(filters.startDate || filters.endDate
+        ? {
+            openedAt: {
+              ...(filters.startDate ? { gte: filters.startDate } : {}),
+              ...(filters.endDate ? { lte: filters.endDate } : {})
+            }
+          }
+        : {}),
+      ...(typeof filters.slaBreached === 'boolean' ? { slaBreached: filters.slaBreached } : {}),
+      ...(filters.search
+        ? {
+            OR: [
+              { title: { contains: filters.search, mode: 'insensitive' } },
+              { description: { contains: filters.search, mode: 'insensitive' } },
+              { client: { name: { contains: filters.search, mode: 'insensitive' } } }
+            ]
+          }
+        : {})
+    };
+
+    const [total, open, inProgress, completed, canceled, sumResult, activeRentals, transportInProgress] =
+      await this.prisma.$transaction([
+        this.prisma.serviceOrder.count({ where }),
+        this.prisma.serviceOrder.count({
+          where: {
+            ...where,
+            status: {
+              in: [ServiceOrderStatus.OPEN, ServiceOrderStatus.UNDER_ANALYSIS, ServiceOrderStatus.WAITING_APPROVAL]
+            }
+          }
+        }),
+        this.prisma.serviceOrder.count({
+          where: {
+            ...where,
+            status: {
+              in: [
+                ServiceOrderStatus.SCHEDULED,
+                ServiceOrderStatus.IN_TRANSIT,
+                ServiceOrderStatus.IN_PROGRESS,
+                ServiceOrderStatus.PAUSED,
+                ServiceOrderStatus.WAITING_PARTS,
+                ServiceOrderStatus.WAITING_CUSTOMER,
+                ServiceOrderStatus.REOPENED
+              ]
+            }
+          }
+        }),
+        this.prisma.serviceOrder.count({
+          where: { ...where, status: ServiceOrderStatus.COMPLETED }
+        }),
+        this.prisma.serviceOrder.count({
+          where: { ...where, status: ServiceOrderStatus.CANCELED }
+        }),
+        this.prisma.serviceOrder.aggregate({
+          where,
+          _sum: {
+            estimatedValue: true,
+            costValue: true
+          }
+        }),
+        this.prisma.serviceOrder.count({
+          where: {
+            ...where,
+            status: {
+              notIn: [ServiceOrderStatus.COMPLETED, ServiceOrderStatus.CANCELED]
+            },
+            serviceType: {
+              category: {
+                name: {
+                  contains: 'Loca',
+                  mode: 'insensitive'
+                }
+              }
+            }
+          }
+        }),
+        this.prisma.serviceOrder.count({
+          where: {
+            ...where,
+            status: {
+              in: [ServiceOrderStatus.SCHEDULED, ServiceOrderStatus.IN_TRANSIT, ServiceOrderStatus.IN_PROGRESS]
+            },
+            serviceType: {
+              category: {
+                name: {
+                  contains: 'Transport',
+                  mode: 'insensitive'
+                }
+              }
+            }
+          }
+        })
+      ]);
+
+    return {
+      total,
+      open,
+      inProgress,
+      completed,
+      canceled,
+      estimatedValueTotal: Number(sumResult._sum.estimatedValue ?? 0),
+      costValueTotal: Number(sumResult._sum.costValue ?? 0),
+      activeRentals,
+      transportInProgress
+    };
+  }
+
+  private async replaceDynamicFields(serviceOrderId: string, dynamicFields: Record<string, unknown>): Promise<void> {
+    await this.prisma.serviceOrderDynamicFieldValue.deleteMany({
+      where: { serviceOrderId }
+    });
+
+    const entries = Object.entries(dynamicFields).filter(([, value]) => value !== undefined && value !== null && value !== '');
+    if (entries.length === 0) {
+      return;
+    }
+
+    await this.prisma.serviceOrderDynamicFieldValue.createMany({
+      data: entries.map(([fieldKey, value]) => ({
+        serviceOrderId,
+        fieldKey,
+        value: value as Prisma.InputJsonValue
+      }))
+    });
   }
 
   private async resolvePrimaryAddressId(clientId: string): Promise<string | undefined> {

@@ -6,6 +6,7 @@
   serviceOrders: '/service-orders',
   serviceOrderNew: '/service-orders/new',
   serviceOrderEdit: '/service-orders/:id/edit',
+  serviceOrderPrint: '/service-orders/:id/print',
   clients: '/clients',
   clientNew: '/clients/new',
   clientEdit: '/clients/:id/edit',
@@ -62,4 +63,3 @@
   // Operations Tools
   operationsTools: '/operations-tools',
 } as const;
-

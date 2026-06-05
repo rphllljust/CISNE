@@ -29,7 +29,7 @@ export interface CreateServiceOrderInput {
   title: string;
   description: string;
   priority: Priority;
-  estimatedValue?: string | null;
+  estimatedValue?: number | null;
   status: ServiceOrderStatus;
   openedAt: Date;
   scheduledStartAt?: Date;
@@ -50,7 +50,7 @@ export interface UpdateServiceOrderInput {
   title?: string;
   description?: string;
   priority?: Priority;
-  estimatedValue?: string | null;
+  estimatedValue?: number | null;
   scheduledStartAt?: Date;
   scheduledEndAt?: Date;
   windowStart?: Date;
@@ -179,6 +179,10 @@ export interface ServiceOrderView {
     visibility: string;
     authorId: string;
     createdAt: Date;
+  }>;
+  dynamicFields: Array<{
+    fieldKey: string;
+    value: unknown;
   }>;
   statusHistory: Array<{
     id: string;

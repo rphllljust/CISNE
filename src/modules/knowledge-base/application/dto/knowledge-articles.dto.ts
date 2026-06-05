@@ -44,6 +44,8 @@ export class CreateKnowledgeArticleDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 }
@@ -82,6 +84,8 @@ export class UpdateKnowledgeArticleDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 }
@@ -94,6 +98,8 @@ export class ListKnowledgeArticlesQueryDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   serviceTypeId?: string;
 
@@ -112,6 +118,8 @@ export class ListKnowledgeArticlesQueryDto extends PaginationQueryDto {
 export class PublishKnowledgeArticleDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   reviewerId?: string;
 }
