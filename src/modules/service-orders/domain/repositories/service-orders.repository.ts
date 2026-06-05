@@ -182,10 +182,6 @@ export interface ServiceOrderView {
     authorId: string;
     createdAt: Date;
   }>;
-  dynamicFields: Array<{
-    fieldKey: string;
-    value: unknown;
-  }>;
   statusHistory: Array<{
     id: string;
     fromStatus: ServiceOrderStatus | null;

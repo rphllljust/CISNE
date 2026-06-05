@@ -110,7 +110,14 @@ export function ServiceOrderPrintPage(): React.JSX.Element {
             <div><span>Aberta em</span><strong>{formatDateTime(order.openedAt)}</strong></div>
             <div><span>Prioridade</span><strong>{order.priority}</strong></div>
             <div><span>Responsável</span><strong>{order.assignedTechnician?.fullName ?? order.assignedTeam?.name ?? '-'}</strong></div>
-            <div><span>Local</span><strong>{order.locationAddress ? `${order.locationAddress.street}, ${order.locationAddress.number} - ${order.locationAddress.city}/${order.locationAddress.state}` : dynamicMap.get('operationLocation')?.toString() ?? '-'}</strong></div>
+            <div>
+              <span>Local</span>
+              <strong>
+                {order.locationAddress
+                  ? `${order.locationAddress.street}, ${order.locationAddress.number} - ${order.locationAddress.city}/${order.locationAddress.state}`
+                  : String(dynamicMap.get('operationLocation') ?? '-')}
+              </strong>
+            </div>
           </div>
         </section>
 

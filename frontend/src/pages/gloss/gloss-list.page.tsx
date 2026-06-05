@@ -8,21 +8,17 @@ import {
   DataTable,
   type ColumnDef,
   EmptyState,
+  Alert,
+  PageLoader,
 } from '@/shared/ui';
-
-interface Gloss {
-  id: string;
-  motivo: string;
-  valorCobrado: number;
-  valorAprovado: number;
-  status: string;
-  dataCriacao: string;
-}
+import { useGlosses, type Gloss } from '@/features/gloss/api/gloss.api';
 
 export function GlossListPage() {
-  const [gloss] = useState<Gloss[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+
+  const glossesQuery = useGlosses({ status: statusFilter || undefined });
+  const gloss = useMemo(() => glossesQuery.data?.items ?? [], [glossesQuery.data?.items]);
 
   const statusOptions = [
     { value: '', label: 'Todos os status' },

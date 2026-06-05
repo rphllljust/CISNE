@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { serviceOrderStatusLabel, serviceOrderStatusTone } from '@/entities/service-order/status-map';
-import type { Priority } from '@/entities/service-order/types';
+import type { Priority, ServiceOrderStatus } from '@/entities/service-order/types';
 import { useClients } from '@/features/clients/api/clients.api';
 import { exportServiceOrdersCsv } from '@/features/reports/api/reports.api';
 import {
@@ -79,8 +79,8 @@ export function ServiceOrdersListPage(): React.JSX.Element {
       page,
       limit: 20,
       search: search || undefined,
-      status: status || undefined,
-      priority: priority || undefined,
+      status: (status || undefined) as ServiceOrderStatus | undefined,
+      priority: (priority || undefined) as Priority | undefined,
       clientId: clientId || undefined,
       serviceTypeId: serviceTypeId || undefined,
       assignedTechnicianId: assignedTechnicianId || undefined,

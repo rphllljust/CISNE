@@ -580,22 +580,17 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       phone: string | null;
       mobile: string | null;
       contactName: string | null;
-      addresses: Array<{
-        id: string;
-        city: string;
-        state: string;
-      }>;
+      city: string | null;
+      state: string | null;
     };
     serviceType?: {
       id: string;
       code: string;
       name: string;
+      categoryId: string;
+      categoryCode: string;
+      categoryName: string;
       subcategory: string | null;
-      category: {
-        id: string;
-        code: string;
-        name: string;
-      };
     };
     assignedTeam?: {
       id: string;
@@ -691,11 +686,8 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
             phone: serviceOrder.client.phone ?? null,
             mobile: serviceOrder.client.mobile ?? null,
             contactName: serviceOrder.client.contactName ?? null,
-            addresses: serviceOrder.client.addresses.map((address) => ({
-              id: address.id,
-              city: address.city,
-              state: address.state
-            }))
+            city: serviceOrder.client.addresses[0]?.city ?? null,
+            state: serviceOrder.client.addresses[0]?.state ?? null
           }
         : null,
       serviceType: serviceOrder.serviceType
@@ -703,12 +695,10 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
             id: serviceOrder.serviceType.id,
             code: serviceOrder.serviceType.code,
             name: serviceOrder.serviceType.name,
+            categoryId: serviceOrder.serviceType.category.id,
+            categoryCode: serviceOrder.serviceType.category.code,
+            categoryName: serviceOrder.serviceType.category.name,
             subcategory: serviceOrder.serviceType.subcategory,
-            category: {
-              id: serviceOrder.serviceType.category.id,
-              code: serviceOrder.serviceType.category.code,
-              name: serviceOrder.serviceType.category.name
-            }
           }
         : null,
       assignedTeam: serviceOrder.assignedTeam

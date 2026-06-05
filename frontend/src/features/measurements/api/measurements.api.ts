@@ -1,4 +1,6 @@
-import { apiClient } from '@/shared/lib/api-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { httpClient } from '@/shared/api/http-client';
+import { cleanParams } from '@/shared/lib/api-params';
 
 export interface Measurement {
   id: string;
@@ -27,25 +29,105 @@ export interface ApproveMeasurementDTO {
   valorAprovado: number;
 }
 
-export const measurementsApi = {
-  list: (contractId?: string) =>
-    apiClient.get<Measurement[]>('/measurements', { params: { contractId } }),
+export interface MeasurementFilter {
+  contractId?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+}
 
-  getById: (id: string) =>
-    apiClient.get<Measurement>(`/measurements/${id}`),
-
-  create: (data: CreateMeasurementDTO) =>
-    apiClient.post<Measurement>('/measurements', data),
-
-  send: (id: string) =>
-    apiClient.post(`/measurements/${id}/send`, {}),
-
-  approve: (id: string, data: ApproveMeasurementDTO) =>
-    apiClient.post<Measurement>(`/measurements/${id}/approve`, data),
-
-  approvePartial: (id: string, data: ApproveMeasurementDTO) =>
-    apiClient.post<Measurement>(`/measurements/${id}/approve-partial`, data),
-
-  reject: (id: string, reason?: string) =>
-    apiClient.post(`/measurements/${id}/reject`, { reason }),
+const measurementQueryKeys = {
+  list: (params: MeasurementFilter) => ['measurements', params] as const,
+  detail: (id: string) => ['measurements', id] as const,
 };
+
+export function useMeasurements(filter: MeasurementFilter = {}) {
+  return useQuery({
+    queryKey: measurementQueryKeys.list(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<{ items: Measurement[]; total: number }>('/measurements', {
+        params: cleanParams(filter),
+      });
+      return data;
+    },
+  });
+}
+
+export function useMeasurementById(id: string) {
+  return useQuery({
+    queryKey: measurementQueryKeys.detail(id),
+    queryFn: async () => {
+      const { data } = await httpClient.get<Measurement>(`/measurements/${id}`);
+      return data;
+    },
+    enabled: Boolean(id),
+  });
+}
+
+export function useCreateMeasurement() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: CreateMeasurementDTO) => {
+      const { data: result } = await httpClient.post<Measurement>('/measurements', data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['measurements'] });
+    },
+  });
+}
+
+export function useSendMeasurement() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await httpClient.post(`/measurements/${id}/send`, {});
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['measurements'] });
+    },
+  });
+}
+
+export function useApproveMeasurement() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: ApproveMeasurementDTO }) => {
+      const { data: result } = await httpClient.post<Measurement>(`/measurements/${id}/approve`, data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['measurements'] });
+    },
+  });
+}
+
+export function useApproveMeasurementPartial() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: ApproveMeasurementDTO }) => {
+      const { data: result } = await httpClient.post<Measurement>(`/measurements/${id}/approve-partial`, data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['measurements'] });
+    },
+  });
+}
+
+export function useRejectMeasurement() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason?: string }) => {
+      await httpClient.post(`/measurements/${id}/reject`, { reason });
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['measurements'] });
+    },
+  });
+}

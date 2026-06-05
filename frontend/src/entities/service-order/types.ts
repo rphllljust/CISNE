@@ -115,6 +115,8 @@ export interface ServiceOrder {
   completedAt: string | null;
   slaDueAt: string | null;
   slaBreached: boolean;
+  internalNotes: string | null;
+  customerNotes: string | null;
   assignedTechnicianId: string | null;
   assignedTeamId: string | null;
   client?: ServiceOrderClientSnapshot | null;

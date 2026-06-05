@@ -12,22 +12,18 @@ import {
   DataTable,
   type ColumnDef,
   EmptyState,
+  Alert,
+  PageLoader,
 } from '@/shared/ui';
-
-interface Measurement {
-  id: string;
-  mesPreparo: string;
-  status: 'EM_PREPARACAO' | 'ENVIADA' | 'APROVADA' | 'APROVADA_PARCIALMENTE' | 'REJEITADA';
-  valorTotal: number;
-  valorAprovado: number | null;
-  items: { id: string }[];
-}
+import { useMeasurements, type Measurement } from '@/features/measurements/api/measurements.api';
 
 export function MeasurementsListPage() {
   const navigate = useNavigate();
-  const [measurements] = useState<Measurement[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+
+  const measurementsQuery = useMeasurements({ status: statusFilter || undefined });
+  const measurements = useMemo(() => measurementsQuery.data?.items ?? [], [measurementsQuery.data?.items]);
 
   const statusOptions = [
     { value: '', label: 'Todos os status' },

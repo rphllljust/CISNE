@@ -12,6 +12,9 @@ export interface ReportsFilter {
   teamId?: string;
   technicianId?: string;
   clientId?: string;
+  serviceTypeId?: string;
+  city?: string;
+  state?: string;
   search?: string;
 }
 
