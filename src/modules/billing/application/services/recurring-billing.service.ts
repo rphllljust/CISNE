@@ -5,17 +5,55 @@ import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { AuditService } from '@/modules/audit/application/services/audit.service';
 import { NfseService } from '@/modules/nfse/application/services/nfse.service';
 
-const SYSTEM_ACTOR = { sub: 'SYSTEM_BILLING', email: 'system@oms.local', roles: ['SUPER_ADMIN'] };
-
 @Injectable()
 export class RecurringBillingService {
   private readonly logger = new Logger(RecurringBillingService.name);
+  private systemUserId: string | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly nfseService: NfseService,
     private readonly auditService: AuditService
-  ) {}
+  ) {
+    this.initSystemUser();
+  }
+
+  private async initSystemUser(): Promise<void> {
+    try {
+      const user = await this.prisma.user.upsert({
+        where: { email: 'system@oms.internal' },
+        update: {},
+        create: {
+          email: 'system@oms.internal',
+          passwordHash: '',
+          fullName: 'System Billing',
+          status: 'ACTIVE',
+          mustChangePassword: false
+        }
+      });
+      this.systemUserId = user.id;
+    } catch (error) {
+      this.logger.error('Falha ao inicializar usuario system:', error);
+    }
+  }
+
+  private async getSystemUserId(): Promise<string> {
+    if (!this.systemUserId) {
+      await this.initSystemUser();
+    }
+    if (!this.systemUserId) {
+      throw new Error('Usuario system@oms.internal nao encontrado no banco');
+    }
+    return this.systemUserId;
+  }
+
+  private get systemActor() {
+    return {
+      sub: this.systemUserId ?? 'system',
+      email: 'system@oms.internal',
+      roles: ['SUPER_ADMIN']
+    };
+  }
 
   @Cron(process.env.BILLING_CRON_SCHEDULE || '0 2 * * *')
   async processarFaturamentosRecorrentes(): Promise<void> {
@@ -61,6 +99,7 @@ export class RecurringBillingService {
 
     try {
       // 2. Criar Service Order automaticamente
+      const systemUserId = await this.getSystemUserId();
       const so = await this.prisma.serviceOrder.create({
         data: {
           clientId: contrato.clientId,
@@ -70,7 +109,7 @@ export class RecurringBillingService {
           priority: 'MEDIUM',
           status: 'COMPLETED',
           estimatedValue: contrato.monthlyValue,
-          createdById: 'system'
+          createdById: systemUserId
         }
       });
 
@@ -95,7 +134,7 @@ export class RecurringBillingService {
       // 4. Emitir NFS-e se configurado
       if (contrato.generateNfse) {
         try {
-          const nfse = await this.nfseService.emitirNfseComSo(so.id, invoice.id, SYSTEM_ACTOR as any);
+          const nfse = await this.nfseService.emitirNfseComSo(so.id, invoice.id, this.systemActor as any);
           this.logger.log(`✅ NFS-e emitida: ${nfse.numero}`);
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
@@ -123,7 +162,7 @@ export class RecurringBillingService {
 
       // 7. Auditoria
       await this.auditService.register({
-        actorId: SYSTEM_ACTOR.sub,
+        actorId: await this.getSystemUserId(),
         action: 'CONTRATO_FATURADO',
         resource: 'contract',
         resourceId: contrato.id,

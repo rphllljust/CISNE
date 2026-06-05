@@ -71,16 +71,42 @@ export class ClientsService {
 
   async findAll(query: ListClientsQueryDto): Promise<{
     items: ClientWithRelations[];
-    meta: { page: number; limit: number; total: number; totalPages: number };
+    meta: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+      summary: { total: number; active: number; inactive: number; pending: number };
+    };
   }> {
-    const { items, total } = await this.clientsRepository.findMany({
-      page: query.page,
-      limit: query.limit,
-      search: query.search,
-      sort: query.sort,
-      type: query.type,
-      active: query.active
-    });
+    const [result, summary] = await Promise.all([
+      this.clientsRepository.findMany({
+        page: query.page,
+        limit: query.limit,
+        search: query.search,
+        sort: query.sort,
+        type: query.type,
+        active: query.active,
+        taxId: query.taxId,
+        contactName: query.contactName,
+        email: query.email,
+        city: query.city,
+        state: query.state,
+        contractActive: query.contractActive
+      }),
+      this.clientsRepository.findSummary({
+        search: query.search,
+        type: query.type,
+        taxId: query.taxId,
+        contactName: query.contactName,
+        email: query.email,
+        city: query.city,
+        state: query.state,
+        contractActive: query.contractActive
+      })
+    ]);
+
+    const { items, total } = result;
 
     return {
       items,
@@ -88,7 +114,8 @@ export class ClientsService {
         page: query.page,
         limit: query.limit,
         total,
-        totalPages: Math.ceil(total / query.limit)
+        totalPages: Math.ceil(total / query.limit),
+        summary
       }
     };
   }

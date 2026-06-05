@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException
 } from '@nestjs/common';
 import { AttachmentCategory, GeoLocationSource, Prisma, Priority, ServiceOrderStatus } from '@prisma/client';
@@ -17,6 +18,7 @@ import type {
   ServiceOrdersRepository
 } from '../../domain/repositories/service-orders.repository';
 import { ServiceOrderStatusPolicy } from '../../domain/services/service-order-status-policy.service';
+import { CalendarSchedulesQueryDto } from '../dto/calendar-schedules-query.dto';
 import { CreateServiceOrderDto } from '../dto/create-service-order.dto';
 import { FieldCheckDto } from '../dto/field-check.dto';
 import { ListServiceOrdersQueryDto } from '../dto/list-service-orders-query.dto';
@@ -59,6 +61,8 @@ const MAX_ATTACHMENTS_TOTAL_SIZE_BYTES = 200 * 1024 * 1024;
 
 @Injectable()
 export class ServiceOrdersService {
+  private readonly logger = new Logger(ServiceOrdersService.name);
+
   constructor(
     @Inject(REPOSITORY_TOKENS.SERVICE_ORDERS_REPOSITORY)
     private readonly serviceOrdersRepository: ServiceOrdersRepository,
@@ -532,6 +536,65 @@ export class ServiceOrdersService {
     });
 
     return { message: 'Agendamento registrado com sucesso' };
+  }
+
+  async findCalendar(query: CalendarSchedulesQueryDto): Promise<{
+    items: unknown[];
+    total: number;
+  }> {
+    const where: Prisma.ScheduleWhereInput = {
+      ...(query.technicianId ? { technicianId: query.technicianId } : {}),
+      ...(query.teamId ? { teamId: query.teamId } : {}),
+      ...(query.status ? { serviceOrder: { status: query.status } } : {}),
+      ...(query.startDate || query.endDate
+        ? {
+            AND: [
+              ...(query.startDate ? [{ scheduledEnd: { gte: new Date(query.startDate) } }] : []),
+              ...(query.endDate ? [{ scheduledStart: { lte: new Date(query.endDate) } }] : [])
+            ]
+          }
+        : {})
+    };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.schedule.findMany({
+        where,
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+        orderBy: { scheduledStart: 'asc' },
+        include: {
+          serviceOrder: {
+            select: {
+              id: true,
+              orderNumber: true,
+              title: true,
+              status: true,
+              client: {
+                select: {
+                  id: true,
+                  name: true
+                }
+              }
+            }
+          },
+          technician: {
+            select: {
+              id: true,
+              fullName: true
+            }
+          },
+          team: {
+            select: {
+              id: true,
+              name: true
+            }
+          }
+        }
+      }),
+      this.prisma.schedule.count({ where })
+    ]);
+
+    return { items, total };
   }
 
   async registerCheckIn(
@@ -1219,8 +1282,10 @@ export class ServiceOrdersService {
         phone,
         so.clientId
       );
-    } catch {
-      // Não propagar erro de notificação para não bloquear o fluxo principal
+    } catch (error) {
+      this.logger.error(
+        `Falha ao enviar notificacao WhatsApp para OS ${so.orderNumber}: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
   }
 }

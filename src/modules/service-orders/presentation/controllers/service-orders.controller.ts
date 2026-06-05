@@ -7,7 +7,10 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Query
+  Put,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ServiceOrderStatus } from '@prisma/client';
@@ -15,6 +18,7 @@ import { ServiceOrderStatus } from '@prisma/client';
 import { CurrentUser } from '../../../../common/decorators/current-user.decorator';
 import { Roles } from '../../../../common/decorators/roles.decorator';
 import type { JwtUserPayload } from '../../../auth/domain/interfaces/jwt-user-payload.interface';
+import { CalendarSchedulesQueryDto } from '../../application/dto/calendar-schedules-query.dto';
 import { CreateServiceOrderDto } from '../../application/dto/create-service-order.dto';
 import { FieldCheckDto } from '../../application/dto/field-check.dto';
 import { ListServiceOrdersQueryDto } from '../../application/dto/list-service-orders-query.dto';
@@ -31,13 +35,22 @@ import {
 } from '../../application/dto/service-order-config.dto';
 import { TransitionServiceOrderStatusDto } from '../../application/dto/transition-service-order-status.dto';
 import { UpdateServiceOrderDto } from '../../application/dto/update-service-order.dto';
+import { ServiceOrderValidationService } from '../../application/services/service-order-validation.service';
 import { ServiceOrdersService } from '../../application/services/service-orders.service';
+import {
+  ValidateServiceOrderDto,
+  RejectServiceOrderDto,
+  RegisterCostDto,
+} from '../dto/validate-service-order.dto';
 
 @ApiTags('Service Orders')
 @ApiBearerAuth()
 @Controller('service-orders')
 export class ServiceOrdersController {
-  constructor(private readonly serviceOrdersService: ServiceOrdersService) {}
+  constructor(
+    private readonly serviceOrdersService: ServiceOrdersService,
+    private readonly validationService: ServiceOrderValidationService
+  ) {}
 
   @Post()
   @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'ATTENDANT')
@@ -54,6 +67,13 @@ export class ServiceOrdersController {
   @ApiOperation({ summary: 'Lista ordens de servico com filtros e paginacao' })
   async findAll(@Query() query: ListServiceOrdersQueryDto): Promise<unknown> {
     return this.serviceOrdersService.findAll(query);
+  }
+
+  @Get('calendar')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
+  @ApiOperation({ summary: 'Lista eventos do calendario operacional' })
+  async findCalendar(@Query() query: CalendarSchedulesQueryDto): Promise<unknown> {
+    return this.serviceOrdersService.findCalendar(query);
   }
 
   @Get('meta/allowed-transitions/:status')
@@ -226,5 +246,64 @@ export class ServiceOrdersController {
   @ApiOperation({ summary: 'Detalhe de uma ordem de servico' })
   async findById(@Param('id', ParseUUIDPipe) id: string): Promise<unknown> {
     return this.serviceOrdersService.findById(id);
+  }
+
+  // ===========================================================================
+  // VALIDAÇÃO E REJEIÇÃO (FASE 1)
+  // ===========================================================================
+
+  @Post(':id/validate')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Validar ordem de serviço' })
+  async validate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ValidateServiceOrderDto,
+    @CurrentUser() actor: JwtUserPayload
+  ): Promise<unknown> {
+    return this.validationService.validate(id, actor.sub, dto.reason);
+  }
+
+  @Post(':id/reject')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Rejeitar ordem de serviço' })
+  async reject(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RejectServiceOrderDto,
+    @CurrentUser() actor: JwtUserPayload
+  ): Promise<unknown> {
+    return this.validationService.reject(id, actor.sub, dto.rejectionReason);
+  }
+
+  // ===========================================================================
+  // CUSTOS (FASE 1)
+  // ===========================================================================
+
+  @Put(':id/cost')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
+  @ApiOperation({ summary: 'Registrar custo real da OS' })
+  async registerCost(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RegisterCostDto,
+    @CurrentUser() actor: JwtUserPayload
+  ): Promise<unknown> {
+    return this.validationService.registerCost(
+      id,
+      actor.sub,
+      dto.costValue,
+      dto.description
+    );
+  }
+
+  // ===========================================================================
+  // ANÁLISES (FASE 1)
+  // ===========================================================================
+
+  @Get(':id/profit')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
+  @ApiOperation({ summary: 'Calcular lucro/prejuízo da OS' })
+  async getProfit(@Param('id', ParseUUIDPipe) id: string): Promise<unknown> {
+    return this.validationService.calculateProfit(id);
   }
 }

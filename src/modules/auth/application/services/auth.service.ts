@@ -3,6 +3,7 @@ import { randomBytes } from 'crypto';
 import {
   BadRequestException,
   Injectable,
+  Logger,
   UnauthorizedException
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -18,6 +19,8 @@ import { LoginDto } from '../dto/login.dto';
 import { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { ResetPasswordDto } from '../dto/reset-password.dto';
 
+import { EmailService } from './email.service';
+
 interface AccessContext {
   ip: string;
   userAgent?: string;
@@ -30,11 +33,14 @@ interface TokenPair {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly auditService: AuditService
+    private readonly auditService: AuditService,
+    private readonly emailService: EmailService
   ) {}
 
   async login(dto: LoginDto, context: AccessContext): Promise<{
@@ -144,8 +150,12 @@ export class AuthService {
   async refresh(dto: RefreshTokenDto, context: AccessContext): Promise<TokenPair> {
     let decoded: { sub: string };
     try {
+      const refreshSecret = this.configService.get<string>('JWT_REFRESH_SECRET');
+      if (!refreshSecret) {
+        throw new UnauthorizedException('Refresh token secret nao configurado');
+      }
       decoded = await this.jwtService.verifyAsync(dto.refreshToken, {
-        secret: this.configService.get<string>('JWT_REFRESH_SECRET') ?? 'change_this_refresh_secret'
+        secret: refreshSecret
       });
     } catch {
       throw new UnauthorizedException('Refresh token invalido');
@@ -258,12 +268,16 @@ export class AuthService {
 
     const resetToken = `${tokenRecord.id}.${secret}`;
 
-    const isDevelopment = this.configService.get('NODE_ENV') === 'development';
-    const shouldLogDevToken = this.configService.get<boolean>('ENABLE_DEV_RESET_TOKEN_LOG') === true;
-    if (isDevelopment && shouldLogDevToken) {
-      // Intencionalmente nunca retorna token na API; apenas log local opcional para debug.
-      console.info(`[DEV_PASSWORD_RESET_TOKEN] email=${user.email} token=${resetToken}`);
-    }
+    const userFullName = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: { fullName: true }
+    });
+
+    await this.emailService.sendPasswordResetEmail(
+      user.email,
+      resetToken,
+      userFullName?.fullName ?? 'usuario'
+    );
 
     return {
       message: 'Se o e-mail existir, enviaremos instrucoes de recuperacao.'
@@ -351,10 +365,11 @@ export class AuthService {
   }
 
   private async issueTokenPair(payload: JwtUserPayload, context: AccessContext): Promise<TokenPair> {
-    const accessSecret =
-      this.configService.get<string>('JWT_ACCESS_SECRET') ?? 'change_this_access_secret';
-    const refreshSecret =
-      this.configService.get<string>('JWT_REFRESH_SECRET') ?? 'change_this_refresh_secret';
+    const accessSecret = this.configService.get<string>('JWT_ACCESS_SECRET');
+    const refreshSecret = this.configService.get<string>('JWT_REFRESH_SECRET');
+    if (!accessSecret || !refreshSecret) {
+      throw new Error('JWT_ACCESS_SECRET e JWT_REFRESH_SECRET sao obrigatorios');
+    }
     const accessExpiresIn = this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') ?? '15m';
     const refreshExpiresIn = this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d';
 
