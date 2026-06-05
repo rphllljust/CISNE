@@ -44,6 +44,8 @@ export interface CreateServiceOrderInput {
 }
 
 export interface UpdateServiceOrderInput {
+  clientId?: string;
+  serviceTypeId?: string;
   assignedTeamId?: string;
   assignedTechnicianId?: string;
   locationAddressId?: string;

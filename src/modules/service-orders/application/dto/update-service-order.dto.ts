@@ -6,22 +6,26 @@ import { IsDateString, IsEnum, IsNumber, IsObject, IsOptional, IsString, IsUUID 
 export class UpdateServiceOrderDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @IsUUID()
+  clientId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  serviceTypeId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
   @IsUUID()
   assignedTeamId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   assignedTechnicianId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsUUID()
   locationAddressId?: string;
 

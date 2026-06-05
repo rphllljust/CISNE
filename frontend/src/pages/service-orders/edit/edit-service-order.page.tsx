@@ -147,12 +147,12 @@ export function EditServiceOrderPage(): React.JSX.Element {
         internalNotes: serviceOrderQuery.data.internalNotes ?? '',
         customerNotes: serviceOrderQuery.data.customerNotes ?? '',
         operationCity: serviceOrderQuery.data.locationAddress?.city ?? '',
-        operationLocation:
-          serviceOrderQuery.data.locationAddress?.label ??
-          serviceOrderQuery.data.locationAddress
-            ? `${serviceOrderQuery.data.locationAddress.street}, ${serviceOrderQuery.data.locationAddress.number}`
-            : '',
-        internalResponsible: serviceOrderQuery.data.assignedTechnician?.fullName ?? serviceOrderQuery.data.assignedTeam?.name ?? '',
+        operationLocation: serviceOrderQuery.data.locationAddress
+          ? serviceOrderQuery.data.locationAddress.label ??
+            `${serviceOrderQuery.data.locationAddress.street}, ${serviceOrderQuery.data.locationAddress.number}`
+          : '',
+        internalResponsible:
+          serviceOrderQuery.data.assignedTechnician?.fullName ?? serviceOrderQuery.data.assignedTeam?.name ?? '',
         clientApprover: ''
       })
     );

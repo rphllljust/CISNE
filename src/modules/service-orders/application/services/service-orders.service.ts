@@ -408,7 +408,28 @@ export class ServiceOrdersService {
       throw new NotFoundException('Ordem de servico nao encontrada');
     }
 
+    const [client, serviceType] = await Promise.all([
+      dto.clientId
+        ? this.prisma.client.findFirst({ where: { id: dto.clientId, deletedAt: null } })
+        : Promise.resolve(null),
+      dto.serviceTypeId
+        ? this.prisma.serviceType.findUnique({
+            where: { id: dto.serviceTypeId },
+            include: { defaultSla: true }
+          })
+        : Promise.resolve(null)
+    ]);
+
+    if (dto.clientId && !client) {
+      throw new NotFoundException('Cliente nao encontrado');
+    }
+    if (dto.serviceTypeId && (!serviceType || !serviceType.active)) {
+      throw new NotFoundException('Tipo de servico nao encontrado/ativo');
+    }
+
     const updated = await this.serviceOrdersRepository.update(id, {
+      clientId: dto.clientId,
+      serviceTypeId: dto.serviceTypeId,
       assignedTeamId: dto.assignedTeamId,
       assignedTechnicianId: dto.assignedTechnicianId,
       locationAddressId: dto.locationAddressId,

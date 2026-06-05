@@ -236,6 +236,8 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
     const updated = await this.prisma.serviceOrder.update({
       where: { id },
       data: {
+        clientId: input.clientId,
+        serviceTypeId: input.serviceTypeId,
         assignedTeamId: input.assignedTeamId,
         assignedTechnicianId: input.assignedTechnicianId,
         locationAddressId: input.locationAddressId,

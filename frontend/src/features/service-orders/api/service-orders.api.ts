@@ -73,6 +73,8 @@ export interface CreateServiceOrderInput {
 }
 
 export interface UpdateServiceOrderInput {
+  clientId?: string;
+  serviceTypeId?: string;
   title?: string;
   description?: string;
   priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';

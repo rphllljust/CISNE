@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { httpClient } from '@/shared/api/http-client';
+import { cleanParams } from '@/shared/lib/api-params';
 
 export interface Schedule {
   id: string;
@@ -60,7 +61,7 @@ export function useSchedules(filter: ScheduleFilter) {
     queryKey: scheduleQueryKeys.list(filter),
     queryFn: async () => {
       const { data } = await httpClient.get<{ items: Schedule[]; total: number }>('/service-orders/calendar', {
-        params: filter
+        params: cleanParams(filter)
       });
       return data;
     }
