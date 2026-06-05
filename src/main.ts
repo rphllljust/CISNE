@@ -46,8 +46,11 @@ async function bootstrap(): Promise<void> {
       whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
+      skipMissingProperties: false,
+      skipUndefinedProperties: true,
       transformOptions: {
-        enableImplicitConversion: true
+        enableImplicitConversion: true,
+        excludeExtraneousValues: false
       }
     })
   );

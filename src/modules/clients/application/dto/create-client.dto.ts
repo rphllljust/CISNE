@@ -82,6 +82,7 @@ class CreateClientContractDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   slaId?: string;
 

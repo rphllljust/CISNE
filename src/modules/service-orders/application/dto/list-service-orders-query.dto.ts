@@ -20,6 +20,7 @@ export class ListServiceOrdersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   clientId?: string;
 
@@ -27,6 +28,7 @@ export class ListServiceOrdersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -34,6 +36,7 @@ export class ListServiceOrdersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   assignedTeamId?: string;
 
@@ -41,6 +44,7 @@ export class ListServiceOrdersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   assignedTechnicianId?: string;
 

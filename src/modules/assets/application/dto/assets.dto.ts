@@ -99,6 +99,7 @@ export class CreateAssetDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   supplierId?: string;
 
@@ -213,6 +214,7 @@ export class UpdateAssetDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   supplierId?: string;
 
@@ -267,6 +269,7 @@ export class ListAssetsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   supplierId?: string;
 

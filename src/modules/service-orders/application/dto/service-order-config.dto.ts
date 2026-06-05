@@ -49,6 +49,7 @@ export class ListServiceOrderTemplateQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -66,6 +67,7 @@ export class CreateServiceOrderClassificationRuleDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -112,6 +114,7 @@ export class ListServiceOrderClassificationRuleQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -125,6 +128,7 @@ export class CreateWorkflowTransitionDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -168,6 +172,7 @@ export class ListWorkflowTransitionQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -185,6 +190,7 @@ export class ListWorkflowTransitionQueryDto {
 export class UpsertDynamicFieldSchemaDto {
   @ApiProperty({ format: 'uuid' })
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId!: string;
 
@@ -224,6 +230,7 @@ export class UpsertDynamicFieldSchemaDto {
 export class ListDynamicFieldSchemaQueryDto {
   @ApiProperty({ format: 'uuid' })
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId!: string;
 

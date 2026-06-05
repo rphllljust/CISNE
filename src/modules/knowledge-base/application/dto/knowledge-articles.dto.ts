@@ -46,6 +46,7 @@ export class CreateKnowledgeArticleDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 }
@@ -86,6 +87,7 @@ export class UpdateKnowledgeArticleDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 }
@@ -100,6 +102,7 @@ export class ListKnowledgeArticlesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -120,6 +123,7 @@ export class PublishKnowledgeArticleDto {
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   reviewerId?: string;
 }

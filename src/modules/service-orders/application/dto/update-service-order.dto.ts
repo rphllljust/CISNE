@@ -6,26 +6,31 @@ import { IsDateString, IsEnum, IsNumber, IsObject, IsOptional, IsString, IsUUID 
 export class UpdateServiceOrderDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   clientId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   assignedTeamId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   assignedTechnicianId?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   locationAddressId?: string;
 

@@ -280,6 +280,7 @@ export class FMEAAnalysisDto {
   @ApiProperty({ format: 'uuid' })
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   assetId!: string;
 

@@ -57,6 +57,7 @@ export class ScheduleServiceOrderDto {
   @ApiPropertyOptional({ format: 'uuid', description: 'Id do agendamento anterior, em caso de reagendamento' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   rescheduledFromId?: string;
 }

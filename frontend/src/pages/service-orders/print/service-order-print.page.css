@@ -1,0 +1,155 @@
+.service-order-print-page {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 32px;
+}
+
+.print-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.print-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.print-sheet {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 28px;
+}
+
+.print-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 20px;
+}
+
+.print-company {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.print-company-sub {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+}
+
+.print-status {
+  text-align: right;
+}
+
+.print-order-code {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.print-section {
+  margin-bottom: 20px;
+}
+
+.print-section h2 {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.print-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.print-grid div {
+  display: grid;
+  gap: 3px;
+}
+
+.print-grid span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.print-grid strong {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.print-paragraph,
+.print-note {
+  margin: 0 0 10px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.signature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.signature-box {
+  min-height: 110px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px;
+  color: var(--text-muted);
+}
+
+.print-footer {
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .service-order-print-page {
+    padding: 0;
+  }
+
+  .print-sheet {
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .print-grid,
+  .signature-grid {
+    page-break-inside: avoid;
+  }
+}
+
+@media (max-width: 900px) {
+  .print-header,
+  .print-grid,
+  .signature-grid {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}
