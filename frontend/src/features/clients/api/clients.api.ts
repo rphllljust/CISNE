@@ -1,6 +1,6 @@
 ﻿import { useQuery } from '@tanstack/react-query';
 
-import type { Client, ClientDetail, ClientType } from '@/entities/client/types';
+import type { Client, ClientDetail, ClientListItem, ClientType } from '@/entities/client/types';
 import { httpClient } from '@/shared/api/http-client';
 import { queryKeys } from '@/shared/constants/query-keys';
 import type { PaginatedResult } from '@/shared/types/pagination';
@@ -10,6 +10,14 @@ export interface ClientsFilter {
   limit?: number;
   search?: string;
   active?: boolean;
+  type?: ClientType;
+  taxId?: string;
+  contactName?: string;
+  email?: string;
+  city?: string;
+  state?: string;
+  contractActive?: boolean;
+  sort?: string;
 }
 
 export interface CreateClientInput {
@@ -38,6 +46,7 @@ export interface CreateClientInput {
 }
 
 export interface UpdateClientInput {
+  type?: ClientType;
   name?: string;
   legalName?: string;
   taxId?: string;
@@ -53,7 +62,7 @@ export function useClients(filter: ClientsFilter) {
   return useQuery({
     queryKey: queryKeys.clients(filter),
     queryFn: async () => {
-      const { data } = await httpClient.get<PaginatedResult<Client>>('/clients', { params: filter });
+      const { data } = await httpClient.get<PaginatedResult<ClientListItem>>('/clients', { params: filter });
       return data;
     }
   });

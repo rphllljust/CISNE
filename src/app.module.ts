@@ -27,6 +27,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { OperationsToolsModule } from './modules/operations-tools/operations-tools.module';
 import { PortalModule } from './modules/portal/portal.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { SchedulesModule } from './modules/schedules/schedules.module';
 import { ServiceOrdersModule } from './modules/service-orders/service-orders.module';
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { UsersModule } from './modules/users/users.module';
@@ -80,6 +81,7 @@ import { WebhooksModule } from './modules/webhooks/webhooks.module';
     InvoicesModule,
     DashboardModule,
     ReportsModule,
+    SchedulesModule,
     NotificationsModule,
     OperationsToolsModule,
     KnowledgeBaseModule,

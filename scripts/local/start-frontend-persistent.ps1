@@ -1,8 +1,13 @@
 param(
-  [string]$ProjectRoot = "c:\Users\rphll\Desktop\OS",
+  [string]$ProjectRoot,
   [int]$Port = 5173
 )
 
+$ProjectRoot = if ($ProjectRoot) {
+  (Resolve-Path $ProjectRoot).Path
+} else {
+  (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 $runDir = Join-Path $ProjectRoot ".run"
 $outLog = Join-Path $runDir "frontend.out.log"
 $errLog = Join-Path $runDir "frontend.err.log"

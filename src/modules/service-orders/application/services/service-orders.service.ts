@@ -1279,8 +1279,7 @@ export class ServiceOrdersService {
       await this.notificationsService.notifyServiceOrderEvent(
         entry.event as Parameters<typeof this.notificationsService.notifyServiceOrderEvent>[0],
         entry.params,
-        phone,
-        so.clientId
+        phone
       );
     } catch (error) {
       this.logger.error(

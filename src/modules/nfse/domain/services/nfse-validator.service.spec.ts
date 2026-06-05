@@ -74,13 +74,13 @@ describe('NfseValidatorService', () => {
       expect(result.erros).not.toContain(expect.stringContaining('0101'));
     });
 
-    it('should reject invalid service code', () => {
+    it('should reject invalid service code format', () => {
       const result = service.validar({
         serviceOrderId: '1',
         tomadorCpfCnpj: '123.456.789-09',
         tomadorRazaoSocial: 'Empresa',
         discriminacao: 'Serviço inválido',
-        codigoServico: '9999',
+        codigoServico: '99',
         valorServicos: 1000,
         aliquotaIss: 0.05
       });

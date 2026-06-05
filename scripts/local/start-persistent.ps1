@@ -1,8 +1,13 @@
 param(
-  [string]$ProjectRoot = "c:\Users\rphll\Desktop\OS"
+  [string]$ProjectRoot
 )
 
 $ErrorActionPreference = "Stop"
+$ProjectRoot = if ($ProjectRoot) {
+  (Resolve-Path $ProjectRoot).Path
+} else {
+  (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 $runDir = Join-Path $ProjectRoot ".run"
 $outLog = Join-Path $runDir "local-server.out.log"
 $errLog = Join-Path $runDir "local-server.err.log"

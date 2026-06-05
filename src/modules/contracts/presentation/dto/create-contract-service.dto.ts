@@ -9,17 +9,17 @@ export enum ContractServiceUnit {
 
 export class CreateContractServiceDto {
   @IsString()
-  contractId: string;
+  contractId!: string;
 
   @IsString()
-  serviceTypeId: string;
+  serviceTypeId!: string;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  precoCobrado: number;
+  precoCobrado!: number;
 
   @IsEnum(ContractServiceUnit)
-  unidade: ContractServiceUnit;
+  unidade!: ContractServiceUnit;
 
   @IsNumber()
   @IsPositive()

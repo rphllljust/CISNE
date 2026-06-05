@@ -1,7 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
-import { BusinessRulesService } from './business-rules.service';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+
+import { BusinessRulesService } from './business-rules.service';
 
 describe('BusinessRulesService', () => {
   let service: BusinessRulesService;

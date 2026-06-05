@@ -10,7 +10,7 @@ export enum VehicleStatusEnum {
 
 export class CreateVehicleDto {
   @IsString()
-  placa: string;
+  placa!: string;
 
   @IsString()
   @IsOptional()

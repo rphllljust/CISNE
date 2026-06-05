@@ -1,7 +1,11 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { ExecutionContext, BadRequestException } from '@nestjs/common';
-import { VehicleAvailableGuard } from './vehicle-available.guard';
+import type { ExecutionContext} from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+
 import { BusinessRulesService } from '../services/business-rules.service';
+
+import { VehicleAvailableGuard } from './vehicle-available.guard';
 
 describe('VehicleAvailableGuard', () => {
   let guard: VehicleAvailableGuard;

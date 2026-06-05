@@ -1,15 +1,33 @@
 import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
 import * as request from 'supertest';
 
-import { HealthModule } from '../src/modules/health/health.module';
+import { HealthController } from '../src/modules/health/health.controller';
+import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
+    const prismaMock = {
+      $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }])
+    };
+
+    const configMock = {
+      get: jest.fn((key: string) => {
+        if (key === 'NODE_ENV') return 'test';
+        if (key === 'APP_VERSION') return '1.2.3';
+        return undefined;
+      })
+    };
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [HealthModule]
+      controllers: [HealthController],
+      providers: [
+        { provide: PrismaService, useValue: prismaMock },
+        { provide: ConfigService, useValue: configMock }
+      ]
     }).compile();
 
     app = moduleFixture.createNestApplication();
@@ -21,6 +39,13 @@ describe('Health (e2e)', () => {
   });
 
   it('/health (GET)', async () => {
-    await request(app.getHttpServer()).get('/health').expect(200);
+    await request(app.getHttpServer())
+      .get('/health')
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('ok');
+        expect(body.checks.database).toBe('up');
+        expect(body.environment).toBe('test');
+      });
   });
 });

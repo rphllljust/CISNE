@@ -129,6 +129,29 @@ async function main(): Promise<void> {
     10
   );
 
+  // Usuario system para processos automatizados (billing, webhooks, etc)
+  const systemPasswordHash = await bcrypt.hash(
+    validateInitialPassword({ password: process.env.SEED_SYSTEM_PASSWORD, envName: 'SEED_SYSTEM_PASSWORD' }),
+    10
+  );
+
+  await prisma.user.upsert({
+    where: { email: 'system@oms.internal' },
+    update: {
+      fullName: 'System Billing',
+      status: 'ACTIVE',
+      mustChangePassword: false
+    },
+    create: {
+      email: 'system@oms.internal',
+      fullName: 'System Billing',
+      passwordHash: systemPasswordHash,
+      mustChangePassword: false,
+      jobTitle: 'System',
+      department: 'Internal'
+    }
+  });
+
   const admin = await prisma.user.upsert({
     where: { email: 'admin@oms.local' },
     update: {

@@ -8,13 +8,13 @@ export class ValidateServiceOrderDto {
 
 export class RejectServiceOrderDto {
   @IsString()
-  rejectionReason: string;
+  rejectionReason!: string;
 }
 
 export class RegisterCostDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  costValue: number;
+  costValue!: number;
 
   @IsString()
   @IsOptional()

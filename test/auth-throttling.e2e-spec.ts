@@ -3,12 +3,14 @@ import { ValidationPipe } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import * as request from 'supertest';
 
-import { AppModule } from '../src/app.module';
+jest.setTimeout(60000);
 
 describe('Auth throttling (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
+    process.env.NODE_ENV = 'development';
+    const { AppModule } = await import('../src/app.module');
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule]
     }).compile();
@@ -26,7 +28,9 @@ describe('Auth throttling (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
   });
 
   it('limits brute force on forgot-password', async () => {

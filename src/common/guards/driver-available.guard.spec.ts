@@ -1,7 +1,11 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { ExecutionContext, BadRequestException } from '@nestjs/common';
-import { DriverAvailableGuard } from './driver-available.guard';
+import type { ExecutionContext} from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+
 import { BusinessRulesService } from '../services/business-rules.service';
+
+import { DriverAvailableGuard } from './driver-available.guard';
 
 describe('DriverAvailableGuard', () => {
   let guard: DriverAvailableGuard;

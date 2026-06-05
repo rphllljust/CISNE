@@ -84,6 +84,9 @@ export function LoginPage(): React.JSX.Element {
             <h1>Entrar</h1>
             <p className="auth-subtitle">Use suas credenciais corporativas para acessar o sistema.</p>
           </div>
+          <p className="auth-feedback" style={{ marginTop: 0, marginBottom: '1rem' }}>
+            Conta local pré-carregada: <strong>{env.loginDefaultEmail}</strong>.
+          </p>
 
           <form
             className="auth-form"

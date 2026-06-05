@@ -1,0 +1,383 @@
+/* Reliability Metrics Card */
+.metricsCard {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.metricsCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.metricsCardLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0;
+}
+
+.trendBadge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.trendUp {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.trendDown {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.trendFlat {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.metricsCardValue {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.unit {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.metricsCardTarget {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.targetLabel {
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.targetValue {
+  font-weight: 600;
+}
+
+.targetMet {
+  color: #059669;
+}
+
+.targetMissed {
+  color: #dc2626;
+}
+
+.description {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 8px;
+  margin-top: 0;
+}
+
+.progressBar {
+  height: 6px;
+  background: #f3f4f6;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.progressSuccess {
+  background: #10b981;
+}
+
+.progressWarning {
+  background: #f59e0b;
+}
+
+/* MTTR Chart */
+.mttrChart {
+  width: 100%;
+  height: 300px;
+}
+
+/* MTBF Chart */
+.mtbfChart {
+  width: 100%;
+  height: 300px;
+}
+
+/* Failure Pareto Chart */
+.paretoChart {
+  width: 100%;
+  height: 400px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* Asset Criticality Ranking */
+.criticalityRanking {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.rankingTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rankingHeaderRow {
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.rankingHeaderCell {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.rankingBodyRow {
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.2s ease;
+}
+
+.rankingBodyRow:hover {
+  background: #f9fafb;
+}
+
+.rankingCell {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.assetName {
+  font-weight: 500;
+  color: #111827;
+}
+
+.criticalityScore {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.criticality-critical {
+  color: #dc2626;
+}
+
+.criticality-high {
+  color: #f59e0b;
+}
+
+.criticality-medium {
+  color: #3b82f6;
+}
+
+.criticality-low {
+  color: #10b981;
+}
+
+.levelBadge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.levelBadge-critical {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.levelBadge-high {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.levelBadge-medium {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.levelBadge-low {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.riskFactors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.riskTag {
+  display: inline-block;
+  padding: 3px 6px;
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+/* ABC Curve Chart */
+.abcCurveChart {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.abcCurveGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.abcCategory {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.abcCategoryHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.abcCategoryLabel {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.abcA .abcCategoryLabel {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.abcB .abcCategoryLabel {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.abcC .abcCategoryLabel {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.abcAssetItem {
+  font-size: 13px;
+  color: #6b7280;
+  padding: 4px 0;
+}
+
+.abcAssetName {
+  font-weight: 500;
+  color: #374151;
+}
+
+.abcInsights {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.abcInsightsTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #166534;
+  margin-bottom: 8px;
+  margin-top: 0;
+}
+
+.abcInsightsList {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.abcInsightsList li {
+  font-size: 13px;
+  color: #166534;
+  margin-bottom: 4px;
+}
+
+/* Common Styles */
+.chartContainer {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.chartTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 12px;
+  margin-top: 0;
+}
+
+.chartContent {
+  width: 100%;
+  height: 300px;
+}
+
+@media (max-width: 768px) {
+  .chartContent {
+    height: 200px;
+  }
+
+  .metricsCard {
+    padding: 12px;
+  }
+
+  .value {
+    font-size: 24px;
+  }
+
+  .paretoChart {
+    height: 300px;
+  }
+
+  .abcCurveGrid {
+    grid-template-columns: 1fr;
+  }
+}

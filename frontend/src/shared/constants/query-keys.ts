@@ -24,4 +24,35 @@ export const queryKeys = {
   itsmChangeById: (id: string) => ['itsm', 'changes', id] as const,
   knowledgeBase: (params: object) => ['knowledge-base', params] as const,
   knowledgeArticleById: (id: string) => ['knowledge-base', id] as const,
+
+  // NFS-e
+  nfseList: (params: object) => ['nfse', params] as const,
+  nfseDetail: (id: string) => ['nfse', id] as const,
+
+  // Contracts / Billing
+  contracts: (params: object) => ['contracts', params] as const,
+  contractById: (id: string) => ['contracts', id] as const,
+
+  // Reliability
+  reliabilityDashboard: (params: object) => ['reliability', 'dashboard', params] as const,
+  rcaList: (params: object) => ['reliability', 'rca', params] as const,
+  rcaById: (id: string) => ['reliability', 'rca', id] as const,
+
+  // Schedules
+  schedules: (params: object) => ['schedules', params] as const,
+  scheduleById: (id: string) => ['schedules', id] as const,
+
+  // Webhooks
+  webhooks: (params: object) => ['webhooks', params] as const,
+  webhookById: (id: string) => ['webhooks', id] as const,
+
+  // Dispatch
+  dispatch: (params: object) => ['dispatch', params] as const,
+  dispatchById: (id: string) => ['dispatch', id] as const,
+
+  // Operations Tools
+  operationsTriage: (params: object) => ['operations-tools', 'triage', params] as const,
+  operationsChecklists: (params: object) => ['operations-tools', 'checklists', params] as const,
+  operationsWorkload: (params: object) => ['operations-tools', 'workload', params] as const,
+  operationsSlaPlans: (params: object) => ['operations-tools', 'sla-plans', params] as const,
 };

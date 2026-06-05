@@ -7,6 +7,12 @@ export interface FindClientsParams {
   sort?: string;
   type?: ClientType;
   active?: boolean;
+  taxId?: string;
+  contactName?: string;
+  email?: string;
+  city?: string;
+  state?: string;
+  contractActive?: boolean;
 }
 
 export interface ClientAddressInput {
@@ -81,6 +87,17 @@ export interface ClientWithRelations {
     startDate: Date;
     endDate: Date | null;
   }>;
+  serviceOrders: Array<{
+    id: string;
+    orderNumber: number;
+    title: string;
+    status: string;
+    priority: string;
+    openedAt: Date;
+    scheduledStartAt: Date | null;
+    scheduledEndAt: Date | null;
+    updatedAt: Date;
+  }>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -89,6 +106,12 @@ export interface ClientsRepository {
   findById(id: string): Promise<ClientWithRelations | null>;
   findByTaxId(taxId: string): Promise<ClientWithRelations | null>;
   findMany(params: FindClientsParams): Promise<{ items: ClientWithRelations[]; total: number }>;
+  findSummary(params: Omit<FindClientsParams, 'page' | 'limit' | 'sort'>): Promise<{
+    total: number;
+    active: number;
+    inactive: number;
+    pending: number;
+  }>;
   create(input: CreateClientRepositoryInput): Promise<ClientWithRelations>;
   update(id: string, input: UpdateClientRepositoryInput): Promise<ClientWithRelations>;
   softDelete(id: string): Promise<void>;

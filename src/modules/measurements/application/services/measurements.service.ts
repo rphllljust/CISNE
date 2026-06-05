@@ -3,7 +3,12 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { BusinessRulesService } from '../../../../common/services/business-rules.service';
 import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
 import { AuditService } from '../../../../modules/audit/application/services/audit.service';
-import { CreateMeasurementDto, ApproveMeasurementDto, ApprovePartialMeasurementDto, RejectMeasurementDto } from '../dto/create-measurement.dto';
+import {
+  ApproveMeasurementDto,
+  ApprovePartialMeasurementDto,
+  CreateMeasurementDto,
+  RejectMeasurementDto
+} from '../../presentation/dto/create-measurement.dto';
 
 @Injectable()
 export class MeasurementsService {
@@ -95,11 +100,11 @@ export class MeasurementsService {
     }
 
     // Auditoria
-    await this.auditService.log({
+    await this.auditService.register({
       action: 'MEASUREMENT_CREATED',
       resource: 'Measurement',
       resourceId: measurement.id,
-      userId,
+      actorId: userId,
       after: { status: 'EM_PREPARACAO', valorTotal },
       metadata: { contractId, serviceOrderCount: serviceOrders.length },
     });
@@ -118,7 +123,7 @@ export class MeasurementsService {
   async findOne(id: string) {
     const measurement = await this.prisma.measurement.findUnique({
       where: { id },
-      include: { items: { include: { serviceOrder: true } } },
+      include: { items: true },
     });
 
     if (!measurement) {
@@ -148,11 +153,11 @@ export class MeasurementsService {
       },
     });
 
-    await this.auditService.log({
+    await this.auditService.register({
       action: 'MEASUREMENT_SENT',
       resource: 'Measurement',
       resourceId: id,
-      userId,
+      actorId: userId,
       before: { status: 'EM_PREPARACAO' },
       after: { status: 'ENVIADA' },
     });
@@ -172,10 +177,11 @@ export class MeasurementsService {
       );
     }
 
-    const valorAprovado = dto.valorAprovado || measurement.valorTotal;
+    const valorTotal = Number(measurement.valorTotal);
+    const valorAprovado = dto.valorAprovado || valorTotal;
 
     await this.businessRules.validateMeasurementApprovedValue(
-      measurement.valorTotal,
+      valorTotal,
       valorAprovado
     );
 
@@ -188,11 +194,11 @@ export class MeasurementsService {
       },
     });
 
-    await this.auditService.log({
+    await this.auditService.register({
       action: 'MEASUREMENT_APPROVED',
       resource: 'Measurement',
       resourceId: id,
-      userId,
+      actorId: userId,
       before: { status: 'ENVIADA', valorAprovado: null },
       after: { status: 'APROVADA', valorAprovado },
     });
@@ -216,10 +222,11 @@ export class MeasurementsService {
       );
     }
 
-    const valorAprovado = dto.valorAprovado || measurement.valorTotal;
+    const valorTotal = Number(measurement.valorTotal);
+    const valorAprovado = dto.valorAprovado || valorTotal;
 
     await this.businessRules.validateMeasurementApprovedValue(
-      measurement.valorTotal,
+      valorTotal,
       valorAprovado
     );
 
@@ -233,21 +240,21 @@ export class MeasurementsService {
     });
 
     // Criar glosa
-    const valorGlosado = measurement.valorTotal - valorAprovado;
+    const valorGlosado = valorTotal - valorAprovado;
     await this.prisma.gloss.create({
       data: {
         measurementId: id,
-        valorCobrado: measurement.valorTotal,
+        valorCobrado: valorTotal,
         valorAprovado,
         motivo: dto.motivoRejeicao,
       },
     });
 
-    await this.auditService.log({
+    await this.auditService.register({
       action: 'MEASUREMENT_APPROVED_PARTIAL',
       resource: 'Measurement',
       resourceId: id,
-      userId,
+      actorId: userId,
       before: { status: 'ENVIADA' },
       after: { status: 'APROVADA_PARCIALMENTE', valorAprovado },
       metadata: { valorGlosado },
@@ -277,11 +284,11 @@ export class MeasurementsService {
       },
     });
 
-    await this.auditService.log({
+    await this.auditService.register({
       action: 'MEASUREMENT_REJECTED',
       resource: 'Measurement',
       resourceId: id,
-      userId,
+      actorId: userId,
       before: { status: 'ENVIADA' },
       after: { status: 'REJEITADA' },
       metadata: { motivo: dto.motivoRejeicao },

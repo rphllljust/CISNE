@@ -10,7 +10,7 @@ export enum DriverStatusEnum {
 
 export class CreateDriverDto {
   @IsString()
-  nome: string;
+  nome!: string;
 
   @IsEmail()
   @IsOptional()
@@ -21,19 +21,19 @@ export class CreateDriverDto {
   telefone?: string;
 
   @IsString()
-  cpf: string;
+  cpf!: string;
 
   @IsString()
-  cnh: string;
+  cnh!: string;
 
   @IsDateString()
-  cnhVencimentoEm: string;
+  cnhVencimentoEm!: string;
 
   @IsString()
-  categoriaCnh: string; // A, B, C, D, etc
+  categoriaCnh!: string; // A, B, C, D, etc
 
   @IsDateString()
-  dataContratacao: string;
+  dataContratacao!: string;
 
   @IsString()
   @IsOptional()

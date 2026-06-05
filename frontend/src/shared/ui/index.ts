@@ -9,6 +9,7 @@ export { ErrorBoundary } from './error-boundary';
 export { FilterBar } from './filter-bar';
 export { Input } from './input';
 export { Modal } from './modal';
+export { MetricCard } from './metric-card/metric-card';
 export { Pagination } from './pagination';
 export { PageHeader } from './page-header';
 export { PageLoader } from './page-loader';

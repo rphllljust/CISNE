@@ -11,14 +11,14 @@ export class CreateGlossDto {
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  valorCobrado: number;
+  valorCobrado!: number;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  valorAprovado: number;
+  valorAprovado!: number;
 
   @IsString()
-  motivo: string;
+  motivo!: string;
 }
 
 export class UpdateGlossDto {

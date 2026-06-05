@@ -2,17 +2,17 @@ import { IsString, IsDateString, IsArray, IsOptional } from 'class-validator';
 
 export class CreateMeasurementDto {
   @IsString()
-  contractId: string;
+  contractId!: string;
 
   @IsString()
   @IsOptional()
   clientUnitId?: string;
 
   @IsDateString()
-  dataInicio: string;
+  dataInicio!: string;
 
   @IsDateString()
-  dataFim: string;
+  dataFim!: string;
 
   @IsArray()
   @IsOptional()
@@ -33,10 +33,10 @@ export class ApprovePartialMeasurementDto {
   valorAprovado?: number;
 
   @IsString()
-  motivoRejeicao: string;
+  motivoRejeicao!: string;
 }
 
 export class RejectMeasurementDto {
   @IsString()
-  motivoRejeicao: string;
+  motivoRejeicao!: string;
 }

@@ -26,14 +26,14 @@ export class CreateCostDto {
   driverId?: string;
 
   @IsEnum(CostTypeEnum)
-  tipo: CostTypeEnum;
+  tipo!: CostTypeEnum;
 
   @IsString()
-  descricao: string;
+  descricao!: string;
 
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  valor: number;
+  valor!: number;
 
   @IsOptional()
   metadadosJson?: Record<string, any>;

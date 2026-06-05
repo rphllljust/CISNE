@@ -78,8 +78,9 @@ export class NfseValidatorService {
     }
 
     // ✅ Cálculo final
+    // Aliquota ISS ja vem em formato decimal (0.05 = 5%), nao divide por 100
     const valorNfse = (nfse.valorServicos ?? 0) - (nfse.valorDeducoes ?? 0);
-    const valorIss = valorNfse * ((nfse.aliquotaIss ?? 0) / 100);
+    const valorIss = valorNfse * (nfse.aliquotaIss ?? 0.05);
     const valorFinal = valorNfse + valorIss - totalRetencoes;
 
     if (valorFinal <= 0) {

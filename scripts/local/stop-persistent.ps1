@@ -1,7 +1,12 @@
 param(
-  [string]$ProjectRoot = "c:\Users\rphll\Desktop\OS"
+  [string]$ProjectRoot
 )
 
+$ProjectRoot = if ($ProjectRoot) {
+  (Resolve-Path $ProjectRoot).Path
+} else {
+  (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 $pidFile = Join-Path $ProjectRoot ".run\local-server.pid"
 if (-not (Test-Path $pidFile)) {
   Write-Output "No PID file found"

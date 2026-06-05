@@ -19,7 +19,7 @@ export class CreateWebhookSubscriptionDto {
   eventType!: string;
 
   @ApiProperty()
-  @IsUrl()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   targetUrl!: string;
 
   @ApiPropertyOptional()
@@ -57,7 +57,7 @@ export class UpdateWebhookSubscriptionDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUrl()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   targetUrl?: string;
 
   @ApiPropertyOptional()

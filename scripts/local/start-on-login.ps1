@@ -1,7 +1,12 @@
 param(
-  [string]$ProjectRoot = "c:\Users\rphll\Desktop\OS"
+  [string]$ProjectRoot
 )
 
+$ProjectRoot = if ($ProjectRoot) {
+  (Resolve-Path $ProjectRoot).Path
+} else {
+  (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 $watchApi = Join-Path $ProjectRoot "scripts\local\watchdog.ps1"
 $watchFrontend = Join-Path $ProjectRoot "scripts\local\frontend-watchdog.ps1"
 

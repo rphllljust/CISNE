@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useAuthStore } from '@/features/auth/model/auth.store';
+import { env } from '@/shared/config/env';
 
 const loginSchema = z.object({
   email: z.string().trim().min(3, 'Informe sua credencial corporativa.'),
@@ -18,8 +19,8 @@ export function useLoginForm() {
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
-      password: ''
+      email: env.loginDefaultEmail,
+      password: env.loginDefaultPassword
     }
   });
 

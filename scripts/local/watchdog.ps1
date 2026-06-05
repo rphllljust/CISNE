@@ -1,9 +1,14 @@
 param(
-  [string]$ProjectRoot = "c:\Users\rphll\Desktop\OS",
+  [string]$ProjectRoot,
   [int]$Port = 3000,
   [int]$IntervalSeconds = 15
 )
 
+$ProjectRoot = if ($ProjectRoot) {
+  (Resolve-Path $ProjectRoot).Path
+} else {
+  (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+}
 $runDir = Join-Path $ProjectRoot ".run"
 $watchdogLog = Join-Path $runDir "watchdog.log"
 $startScript = Join-Path $ProjectRoot "scripts\local\start-persistent.ps1"

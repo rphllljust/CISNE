@@ -19,7 +19,12 @@ export class PrismaClientsRepository implements ClientsRepository {
       where: { id, deletedAt: null },
       include: {
         addresses: true,
-        contracts: true
+        contracts: true,
+        serviceOrders: {
+          orderBy: {
+            updatedAt: 'desc'
+          }
+        }
       }
     });
 
@@ -31,7 +36,12 @@ export class PrismaClientsRepository implements ClientsRepository {
       where: { taxId, deletedAt: null },
       include: {
         addresses: true,
-        contracts: true
+        contracts: true,
+        serviceOrders: {
+          orderBy: {
+            updatedAt: 'desc'
+          }
+        }
       }
     });
 
@@ -39,28 +49,20 @@ export class PrismaClientsRepository implements ClientsRepository {
   }
 
   async findMany(params: FindClientsParams): Promise<{ items: ClientWithRelations[]; total: number }> {
-    const where: Prisma.ClientWhereInput = {
-      deletedAt: null,
-      ...(params.type ? { type: params.type as ClientType } : {}),
-      ...(typeof params.active === 'boolean' ? { active: params.active } : {}),
-      ...(params.search
-        ? {
-            OR: [
-              { name: { contains: params.search, mode: 'insensitive' } },
-              { legalName: { contains: params.search, mode: 'insensitive' } },
-              { taxId: { contains: params.search } },
-              { contactName: { contains: params.search, mode: 'insensitive' } }
-            ]
-          }
-        : {})
-    };
+    const where = this.buildWhere(params);
 
     const [clients, total] = await this.prisma.$transaction([
       this.prisma.client.findMany({
         where,
         include: {
           addresses: true,
-          contracts: true
+          contracts: true,
+          serviceOrders: {
+            orderBy: {
+              updatedAt: 'desc'
+            },
+            take: 5
+          }
         },
         skip: (params.page - 1) * params.limit,
         take: params.limit,
@@ -73,6 +75,40 @@ export class PrismaClientsRepository implements ClientsRepository {
       items: clients.map((client) => this.mapClient(client)),
       total
     };
+  }
+
+  async findSummary(
+    params: Omit<FindClientsParams, 'page' | 'limit' | 'sort'>
+  ): Promise<{ total: number; active: number; inactive: number; pending: number }> {
+    const baseWhere = this.buildWhere(params, { includeActive: false });
+
+    const [total, active, inactive, pending] = await this.prisma.$transaction([
+      this.prisma.client.count({ where: baseWhere }),
+      this.prisma.client.count({
+        where: {
+          ...baseWhere,
+          active: true
+        }
+      }),
+      this.prisma.client.count({
+        where: {
+          ...baseWhere,
+          active: false
+        }
+      }),
+      this.prisma.client.count({
+        where: {
+          ...baseWhere,
+          contracts: {
+            none: {
+              status: 'ACTIVE'
+            }
+          }
+        }
+      })
+    ]);
+
+    return { total, active, inactive, pending };
   }
 
   async create(input: CreateClientRepositoryInput): Promise<ClientWithRelations> {
@@ -106,7 +142,7 @@ export class PrismaClientsRepository implements ClientsRepository {
               }
             }
           : undefined,
-        contracts: input.contract
+      contracts: input.contract
           ? {
               create: {
                 code: input.contract.code,
@@ -122,7 +158,12 @@ export class PrismaClientsRepository implements ClientsRepository {
       },
       include: {
         addresses: true,
-        contracts: true
+        contracts: true,
+        serviceOrders: {
+          orderBy: {
+            updatedAt: 'desc'
+          }
+        }
       }
     });
 
@@ -169,7 +210,12 @@ export class PrismaClientsRepository implements ClientsRepository {
         },
         include: {
           addresses: true,
-          contracts: true
+          contracts: true,
+          serviceOrders: {
+            orderBy: {
+              updatedAt: 'desc'
+            }
+          }
         }
       });
     });
@@ -185,6 +231,56 @@ export class PrismaClientsRepository implements ClientsRepository {
         active: false
       }
     });
+  }
+
+  private buildWhere(
+    params: Partial<FindClientsParams>,
+    options: { includeActive?: boolean } = {}
+  ): Prisma.ClientWhereInput {
+    return {
+      deletedAt: null,
+      ...(params.type ? { type: params.type as ClientType } : {}),
+      ...(options.includeActive === false
+        ? {}
+        : typeof params.active === 'boolean'
+          ? { active: params.active }
+          : {}),
+      ...(params.taxId ? { taxId: { contains: params.taxId, mode: 'insensitive' } } : {}),
+      ...(params.contactName
+        ? { contactName: { contains: params.contactName, mode: 'insensitive' } }
+        : {}),
+      ...(params.email ? { email: { contains: params.email, mode: 'insensitive' } } : {}),
+      ...(params.city || params.state
+        ? {
+            addresses: {
+              some: {
+                ...(params.city ? { city: { contains: params.city, mode: 'insensitive' } } : {}),
+                ...(params.state ? { state: { contains: params.state, mode: 'insensitive' } } : {})
+              }
+            }
+          }
+        : {}),
+      ...(typeof params.contractActive === 'boolean'
+        ? {
+            contracts: {
+              some: {
+                status: params.contractActive ? 'ACTIVE' : { not: 'ACTIVE' }
+              }
+            }
+          }
+        : {}),
+      ...(params.search
+        ? {
+            OR: [
+              { name: { contains: params.search, mode: 'insensitive' } },
+              { legalName: { contains: params.search, mode: 'insensitive' } },
+              { taxId: { contains: params.search } },
+              { contactName: { contains: params.search, mode: 'insensitive' } },
+              { email: { contains: params.search, mode: 'insensitive' } }
+            ]
+          }
+        : {})
+    };
   }
 
   private buildOrderBy(sort?: string): Prisma.ClientOrderByWithRelationInput {
@@ -234,6 +330,17 @@ export class PrismaClientsRepository implements ClientsRepository {
       startDate: Date;
       endDate: Date | null;
     }>;
+    serviceOrders: Array<{
+      id: string;
+      orderNumber: number;
+      title: string;
+      status: string;
+      priority: string;
+      openedAt: Date;
+      scheduledStartAt: Date | null;
+      scheduledEndAt: Date | null;
+      updatedAt: Date;
+    }>;
   }): ClientWithRelations {
     return {
       id: client.id,
@@ -268,6 +375,17 @@ export class PrismaClientsRepository implements ClientsRepository {
         status: contract.status,
         startDate: contract.startDate,
         endDate: contract.endDate
+      })),
+      serviceOrders: client.serviceOrders.map((serviceOrder) => ({
+        id: serviceOrder.id,
+        orderNumber: serviceOrder.orderNumber,
+        title: serviceOrder.title,
+        status: serviceOrder.status,
+        priority: serviceOrder.priority,
+        openedAt: serviceOrder.openedAt,
+        scheduledStartAt: serviceOrder.scheduledStartAt,
+        scheduledEndAt: serviceOrder.scheduledEndAt,
+        updatedAt: serviceOrder.updatedAt
       }))
     };
   }

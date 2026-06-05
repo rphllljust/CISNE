@@ -1,6 +1,18 @@
+param(
+    [string]$ProjectRoot
+)
+
 # ============================================================================
 # SCRIPT PARA SUBIR APLICAÇÃO NA REDE LOCAL (WINDOWS/POWERSHELL)
 # ============================================================================
+
+$ProjectRoot = if ($ProjectRoot) {
+    (Resolve-Path $ProjectRoot).Path
+} else {
+    (Resolve-Path $PSScriptRoot).Path
+}
+
+Set-Location $ProjectRoot
 
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "INICIANDO APLICAÇÃO NA REDE LOCAL" -ForegroundColor Green

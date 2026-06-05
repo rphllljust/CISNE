@@ -7,7 +7,6 @@ import {
   Body,
   Param,
   UseGuards,
-  UseFilters,
   HttpCode,
   HttpStatus,
   BadRequestException,
@@ -15,7 +14,6 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 
 import { Roles } from '../../../../common/decorators/roles.decorator';
-import { ContractActiveGuard } from '../../../../common/guards/contract-active.guard';
 import { JwtAuthGuard } from '../../../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../../common/guards/roles.guard';
 import { BusinessRulesService } from '../../../../common/services/business-rules.service';

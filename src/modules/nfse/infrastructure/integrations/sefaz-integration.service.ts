@@ -1,8 +1,11 @@
-// Integração com SEFAZ via webservice SOAP/REST
-// Conforme ABRASF (Associação Brasileira de Emissores de RPS e Nota Fiscal Eletrônica)
+// Integracao com SEFAZ via webservice SOAP/REST
+// Conforme ABRASF (Associacao Brasileira de Emissores de RPS e Nota Fiscal Eletronica)
+import * as crypto from 'node:crypto';
+
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { XMLParser } from 'fast-xml-parser';
 import { firstValueFrom } from 'rxjs';
 
 export interface SefazResponse {
@@ -362,12 +365,11 @@ export class SefazIntegrationService {
   }
 
   /**
-   * Gera código de verificação (algoritmo SEFAZ)
-   * Conforme padrão municipal
+   * Gera codigo de verificacao (algoritmo SEFAZ)
+   * Conforme padrao municipal
    */
   private gerarCodigoVerificacao(numeroNfse: number): string {
-    const crypto = require('crypto');
-    const dados = `${numeroNfse}${this.municipioCodigoIbge}${new Date().getTime()}`;
+    const dados = `${numeroNfse}${this.municipioCodigoIbge}${Date.now()}`;
     const hash = crypto.createHash('sha1').update(dados).digest('hex');
     return hash.substring(0, 8).toUpperCase();
   }
@@ -394,37 +396,79 @@ export class SefazIntegrationService {
   }
 
   /**
-   * Parseia resposta SOAP
+   * Parseia resposta SOAP usando parser XML estruturado
    */
   private parseSoapResponse(xmlResponse: string): Record<string, any> {
-    const result: Record<string, any> = {};
-
-    const patterns = [
-      { tag: 'Numero', key: 'numeroNfse' },
-      { tag: 'NumeroNfse', key: 'numeroNfse' },
-      { tag: 'Serie', key: 'serieRps' },
-      { tag: 'CodigoVerificacao', key: 'codigoVerificacao' },
-      { tag: 'DataEmissao', key: 'dataEmissao' },
-      { tag: 'Url', key: 'url' },
-      { tag: 'Mensagem', key: 'mensagens' },
-      { tag: 'Erro', key: 'erros' }
-    ];
-
-    patterns.forEach(({ tag, key }) => {
-      const regex = new RegExp(`<${tag}>([^<]*)</${tag}>`, 'gi');
-      let match;
-      const matches: string[] = [];
-
-      while ((match = regex.exec(xmlResponse)) !== null) {
-        matches.push(match[1]);
-      }
-
-      if (matches.length > 0) {
-        result[key] = matches.length === 1 ? matches[0] : matches;
-      }
+    const parser = new XMLParser({
+      ignoreAttributes: false,
+      attributeNamePrefix: '@_',
+      isArray: (tagName: string) => ['Mensagem', 'Erro', 'Mensagens', 'Erros'].includes(tagName)
     });
 
+    try {
+      const parsed = parser.parse(xmlResponse);
+      const result: Record<string, any> = {};
+
+      // Navegar pelo envelope SOAP para extrair dados
+      const soapBody =
+        parsed?.['soap:Envelope']?.['soap:Body'] ??
+        parsed?.['Envelope']?.['Body'] ??
+        parsed;
+
+      // Extrair dados do corpo da resposta
+      const extractValue = (obj: any, ...paths: string[]): any => {
+        for (const path of paths) {
+          const value = path.split('.').reduce((acc, key) => {
+            if (acc && typeof acc === 'object') {
+              return acc[key] ?? acc[`tns:${key}`];
+            }
+            return undefined;
+          }, obj);
+          if (value !== undefined) return value;
+        }
+        return undefined;
+      };
+
+      const responseKeys = Object.keys(soapBody ?? {});
+      const responseBody = responseKeys.length > 0 ? soapBody[responseKeys[0]] : soapBody;
+
+      result.numeroNfse = extractValue(responseBody, 'CompNfse.Nfse.InfNfse.Numero', 'Numero', 'numeroNfse');
+      result.serieRps = extractValue(responseBody, 'CompNfse.Nfse.InfNfse.Serie', 'Serie', 'serieRps');
+      result.codigoVerificacao = extractValue(responseBody, 'CompNfse.Nfse.InfNfse.CodigoVerificacao', 'CodigoVerificacao');
+      result.dataEmissao = extractValue(responseBody, 'CompNfse.Nfse.InfNfse.DataEmissao', 'DataEmissao');
+      result.url = extractValue(responseBody, 'Url', 'url');
+
+      // Extrair mensagens/erros
+      const mensagensList = extractValue(responseBody, 'ListaMensagem.Mensagem', 'Mensagem', 'Mensagens');
+      const errosList = extractValue(responseBody, 'ListaMensagem.Erro', 'Erro', 'Erros');
+
+      if (mensagensList) {
+        result.mensagens = Array.isArray(mensagensList) ? mensagensList : [mensagensList];
+      }
+      if (errosList) {
+        result.erros = Array.isArray(errosList) ? errosList : [errosList];
+      }
+
+      // Fallback: se o parser estruturado nao encontrou nada, tentar regex simples
+      if (!result.numeroNfse) {
+        const numMatch = xmlResponse.match(/<NumeroNfse>([^<]+)<\/NumeroNfse>/i);
+        if (numMatch) result.numeroNfse = numMatch[1];
+
+        const serieMatch = xmlResponse.match(/<Serie>([^<]+)<\/Serie>/i);
+        if (serieMatch) result.serieRps = serieMatch[1];
+
+        const cvMatch = xmlResponse.match(/<CodigoVerificacao>([^<]+)<\/CodigoVerificacao>/i);
+        if (cvMatch) result.codigoVerificacao = cvMatch[1];
+      }
+
     return result;
+    } catch {
+      // Fallback completo para regex se parser XML falhar
+      const result: Record<string, any> = {};
+      const numMatch = xmlResponse.match(/<NumeroNfse>([^<]+)<\/NumeroNfse>/i);
+      if (numMatch) result.numeroNfse = numMatch[1];
+      return result;
+    }
   }
 
   /**

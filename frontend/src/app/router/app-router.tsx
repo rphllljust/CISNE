@@ -48,6 +48,15 @@ const ProfilePage = lazy(() => import('@/pages/profile/profile.page').then((m) =
 const NfseEmitPage = lazy(() => import('@/pages/nfse/nfse-emit.page').then((m) => ({ default: m.default })));
 const NfseDetailPage = lazy(() => import('@/pages/nfse/nfse-detail.page').then((m) => ({ default: m.default })));
 const ContractsListPage = lazy(() => import('@/pages/contracts/contracts-list.page').then((m) => ({ default: m.default })));
+
+// FASE 1 Pages
+const MeasurementsListPage = lazy(() => import('@/pages/measurements/list/measurements-list.page').then((m) => ({ default: m.MeasurementsListPage })));
+const MeasurementDetailPage = lazy(() => import('@/pages/measurements/detail/measurements-detail.page').then((m) => ({ default: m.MeasurementDetailPage })));
+const VehiclesListPage = lazy(() => import('@/pages/vehicles/vehicles-list.page').then((m) => ({ default: m.VehiclesListPage })));
+const DriversListPage = lazy(() => import('@/pages/drivers/drivers-list.page').then((m) => ({ default: m.DriversListPage })));
+const CostsListPage = lazy(() => import('@/pages/costs/costs-list.page').then((m) => ({ default: m.CostsListPage })));
+const GlossListPage = lazy(() => import('@/pages/gloss/gloss-list.page').then((m) => ({ default: m.GlossListPage })));
+
 const NotFoundPage = lazy(() => import('@/pages/not-found.page').then((m) => ({ default: m.NotFoundPage })));
 
 function Lazy({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -299,6 +308,35 @@ export const appRouter = createBrowserRouter([
           {
             path: '/contracts',
             element: <Lazy><ContractsListPage /></Lazy>
+          },
+          // FASE 1 - Measurements
+          {
+            path: '/measurements',
+            element: <Lazy><MeasurementsListPage /></Lazy>
+          },
+          {
+            path: '/measurements/:id',
+            element: <Lazy><MeasurementDetailPage /></Lazy>
+          },
+          // FASE 1 - Vehicles
+          {
+            path: '/vehicles',
+            element: <Lazy><VehiclesListPage /></Lazy>
+          },
+          // FASE 1 - Drivers
+          {
+            path: '/drivers',
+            element: <Lazy><DriversListPage /></Lazy>
+          },
+          // FASE 1 - Costs
+          {
+            path: '/costs',
+            element: <Lazy><CostsListPage /></Lazy>
+          },
+          // FASE 1 - Gloss
+          {
+            path: '/gloss',
+            element: <Lazy><GlossListPage /></Lazy>
           },
           {
             path: '*',

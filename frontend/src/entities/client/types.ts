@@ -15,6 +15,18 @@ export interface Client {
   updatedAt: string;
 }
 
+export interface ClientServiceOrder {
+  id: string;
+  orderNumber: number;
+  title: string;
+  status: string;
+  priority: string;
+  openedAt: string;
+  scheduledStartAt: string | null;
+  scheduledEndAt: string | null;
+  updatedAt: string;
+}
+
 export interface ClientAddress {
   id: string;
   label: string | null;
@@ -33,6 +45,7 @@ export interface ClientContract {
   id: string;
   code: string;
   title: string;
+  status: string;
   startDate: string;
   endDate: string | null;
   serviceScope: string | null;
@@ -43,5 +56,13 @@ export interface ClientDetail extends Client {
   notes: string | null;
   addresses: ClientAddress[];
   contracts: ClientContract[];
+  serviceOrders: ClientServiceOrder[];
+}
+
+export interface ClientListItem extends Client {
+  notes?: string | null;
+  addresses: ClientAddress[];
+  contracts: ClientContract[];
+  serviceOrders: ClientServiceOrder[];
 }
 

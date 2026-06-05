@@ -1,7 +1,7 @@
-﻿import { zodResolver } from '@hookform/resolvers/zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
 import { useClients } from '@/features/clients/api/clients.api';
@@ -26,6 +26,8 @@ type CreateServiceOrderValues = z.infer<typeof createServiceOrderSchema>;
 export function CreateServiceOrderPage(): React.JSX.Element {
   const navigate = useNavigate();
   const pushToast = useToastStore((state) => state.push);
+  const [searchParams] = useSearchParams();
+  const initialClientId = searchParams.get('clientId') ?? '';
 
   const clientsQuery = useClients({ page: 1, limit: 100, active: true });
   const clientOptions = clientsQuery.data?.items ?? [];
@@ -37,7 +39,7 @@ export function CreateServiceOrderPage(): React.JSX.Element {
   } = useForm<CreateServiceOrderValues>({
     resolver: zodResolver(createServiceOrderSchema),
     defaultValues: {
-      clientId: '',
+      clientId: initialClientId,
       serviceTypeId: '',
       title: '',
       description: '',
@@ -86,7 +88,16 @@ export function CreateServiceOrderPage(): React.JSX.Element {
           }}
         >
           <div>
-            <p style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 10 }}>
+            <p
+              style={{
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--text-muted)',
+                marginBottom: 10
+              }}
+            >
               Escopo e responsabilidade
             </p>
             <div className="inline-form">
@@ -112,7 +123,16 @@ export function CreateServiceOrderPage(): React.JSX.Element {
           <hr className="section-divider" />
 
           <div>
-            <p style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 10 }}>
+            <p
+              style={{
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--text-muted)',
+                marginBottom: 10
+              }}
+            >
               Detalhes do servico
             </p>
             <div className="page-grid">
