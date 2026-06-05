@@ -36,6 +36,8 @@ const EditServiceOrderPage = lazy(() => import('@/pages/service-orders/edit/edit
 const ServiceOrderDetailPage = lazy(() => import('@/pages/service-orders/detail/service-order-detail.page').then((m) => ({ default: m.ServiceOrderDetailPage })));
 const ClientsListPage = lazy(() => import('@/pages/clients/list/clients-list.page').then((m) => ({ default: m.ClientsListPage })));
 const ClientDetailPage = lazy(() => import('@/pages/clients/detail/client-detail.page').then((m) => ({ default: m.ClientDetailPage })));
+const ClientCreatePage = lazy(() => import('@/pages/clients/create/client-create.page').then((m) => ({ default: m.ClientCreatePage })));
+const ClientEditPage = lazy(() => import('@/pages/clients/edit/client-edit.page').then((m) => ({ default: m.ClientEditPage })));
 const UsersListPage = lazy(() => import('@/pages/users/list/users-list.page').then((m) => ({ default: m.UsersListPage })));
 const SchedulesPage = lazy(() => import('@/pages/schedules/calendar/schedules.page').then((m) => ({ default: m.SchedulesPage })));
 const ReportsPage = lazy(() => import('@/pages/reports/reports.page').then((m) => ({ default: m.ReportsPage })));
@@ -142,10 +144,26 @@ export const appRouter = createBrowserRouter([
             )
           },
           {
+            path: appRoutes.clientNew,
+            element: (
+              <Lazy>
+                <ClientCreatePage />
+              </Lazy>
+            )
+          },
+          {
             path: `${appRoutes.clients}/:id`,
             element: (
               <Lazy>
                 <ClientDetailPage />
+              </Lazy>
+            )
+          },
+          {
+            path: appRoutes.clientEdit,
+            element: (
+              <Lazy>
+                <ClientEditPage />
               </Lazy>
             )
           },
