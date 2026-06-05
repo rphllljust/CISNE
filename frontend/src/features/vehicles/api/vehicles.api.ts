@@ -1,4 +1,6 @@
-import { apiClient } from '@/shared/lib/api-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { httpClient } from '@/shared/api/http-client';
+import { cleanParams } from '@/shared/lib/api-params';
 
 export interface Vehicle {
   id: string;
@@ -21,22 +23,88 @@ export interface CreateVehicleDTO {
 
 export interface UpdateVehicleDTO extends Partial<CreateVehicleDTO> {}
 
-export const vehiclesApi = {
-  list: (status?: string) =>
-    apiClient.get<Vehicle[]>('/vehicles', { params: { status } }),
+export interface VehicleFilter {
+  status?: string;
+  page?: number;
+  limit?: number;
+}
 
-  getById: (id: string) =>
-    apiClient.get<Vehicle>(`/vehicles/${id}`),
-
-  create: (data: CreateVehicleDTO) =>
-    apiClient.post<Vehicle>('/vehicles', data),
-
-  update: (id: string, data: UpdateVehicleDTO) =>
-    apiClient.put<Vehicle>(`/vehicles/${id}`, data),
-
-  delete: (id: string) =>
-    apiClient.delete(`/vehicles/${id}`),
-
-  getAvailable: () =>
-    apiClient.get<Vehicle[]>('/vehicles/available'),
+const vehicleQueryKeys = {
+  list: (params: VehicleFilter) => ['vehicles', params] as const,
+  detail: (id: string) => ['vehicles', id] as const,
+  available: () => ['vehicles', 'available'] as const,
 };
+
+export function useVehicles(filter: VehicleFilter = {}) {
+  return useQuery({
+    queryKey: vehicleQueryKeys.list(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<{ items: Vehicle[]; total: number }>('/vehicles', {
+        params: cleanParams(filter),
+      });
+      return data;
+    },
+  });
+}
+
+export function useVehicleById(id: string) {
+  return useQuery({
+    queryKey: vehicleQueryKeys.detail(id),
+    queryFn: async () => {
+      const { data } = await httpClient.get<Vehicle>(`/vehicles/${id}`);
+      return data;
+    },
+    enabled: Boolean(id),
+  });
+}
+
+export function useAvailableVehicles() {
+  return useQuery({
+    queryKey: vehicleQueryKeys.available(),
+    queryFn: async () => {
+      const { data } = await httpClient.get<Vehicle[]>('/vehicles/available');
+      return data;
+    },
+  });
+}
+
+export function useCreateVehicle() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: CreateVehicleDTO) => {
+      const { data: result } = await httpClient.post<Vehicle>('/vehicles', data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['vehicles'] });
+    },
+  });
+}
+
+export function useUpdateVehicle() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: UpdateVehicleDTO }) => {
+      const { data: result } = await httpClient.put<Vehicle>(`/vehicles/${id}`, data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['vehicles'] });
+    },
+  });
+}
+
+export function useDeleteVehicle() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await httpClient.delete(`/vehicles/${id}`);
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['vehicles'] });
+    },
+  });
+}

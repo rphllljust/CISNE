@@ -1,4 +1,6 @@
-import { apiClient } from '@/shared/lib/api-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { httpClient } from '@/shared/api/http-client';
+import { cleanParams } from '@/shared/lib/api-params';
 
 export interface Cost {
   id: string;
@@ -26,31 +28,127 @@ export interface CostReport {
   byType: Record<string, number>;
 }
 
-export const costsApi = {
-  list: (type?: string) =>
-    apiClient.get<Cost[]>('/costs', { params: { type } }),
+export interface CostFilter {
+  type?: string;
+  vehicleId?: string;
+  page?: number;
+  limit?: number;
+}
 
-  getById: (id: string) =>
-    apiClient.get<Cost>(`/costs/${id}`),
-
-  create: (data: CreateCostDTO) =>
-    apiClient.post<Cost>('/costs', data),
-
-  update: (id: string, data: UpdateCostDTO) =>
-    apiClient.put<Cost>(`/costs/${id}`, data),
-
-  delete: (id: string) =>
-    apiClient.delete(`/costs/${id}`),
-
-  getReportByVehicle: (vehicleId: string) =>
-    apiClient.get<CostReport>(`/costs/report/by-vehicle/${vehicleId}`),
-
-  getReportByType: () =>
-    apiClient.get<CostReport>('/costs/report/by-type'),
-
-  getReportTotal: () =>
-    apiClient.get<CostReport>('/costs/report/total'),
-
-  getReportByPeriod: (startDate: string, endDate: string) =>
-    apiClient.get<CostReport>('/costs/report/period', { params: { startDate, endDate } }),
+const costQueryKeys = {
+  list: (params: CostFilter) => ['costs', params] as const,
+  detail: (id: string) => ['costs', id] as const,
+  reports: () => ['costs', 'reports'] as const,
+  reportByVehicle: (vehicleId: string) => ['costs', 'reports', 'vehicle', vehicleId] as const,
+  reportByType: () => ['costs', 'reports', 'type'] as const,
+  reportTotal: () => ['costs', 'reports', 'total'] as const,
+  reportByPeriod: (startDate: string, endDate: string) => ['costs', 'reports', 'period', startDate, endDate] as const,
 };
+
+export function useCosts(filter: CostFilter = {}) {
+  return useQuery({
+    queryKey: costQueryKeys.list(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<{ items: Cost[]; total: number }>('/costs', {
+        params: cleanParams(filter),
+      });
+      return data;
+    },
+  });
+}
+
+export function useCostById(id: string) {
+  return useQuery({
+    queryKey: costQueryKeys.detail(id),
+    queryFn: async () => {
+      const { data } = await httpClient.get<Cost>(`/costs/${id}`);
+      return data;
+    },
+    enabled: Boolean(id),
+  });
+}
+
+export function useCostReportByVehicle(vehicleId: string) {
+  return useQuery({
+    queryKey: costQueryKeys.reportByVehicle(vehicleId),
+    queryFn: async () => {
+      const { data } = await httpClient.get<CostReport>(`/costs/report/by-vehicle/${vehicleId}`);
+      return data;
+    },
+    enabled: Boolean(vehicleId),
+  });
+}
+
+export function useCostReportByType() {
+  return useQuery({
+    queryKey: costQueryKeys.reportByType(),
+    queryFn: async () => {
+      const { data } = await httpClient.get<CostReport>('/costs/report/by-type');
+      return data;
+    },
+  });
+}
+
+export function useCostReportTotal() {
+  return useQuery({
+    queryKey: costQueryKeys.reportTotal(),
+    queryFn: async () => {
+      const { data } = await httpClient.get<CostReport>('/costs/report/total');
+      return data;
+    },
+  });
+}
+
+export function useCostReportByPeriod(startDate: string, endDate: string) {
+  return useQuery({
+    queryKey: costQueryKeys.reportByPeriod(startDate, endDate),
+    queryFn: async () => {
+      const { data } = await httpClient.get<CostReport>('/costs/report/period', {
+        params: { startDate, endDate },
+      });
+      return data;
+    },
+    enabled: Boolean(startDate && endDate),
+  });
+}
+
+export function useCreateCost() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: CreateCostDTO) => {
+      const { data: result } = await httpClient.post<Cost>('/costs', data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['costs'] });
+    },
+  });
+}
+
+export function useUpdateCost() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: UpdateCostDTO }) => {
+      const { data: result } = await httpClient.put<Cost>(`/costs/${id}`, data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['costs'] });
+    },
+  });
+}
+
+export function useDeleteCost() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await httpClient.delete(`/costs/${id}`);
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['costs'] });
+    },
+  });
+}

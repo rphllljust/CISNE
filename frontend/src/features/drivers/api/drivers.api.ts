@@ -1,4 +1,6 @@
-import { apiClient } from '@/shared/lib/api-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { httpClient } from '@/shared/api/http-client';
+import { cleanParams } from '@/shared/lib/api-params';
 
 export interface Driver {
   id: string;
@@ -23,22 +25,88 @@ export interface CreateDriverDTO {
 
 export interface UpdateDriverDTO extends Partial<CreateDriverDTO> {}
 
-export const driversApi = {
-  list: (status?: string) =>
-    apiClient.get<Driver[]>('/drivers', { params: { status } }),
+export interface DriverFilter {
+  status?: string;
+  page?: number;
+  limit?: number;
+}
 
-  getById: (id: string) =>
-    apiClient.get<Driver>(`/drivers/${id}`),
-
-  create: (data: CreateDriverDTO) =>
-    apiClient.post<Driver>('/drivers', data),
-
-  update: (id: string, data: UpdateDriverDTO) =>
-    apiClient.put<Driver>(`/drivers/${id}`, data),
-
-  delete: (id: string) =>
-    apiClient.delete(`/drivers/${id}`),
-
-  getAvailable: () =>
-    apiClient.get<Driver[]>('/drivers/available'),
+const driverQueryKeys = {
+  list: (params: DriverFilter) => ['drivers', params] as const,
+  detail: (id: string) => ['drivers', id] as const,
+  available: () => ['drivers', 'available'] as const,
 };
+
+export function useDrivers(filter: DriverFilter = {}) {
+  return useQuery({
+    queryKey: driverQueryKeys.list(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<{ items: Driver[]; total: number }>('/drivers', {
+        params: cleanParams(filter),
+      });
+      return data;
+    },
+  });
+}
+
+export function useDriverById(id: string) {
+  return useQuery({
+    queryKey: driverQueryKeys.detail(id),
+    queryFn: async () => {
+      const { data } = await httpClient.get<Driver>(`/drivers/${id}`);
+      return data;
+    },
+    enabled: Boolean(id),
+  });
+}
+
+export function useAvailableDrivers() {
+  return useQuery({
+    queryKey: driverQueryKeys.available(),
+    queryFn: async () => {
+      const { data } = await httpClient.get<Driver[]>('/drivers/available');
+      return data;
+    },
+  });
+}
+
+export function useCreateDriver() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: CreateDriverDTO) => {
+      const { data: result } = await httpClient.post<Driver>('/drivers', data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['drivers'] });
+    },
+  });
+}
+
+export function useUpdateDriver() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: UpdateDriverDTO }) => {
+      const { data: result } = await httpClient.put<Driver>(`/drivers/${id}`, data);
+      return result;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['drivers'] });
+    },
+  });
+}
+
+export function useDeleteDriver() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await httpClient.delete(`/drivers/${id}`);
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['drivers'] });
+    },
+  });
+}
