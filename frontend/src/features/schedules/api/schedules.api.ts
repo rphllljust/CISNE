@@ -41,8 +41,10 @@ export interface ScheduleFilter {
 
 export interface CreateScheduleInput {
   serviceOrderId: string;
-  teamId: string;
-  technicianId: string;
+  teamId?: string | null;
+  technicianId?: string | null;
+  vehicleId?: string | null;
+  driverId?: string | null;
   scheduledStart: string;
   scheduledEnd: string;
   notes?: string;

@@ -20,6 +20,35 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
     const serviceOrder = await this.prisma.serviceOrder.findFirst({
       where: { id, deletedAt: null },
       include: {
+        client: {
+          include: {
+            addresses: {
+              select: {
+                id: true,
+                city: true,
+                state: true
+              }
+            }
+          }
+        },
+        serviceType: {
+          include: {
+            category: true
+          }
+        },
+        assignedTeam: true,
+        assignedTechnician: true,
+        locationAddress: true,
+        attachments: {
+          orderBy: {
+            createdAt: 'desc'
+          }
+        },
+        comments: {
+          orderBy: {
+            createdAt: 'desc'
+          }
+        },
         statusHistory: {
           orderBy: {
             changedAt: 'desc'
@@ -37,8 +66,17 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       ...(params.status ? { status: params.status } : {}),
       ...(params.priority ? { priority: params.priority } : {}),
       ...(params.clientId ? { clientId: params.clientId } : {}),
+      ...(params.serviceTypeId ? { serviceTypeId: params.serviceTypeId } : {}),
       ...(params.assignedTeamId ? { assignedTeamId: params.assignedTeamId } : {}),
       ...(params.assignedTechnicianId ? { assignedTechnicianId: params.assignedTechnicianId } : {}),
+      ...(params.city || params.state
+        ? {
+            locationAddress: {
+              ...(params.city ? { city: { contains: params.city, mode: 'insensitive' } } : {}),
+              ...(params.state ? { state: { contains: params.state, mode: 'insensitive' } } : {})
+            }
+          }
+        : {}),
       ...(params.startDate || params.endDate
         ? {
             openedAt: {
@@ -63,11 +101,29 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       this.prisma.serviceOrder.findMany({
         where,
         include: {
+          client: {
+            include: {
+              addresses: {
+                select: {
+                  id: true,
+                  city: true,
+                  state: true
+                }
+              }
+            }
+          },
+          serviceType: {
+            include: {
+              category: true
+            }
+          },
+          assignedTeam: true,
+          assignedTechnician: true,
+          locationAddress: true,
           statusHistory: {
             orderBy: {
               changedAt: 'desc'
-            },
-            take: 10
+            }
           }
         },
         skip: (params.page - 1) * params.limit,
@@ -106,6 +162,7 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
           internalNotes: input.internalNotes,
           customerNotes: input.customerNotes,
           slaDueAt: input.slaDueAt,
+          estimatedValue: input.estimatedValue ?? undefined,
           createdById: input.createdById,
           updatedById: input.createdById,
           checklistItems: input.checklistItems?.length
@@ -156,6 +213,7 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
         title: input.title,
         description: input.description,
         priority: input.priority,
+        estimatedValue: input.estimatedValue ?? undefined,
         scheduledStartAt: input.scheduledStartAt,
         scheduledEndAt: input.scheduledEndAt,
         windowStart: input.windowStart,

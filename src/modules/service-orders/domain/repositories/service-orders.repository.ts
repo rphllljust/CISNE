@@ -8,8 +8,11 @@ export interface FindServiceOrdersParams {
   status?: ServiceOrderStatus;
   priority?: Priority;
   clientId?: string;
+  serviceTypeId?: string;
   assignedTechnicianId?: string;
   assignedTeamId?: string;
+  city?: string;
+  state?: string;
   startDate?: Date;
   endDate?: Date;
   slaBreached?: boolean;
@@ -26,6 +29,7 @@ export interface CreateServiceOrderInput {
   title: string;
   description: string;
   priority: Priority;
+  estimatedValue?: string | null;
   status: ServiceOrderStatus;
   openedAt: Date;
   scheduledStartAt?: Date;
@@ -46,6 +50,7 @@ export interface UpdateServiceOrderInput {
   title?: string;
   description?: string;
   priority?: Priority;
+  estimatedValue?: string | null;
   scheduledStartAt?: Date;
   scheduledEndAt?: Date;
   windowStart?: Date;
@@ -88,6 +93,8 @@ export interface ServiceOrderView {
   title: string;
   description: string;
   priority: Priority;
+  estimatedValue: string | null;
+  costValue: string | null;
   status: ServiceOrderStatus;
   openedAt: Date;
   scheduledStartAt: Date | null;
@@ -107,6 +114,72 @@ export interface ServiceOrderView {
   updatedById: string | null;
   createdAt: Date;
   updatedAt: Date;
+  client: {
+    id: string;
+    name: string;
+    taxId: string;
+    email: string | null;
+    phone: string | null;
+    mobile: string | null;
+    contactName: string | null;
+    city: string | null;
+    state: string | null;
+  } | null;
+  serviceType: {
+    id: string;
+    code: string;
+    name: string;
+    categoryId: string;
+    categoryCode: string;
+    categoryName: string;
+    subcategory: string | null;
+  } | null;
+  locationAddress: {
+    id: string;
+    label: string | null;
+    street: string;
+    number: string;
+    complement: string | null;
+    district: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+  } | null;
+  assignedTeam: {
+    id: string;
+    code: string;
+    name: string;
+    region: string | null;
+  } | null;
+  assignedTechnician: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string | null;
+    jobTitle: string | null;
+  } | null;
+  dynamicFields: Array<{
+    fieldKey: string;
+    value: unknown;
+  }>;
+  attachments: Array<{
+    id: string;
+    fileName: string;
+    originalFileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    category: string;
+    storagePath: string;
+    createdAt: Date;
+  }>;
+  comments: Array<{
+    id: string;
+    message: string;
+    visibility: string;
+    authorId: string;
+    createdAt: Date;
+  }>;
   statusHistory: Array<{
     id: string;
     fromStatus: ServiceOrderStatus | null;

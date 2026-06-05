@@ -1,7 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsDateString, IsOptional, IsString, IsUUID, IsNotEmpty, Transform } from 'class-validator';
 
 export class ScheduleServiceOrderDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsNotEmpty()
+  @IsUUID()
+  serviceOrderId!: string;
+
   @ApiProperty({ format: 'date-time' })
   @IsDateString()
   scheduledStart!: string;
@@ -12,13 +17,27 @@ export class ScheduleServiceOrderDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID()
-  teamId?: string;
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsUUID('4', { each: false, message: 'teamId must be a valid UUID' })
+  teamId?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
-  @IsUUID()
-  technicianId?: string;
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsUUID('4', { each: false, message: 'technicianId must be a valid UUID' })
+  technicianId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsUUID('4', { each: false, message: 'vehicleId must be a valid UUID' })
+  vehicleId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsUUID('4', { each: false, message: 'driverId must be a valid UUID' })
+  driverId?: string | null;
 
   @ApiPropertyOptional({ format: 'date-time' })
   @IsOptional()
