@@ -9,7 +9,6 @@ import { VehicleAvailableGuard } from './vehicle-available.guard';
 
 describe('VehicleAvailableGuard', () => {
   let guard: VehicleAvailableGuard;
-  let businessRules: BusinessRulesService;
 
   const mockBusinessRulesService = {
     validateVehicleAvailable: jest.fn(),
@@ -24,7 +23,6 @@ describe('VehicleAvailableGuard', () => {
     }).compile();
 
     guard = module.get<VehicleAvailableGuard>(VehicleAvailableGuard);
-    businessRules = module.get<BusinessRulesService>(BusinessRulesService);
   });
 
   afterEach(() => {

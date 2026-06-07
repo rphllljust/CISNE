@@ -108,10 +108,7 @@ export class MeasurementsController {
   @Roles('ADMIN', 'MANAGER')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Gerar fatura da medição' })
-  async invoice(
-    @Param('id') id: string,
-    @CurrentUser() actor: JwtUserPayload
-  ) {
-    return this.measurementsService.invoice(id, actor.sub);
+  async invoice(@Param('id') id: string) {
+    return this.measurementsService.invoice(id);
   }
 }

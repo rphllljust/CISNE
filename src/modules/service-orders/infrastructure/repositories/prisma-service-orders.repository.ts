@@ -580,17 +580,24 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       phone: string | null;
       mobile: string | null;
       contactName: string | null;
-      city: string | null;
-      state: string | null;
+      city?: string | null;
+      state?: string | null;
+      addresses?: Array<{
+        id: string;
+        city: string;
+        state: string;
+      }>;
     };
     serviceType?: {
       id: string;
       code: string;
       name: string;
-      categoryId: string;
-      categoryCode: string;
-      categoryName: string;
       subcategory: string | null;
+      category: {
+        id: string;
+        code: string;
+        name: string;
+      };
     };
     assignedTeam?: {
       id: string;
@@ -625,6 +632,7 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
       sizeBytes: number;
       category: string;
       storagePath: string;
+      checksum: string | null;
       createdAt: Date;
     }>;
     comments?: Array<{
@@ -686,8 +694,8 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
             phone: serviceOrder.client.phone ?? null,
             mobile: serviceOrder.client.mobile ?? null,
             contactName: serviceOrder.client.contactName ?? null,
-            city: serviceOrder.client.addresses[0]?.city ?? null,
-            state: serviceOrder.client.addresses[0]?.state ?? null
+            city: serviceOrder.client.addresses?.[0]?.city ?? null,
+            state: serviceOrder.client.addresses?.[0]?.state ?? null
           }
         : null,
       serviceType: serviceOrder.serviceType
@@ -740,6 +748,8 @@ export class PrismaServiceOrdersRepository implements ServiceOrdersRepository {
         sizeBytes: attachment.sizeBytes,
         category: attachment.category,
         storagePath: attachment.storagePath,
+        checksum: attachment.checksum ?? null,
+        downloadUrl: `/uploads/${attachment.storagePath.replace(/^\/+/, '')}`,
         createdAt: attachment.createdAt
       })),
       comments: (serviceOrder.comments ?? []).map((comment) => ({

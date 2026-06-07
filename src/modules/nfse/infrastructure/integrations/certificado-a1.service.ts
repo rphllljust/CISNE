@@ -1,11 +1,9 @@
 import * as crypto from 'crypto';
 import * as fs from 'fs';
-import * as path from 'path';
 
 import { Injectable, BadRequestException, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DOMParser } from '@xmldom/xmldom';
-import { KJUR, X509 } from 'jsrsasign';
+import { X509 } from 'jsrsasign';
 import { SignedXml } from 'xml-crypto';
 
 export interface CertificadoA1Info {
@@ -107,7 +105,7 @@ export class CertificadoA1Service implements OnModuleInit {
       const issuerName = certInfo.getIssuerString();
 
       // Extrair CNPJ do subject (campo OU ou CN)
-      const cnpjMatch = subjectName.match(/(?:OU|CN)=([\d.\/-]+)/);
+      const cnpjMatch = subjectName.match(/(?:OU|CN)=([\d./-]+)/);
       const cnpj = cnpjMatch ? cnpjMatch[1].replace(/\D/g, '') : '';
 
       // Extrair nome da empresa do subject

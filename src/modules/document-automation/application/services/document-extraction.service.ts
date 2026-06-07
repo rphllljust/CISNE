@@ -96,7 +96,7 @@ export class DocumentExtractionService {
     createdAt: string;
   }> {
     const raw = this.decodeContent(dto.sourceType, dto.content);
-    const extracted = this.parseFields(raw, dto.sourceType);
+    const extracted = this.parseFields(raw);
     const validations = this.validateFields(extracted);
     const overallConfidence = this.computeConfidence(validations);
     const missing = validations
@@ -233,7 +233,7 @@ export class DocumentExtractionService {
     budgetRequiresApproval: boolean;
   }> {
     const raw = this.decodeContent(dto.sourceType, dto.content);
-    const extracted = { ...this.parseFields(raw, dto.sourceType), ...(dto.overrides ?? {}) } as ExtractedFields;
+    const extracted = { ...this.parseFields(raw), ...(dto.overrides ?? {}) } as ExtractedFields;
     const validations = this.validateFields(extracted);
     const missing = validations
       .filter((v) => v.status === ExtractionFieldStatus.MISSING && this.isRequired(v.field))
@@ -364,7 +364,7 @@ export class DocumentExtractionService {
     items: unknown[];
     meta: { page: number; limit: number; total: number; totalPages: number };
   }> {
-    const where: import('@prisma/client').Prisma.DocumentExtractionWhereInput = {
+    const where: Prisma.DocumentExtractionWhereInput = {
       ...(query.sourceType ? { sourceType: query.sourceType } : {}),
       ...(query.serviceOrderId ? { serviceOrderId: query.serviceOrderId } : {})
     };
@@ -417,7 +417,7 @@ export class DocumentExtractionService {
     return content;
   }
 
-  private parseFields(text: string, sourceType: DocumentSourceType): ExtractedFields {
+  private parseFields(text: string): ExtractedFields {
     const fields: ExtractedFields = {};
 
     // E-mail / cliente
@@ -433,29 +433,29 @@ export class DocumentExtractionService {
     if (cepMatch) fields.clientCep = cepMatch[0].replace('-', '');
 
     // Nome do cliente (heurística: linha com "Cliente:", "Nome:", "Solicitante:")
-    const nameMatch = text.match(/(?:cliente|nome|solicitante)\s*[:\-]\s*([^\n\r,;]+)/i);
+    const nameMatch = text.match(/(?:cliente|nome|solicitante)\s*[:-]\s*([^\n\r,;]+)/i);
     if (nameMatch) fields.clientName = nameMatch[1].trim();
 
     // Descrição do serviço
-    const descMatch = text.match(/(?:descrição|descricao|problema|serviço|solicitação)\s*[:\-]\s*([^\n\r]{10,})/i);
+    const descMatch = text.match(/(?:descrição|descricao|problema|serviço|solicitação)\s*[:-]\s*([^\n\r]{10,})/i);
     if (descMatch) fields.serviceDescription = descMatch[1].trim();
 
     // Prazo / data desejada
-    const dateMatch = text.match(/(?:prazo|data\s+desejada|previsão|concluir\s+até)\s*[:\-]?\s*(\d{2}[\/\-]\d{2}[\/\-]\d{4}|\d{4}-\d{2}-\d{2})/i);
+    const dateMatch = text.match(/(?:prazo|data\s+desejada|previsão|concluir\s+até)\s*[:-]?\s*(\d{2}[/-]\d{2}[/-]\d{4}|\d{4}-\d{2}-\d{2})/i);
     if (dateMatch) fields.desiredCompletionDate = dateMatch[1];
 
     // Valor estimado
-    const valueMatch = text.match(/(?:valor|orçamento|estimado)\s*[:\-]?\s*R?\$?\s*([\d.,]+)/i);
+    const valueMatch = text.match(/(?:valor|orçamento|estimado)\s*[:-]?\s*R?\$?\s*([\d.,]+)/i);
     if (valueMatch) {
       fields.estimatedValue = parseFloat(valueMatch[1].replace(/\./g, '').replace(',', '.'));
     }
 
     // Modelo / equipamento
-    const modelMatch = text.match(/(?:modelo|equipamento|dispositivo)\s*[:\-]\s*([^\n\r,;]+)/i);
+    const modelMatch = text.match(/(?:modelo|equipamento|dispositivo)\s*[:-]\s*([^\n\r,;]+)/i);
     if (modelMatch) fields.equipmentModel = modelMatch[1].trim();
 
     // Número de série
-    const serialMatch = text.match(/(?:série|serial|s\/n)\s*[:\-]\s*([A-Z0-9\-]+)/i);
+    const serialMatch = text.match(/(?:série|serial|s\/n)\s*[:-]\s*([A-Z0-9-]+)/i);
     if (serialMatch) fields.equipmentSerial = serialMatch[1].trim();
 
     // Categoria via palavras-chave

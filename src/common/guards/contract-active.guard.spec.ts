@@ -9,7 +9,6 @@ import { ContractActiveGuard } from './contract-active.guard';
 
 describe('ContractActiveGuard', () => {
   let guard: ContractActiveGuard;
-  let businessRules: BusinessRulesService;
 
   const mockBusinessRulesService = {
     validateContractActive: jest.fn(),
@@ -24,7 +23,6 @@ describe('ContractActiveGuard', () => {
     }).compile();
 
     guard = module.get<ContractActiveGuard>(ContractActiveGuard);
-    businessRules = module.get<BusinessRulesService>(BusinessRulesService);
   });
 
   afterEach(() => {

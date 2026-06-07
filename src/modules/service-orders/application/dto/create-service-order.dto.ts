@@ -68,6 +68,11 @@ class ServiceOrderAttachmentInputDto {
   @IsString()
   storagePath!: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  checksum?: string;
+
   @ApiPropertyOptional({ enum: AttachmentCategory })
   @IsOptional()
   @IsEnum(AttachmentCategory)

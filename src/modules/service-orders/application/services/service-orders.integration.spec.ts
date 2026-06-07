@@ -1,14 +1,15 @@
 import { ServiceOrderStatus, type Priority } from '@prisma/client';
 
 import type { JwtUserPayload } from '../../../auth/domain/interfaces/jwt-user-payload.interface';
-import { NotificationsService } from '../../../notifications/application/services/notifications.service';
-import { WebhooksService } from '../../../webhooks/application/services/webhooks.service';
-import { ServiceOrderStatusPolicy } from '../../domain/services/service-order-status-policy.service';
+import type { NotificationsService } from '../../../notifications/application/services/notifications.service';
+import type { WebhooksService } from '../../../webhooks/application/services/webhooks.service';
 import type {
   ServiceOrderView,
   ServiceOrdersRepository
 } from '../../domain/repositories/service-orders.repository';
-import { TransitionServiceOrderStatusUseCase } from '../use-cases/transition-service-order-status.use-case';
+import type { ServiceOrderStatusPolicy } from '../../domain/services/service-order-status-policy.service';
+import type { TransitionServiceOrderStatusUseCase } from '../use-cases/transition-service-order-status.use-case';
+
 import { ServiceOrdersService } from './service-orders.service';
 
 function buildBaseOrder(overrides: Partial<ServiceOrderView> = {}): ServiceOrderView {
@@ -110,6 +111,8 @@ describe('ServiceOrdersService integration flows', () => {
           sizeBytes: 1024,
           category: 'DOCUMENT',
           storagePath: 'service-orders/contrato.pdf',
+          checksum: 'checksum-1',
+          downloadUrl: '/uploads/service-orders/contrato.pdf',
           createdAt: new Date('2026-06-04T20:10:00.000Z')
         }
       ],
@@ -299,6 +302,7 @@ describe('ServiceOrdersService integration flows', () => {
             mimeType: 'application/pdf',
             sizeBytes: 1024,
             storagePath: 'service-orders/contrato.pdf',
+            checksum: 'checksum-1',
             category: 'DOCUMENT'
           }
         ]
@@ -360,6 +364,7 @@ describe('ServiceOrdersService integration flows', () => {
             mimeType: 'image/jpeg',
             sizeBytes: 2048,
             storagePath: 'service-orders/foto-pos.jpg',
+            checksum: 'checksum-2',
             category: 'AFTER'
           }
         ]

@@ -8,7 +8,6 @@ import { BusinessRulesService } from './business-rules.service';
 
 describe('BusinessRulesService', () => {
   let service: BusinessRulesService;
-  let prisma: PrismaService;
 
   const mockPrismaService = {
     contract: {
@@ -42,7 +41,6 @@ describe('BusinessRulesService', () => {
     }).compile();
 
     service = module.get<BusinessRulesService>(BusinessRulesService);
-    prisma = module.get<PrismaService>(PrismaService);
   });
 
   afterEach(() => {

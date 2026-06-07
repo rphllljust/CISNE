@@ -1,11 +1,13 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { CalendarPlus, PencilLine, Trash2 } from 'lucide-react';
 
 import {
   type CreateMaintenanceInput,
   type MaintenanceType,
   useAssetById,
-  useCreateMaintenance
+  useCreateMaintenance,
+  useDeleteAsset
 } from '@/features/assets/api/assets.api';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
 import { appRoutes } from '@/shared/constants/routes';
@@ -23,14 +25,24 @@ import {
 
 import '../../pages.css';
 
-const statusLabel = { ACTIVE: 'Ativo', INACTIVE: 'Inativo', MAINTENANCE: 'Manutencao', DECOMMISSIONED: 'Desativado' };
-const statusTone = { ACTIVE: 'green', INACTIVE: 'gray', MAINTENANCE: 'orange', DECOMMISSIONED: 'red' } as const;
-const conditionLabel = { NEW: 'Novo', GOOD: 'Bom', FAIR: 'Regular', POOR: 'Ruim', CRITICAL: 'Critico' };
-const conditionTone = { NEW: 'blue', GOOD: 'green', FAIR: 'orange', POOR: 'red', CRITICAL: 'red' } as const;
+const statusLabel = {
+  IN_STOCK: 'Em estoque',
+  IN_USE: 'Em uso',
+  MAINTENANCE: 'Manutencao',
+  RETIRED: 'Fora de uso',
+  DISPOSED: 'Baixado'
+} as const;
+const statusTone = { IN_STOCK: 'green', IN_USE: 'green', MAINTENANCE: 'orange', RETIRED: 'gray', DISPOSED: 'red' } as const;
+const conditionLabel = { NEW: 'Novo', GOOD: 'Bom', FAIR: 'Regular', POOR: 'Ruim', DAMAGED: 'Danificado' } as const;
+const conditionTone = { NEW: 'blue', GOOD: 'green', FAIR: 'orange', POOR: 'red', DAMAGED: 'red' } as const;
 const maintTypeLabel: Record<MaintenanceType, string> = {
-  PREVENTIVE: 'Preventiva', CORRECTIVE: 'Corretiva', INSPECTION: 'Inspecao', CALIBRATION: 'Calibracao'
+  PREVENTIVE: 'Preventiva',
+  CORRECTIVE: 'Corretiva',
+  INSPECTION: 'Inspecao',
+  CALIBRATION: 'Calibracao'
 };
-const maintStatusTone = { SCHEDULED: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', CANCELLED: 'gray' } as const;
+const maintStatusLabel = { SCHEDULED: 'Programada', IN_PROGRESS: 'Em andamento', COMPLETED: 'Concluida', CANCELED: 'Cancelada' } as const;
+const maintStatusTone = { SCHEDULED: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', CANCELED: 'gray' } as const;
 
 function formatCurrency(v: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -41,8 +53,10 @@ export function AssetDetailPage(): React.JSX.Element {
   const navigate = useNavigate();
   const assetQuery = useAssetById(id);
   const createMaint = useCreateMaintenance();
+  const deleteAsset = useDeleteAsset();
 
   const [showMaint, setShowMaint] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
   const [maintForm, setMaintForm] = useState<Omit<CreateMaintenanceInput, 'assetId'>>({
     type: 'PREVENTIVE',
     description: '',
@@ -58,6 +72,12 @@ export function AssetDetailPage(): React.JSX.Element {
     setShowMaint(false);
     setMaintForm({ type: 'PREVENTIVE', description: '', scheduledAt: '', notes: '' });
     void assetQuery.refetch();
+  }
+
+  async function handleDelete(): Promise<void> {
+    await deleteAsset.mutateAsync(id);
+    setShowDelete(false);
+    void navigate(appRoutes.assets);
   }
 
   if (assetQuery.isLoading) {
@@ -85,35 +105,46 @@ export function AssetDetailPage(): React.JSX.Element {
           ]} />
         }
         title={asset.name}
-        subtitle={`Tag: ${asset.assetTag}${asset.serialNumber ? ` - S/N: ${asset.serialNumber}` : ''}`}
+        subtitle={`Codigo: ${asset.code}${asset.serialNumber ? ` - S/N: ${asset.serialNumber}` : ''}`}
         actions={
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
             <StatusBadge label={statusLabel[asset.status]} tone={statusTone[asset.status]} />
             <StatusBadge label={conditionLabel[asset.condition]} tone={conditionTone[asset.condition]} />
-            <Button size="sm" onClick={() => setShowMaint(true)}>Agendar manutencao</Button>
+            <Button size="sm" variant="secondary" onClick={() => void navigate(`${appRoutes.assets}/${id}/edit`)}>
+              <PencilLine size={14} style={{ marginRight: 6 }} />
+              Editar
+            </Button>
+            <Button size="sm" variant="danger" onClick={() => setShowDelete(true)}>
+              <Trash2 size={14} style={{ marginRight: 6 }} />
+              Excluir
+            </Button>
+            <Button size="sm" onClick={() => setShowMaint(true)}>
+              <CalendarPlus size={14} style={{ marginRight: 6 }} />
+              Agendar manutenção
+            </Button>
           </div>
         }
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+      <div className="detail-grid">
         <Card>
           <h3 style={{ fontSize: '0.875rem', fontWeight: 600, marginBottom: '1rem', color: 'var(--text-muted)' }}>DADOS DO ATIVO</h3>
-          <dl style={{ display: 'grid', gap: '0.75rem' }}>
+          <dl className="detail-fields">
             {[
-              ['Fabricante', asset.manufacturer],
+              ['Marca', asset.brand],
               ['Modelo', asset.model],
               ['Localizacao', asset.location],
-              ['Data de compra', asset.purchaseDate ? formatDateTime(asset.purchaseDate) : null],
-              ['Garantia ate', asset.warrantyExpiresAt ? formatDateTime(asset.warrantyExpiresAt) : null],
-              ['Proxima manutencao', asset.nextMaintenanceAt ? formatDateTime(asset.nextMaintenanceAt) : null],
+              ['Data de aquisicao', asset.acquisitionDate ? formatDateTime(asset.acquisitionDate) : null],
+              ['Garantia ate', asset.warrantyUntil ? formatDateTime(asset.warrantyUntil) : null],
+              ['Proxima manutencao preventiva', asset.nextPreventiveAt ? formatDateTime(asset.nextPreventiveAt) : null],
               ['Cliente', asset.client?.name],
-              ['Fornecedor', asset.supplier?.name],
-            ].map(([label, value]) => value ? (
-              <div key={String(label)}>
-                <dt style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{label}</dt>
-                <dd style={{ fontSize: '0.875rem', fontWeight: 500 }}>{value}</dd>
+              ['Fornecedor', asset.supplier?.name]
+            ].map(([label, value]) => (value ? (
+              <div key={String(label)} className="detail-field">
+                <dt className="detail-field-label">{label}</dt>
+                <dd className="detail-field-value">{value}</dd>
               </div>
-            ) : null)}
+            ) : null))}
           </dl>
         </Card>
 
@@ -126,10 +157,14 @@ export function AssetDetailPage(): React.JSX.Element {
       </div>
 
       <Card>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', gap: '0.75rem', flexWrap: 'wrap' }}>
           <h3 style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-muted)' }}>HISTORICO DE MANUTENCAO</h3>
-          <Button size="sm" variant="secondary" onClick={() => setShowMaint(true)}>+ Agendar</Button>
+          <Button size="sm" variant="secondary" onClick={() => setShowMaint(true)}>
+            <CalendarPlus size={14} style={{ marginRight: 6 }} />
+            Agendar
+          </Button>
         </div>
+        <hr className="section-divider" />
         {!asset.maintenances?.length ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Ainda nao ha registros de manutencao.</p>
         ) : (
@@ -137,10 +172,10 @@ export function AssetDetailPage(): React.JSX.Element {
             {asset.maintenances.map((m) => (
               <div key={m.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.5rem', padding: '0.75rem', background: 'var(--surface-raised)', borderRadius: '0.5rem' }}>
                 <div>
-                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.25rem' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
                     <span style={{ fontWeight: 600, fontSize: '0.875rem' }}>{maintTypeLabel[m.type]}</span>
                     <StatusBadge
-                      label={m.status.replace('_', ' ')}
+                      label={maintStatusLabel[m.status as keyof typeof maintStatusLabel] ?? m.status}
                       tone={maintStatusTone[m.status as keyof typeof maintStatusTone] ?? 'gray'}
                     />
                   </div>
@@ -170,7 +205,7 @@ export function AssetDetailPage(): React.JSX.Element {
               onChange={(e) => setMaintForm(f => ({ ...f, type: e.target.value as MaintenanceType }))}
               style={{ width: '100%', padding: '0.5rem 0.75rem', border: '1px solid var(--border)', borderRadius: '0.375rem', background: 'var(--surface)', color: 'var(--text)', fontSize: '0.875rem' }}
             >
-              {(['PREVENTIVE', 'CORRECTIVE', 'INSPECTION', 'CALIBRATION'] as MaintenanceType[]).map(t => (
+              {(['PREVENTIVE', 'CORRECTIVE', 'INSPECTION', 'CALIBRATION'] as MaintenanceType[]).map((t) => (
                 <option key={t} value={t}>{maintTypeLabel[t]}</option>
               ))}
             </select>
@@ -207,11 +242,29 @@ export function AssetDetailPage(): React.JSX.Element {
           {createMaint.isError && <Alert variant="danger" message={getApiErrorMessage(createMaint.error)} />}
           <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
             <Button variant="secondary" onClick={() => setShowMaint(false)}>Cancelar</Button>
-            <Button
-              disabled={!maintForm.description || !maintForm.scheduledAt || createMaint.isPending}
-              onClick={() => void handleCreateMaint()}
-            >
+            <Button disabled={!maintForm.description || !maintForm.scheduledAt || createMaint.isPending} onClick={() => void handleCreateMaint()}>
               {createMaint.isPending ? 'Agendando...' : 'Agendar'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={showDelete}
+        title="Excluir ativo"
+        onClose={() => setShowDelete(false)}
+      >
+        <div style={{ display: 'grid', gap: '1rem' }}>
+          <p style={{ margin: 0, color: 'var(--text-soft)', lineHeight: 1.6 }}>
+            Essa ação remove o ativo da operação e o marca como excluído logicamente. O histórico de manutenções e movimentações continua preservado.
+          </p>
+          {deleteAsset.isError && <Alert variant="danger" message={getApiErrorMessage(deleteAsset.error)} />}
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+            <Button variant="secondary" onClick={() => setShowDelete(false)} disabled={deleteAsset.isPending}>
+              Cancelar
+            </Button>
+            <Button variant="danger" onClick={() => void handleDelete()} disabled={deleteAsset.isPending}>
+              {deleteAsset.isPending ? 'Excluindo...' : 'Excluir ativo'}
             </Button>
           </div>
         </div>
@@ -219,4 +272,3 @@ export function AssetDetailPage(): React.JSX.Element {
     </section>
   );
 }
-

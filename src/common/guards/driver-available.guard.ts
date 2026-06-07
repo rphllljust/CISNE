@@ -1,9 +1,7 @@
 import {
   Injectable,
   CanActivate,
-  ExecutionContext,
-  BadRequestException,
-  Inject,
+  ExecutionContext
 } from '@nestjs/common';
 import { Request } from 'express';
 
@@ -16,10 +14,7 @@ import { BusinessRulesService } from '../services/business-rules.service';
  */
 @Injectable()
 export class DriverAvailableGuard implements CanActivate {
-  constructor(
-    @Inject(BusinessRulesService)
-    private businessRules: BusinessRulesService
-  ) {}
+  constructor(private readonly businessRules: BusinessRulesService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
@@ -35,11 +30,7 @@ export class DriverAvailableGuard implements CanActivate {
       return true;
     }
 
-    try {
-      await this.businessRules.validateDriverAvailable(driverId as string);
-      return true;
-    } catch (error) {
-      throw error;
-    }
+    await this.businessRules.validateDriverAvailable(driverId as string);
+    return true;
   }
 }

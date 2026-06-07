@@ -1,7 +1,16 @@
-import type { ServiceOrderAttachmentCategory, ServiceOrderAttachmentInput } from '@/features/service-orders/api/service-orders.api';
+import type {
+  ServiceOrderAttachmentCategory,
+  ServiceOrderAttachmentInput,
+  UploadedServiceOrderAttachment
+} from '@/features/service-orders/api/service-orders.api';
 
-export interface AttachmentDraft extends ServiceOrderAttachmentInput {
+export type AttachmentDraftStatus = 'pending' | 'uploading' | 'uploaded' | 'error';
+
+export interface AttachmentDraft extends Partial<UploadedServiceOrderAttachment> {
   id: string;
+  status: AttachmentDraftStatus;
+  error?: string;
+  sourceFile?: File;
 }
 
 export const attachmentCategoryOptions: Array<{
@@ -15,26 +24,45 @@ export const attachmentCategoryOptions: Array<{
   { value: 'OTHER', label: 'Outro' }
 ];
 
-function createStoragePath(fileName: string): string {
-  const safeName = fileName
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/-+/g, '-');
-
-  const unique = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}`;
-  return `service-orders/${unique}-${safeName}`;
-}
-
 export function createAttachmentDraft(file: File): AttachmentDraft {
   return {
     id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+    sourceFile: file,
     fileName: file.name,
     originalFileName: file.name,
     mimeType: file.type || 'application/octet-stream',
     sizeBytes: file.size,
-    storagePath: createStoragePath(file.name),
-    category: 'DOCUMENT'
+    category: 'DOCUMENT',
+    status: 'pending'
+  };
+}
+
+export function markAttachmentUploading(draft: AttachmentDraft): AttachmentDraft {
+  return {
+    ...draft,
+    status: 'uploading',
+    error: undefined
+  };
+}
+
+export function markAttachmentUploaded(
+  draft: AttachmentDraft,
+  uploaded: UploadedServiceOrderAttachment
+): AttachmentDraft {
+  return {
+    ...draft,
+    ...uploaded,
+    status: 'uploaded',
+    error: undefined,
+    sourceFile: undefined
+  };
+}
+
+export function markAttachmentError(draft: AttachmentDraft, error: string): AttachmentDraft {
+  return {
+    ...draft,
+    status: 'error',
+    error
   };
 }
 
@@ -52,5 +80,7 @@ export function formatAttachmentSize(sizeBytes: number): string {
 }
 
 export function attachmentDraftsToPayload(attachments: AttachmentDraft[]): ServiceOrderAttachmentInput[] {
-  return attachments.map(({ id, ...attachment }) => attachment);
+  return attachments
+    .filter((attachment): attachment is AttachmentDraft & UploadedServiceOrderAttachment => attachment.status === 'uploaded')
+    .map(({ id, status, error, sourceFile, downloadUrl, ...attachment }) => attachment);
 }

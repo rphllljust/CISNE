@@ -152,3 +152,11 @@ export function useDeleteCost() {
     },
   });
 }
+
+export const costsApi = {
+  list: (filter: CostFilter = {}) => httpClient.get<{ items: Cost[]; total: number }>('/costs', { params: cleanParams(filter) }).then((response) => response.data),
+  getById: (id: string) => httpClient.get<Cost>(`/costs/${id}`).then((response) => response.data),
+  create: (data: CreateCostDTO) => httpClient.post<Cost>('/costs', data).then((response) => response.data),
+  update: (id: string, data: UpdateCostDTO) => httpClient.put<Cost>(`/costs/${id}`, data).then((response) => response.data),
+  delete: (id: string) => httpClient.delete(`/costs/${id}`).then(() => undefined)
+} as const;

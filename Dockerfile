@@ -24,6 +24,7 @@ CMD ["sh", "./scripts/deploy/prisma-migrate-safe.sh"]
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+RUN mkdir -p /data/uploads
 COPY --chown=root:root start.sh ./start.sh
 RUN chmod +x ./start.sh
 USER node

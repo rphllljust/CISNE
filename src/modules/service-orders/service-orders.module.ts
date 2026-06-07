@@ -4,8 +4,8 @@ import { REPOSITORY_TOKENS } from '../../common/constants/injection-tokens';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { WebhooksModule } from '../webhooks/webhooks.module';
 
-import { ServiceOrdersService } from './application/services/service-orders.service';
 import { ServiceOrderValidationService } from './application/services/service-order-validation.service';
+import { ServiceOrdersService } from './application/services/service-orders.service';
 import { TransitionServiceOrderStatusUseCase } from './application/use-cases/transition-service-order-status.use-case';
 import { ServiceOrderStatusPolicy } from './domain/services/service-order-status-policy.service';
 import { PrismaServiceOrdersRepository } from './infrastructure/repositories/prisma-service-orders.repository';

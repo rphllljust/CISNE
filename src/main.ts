@@ -1,12 +1,14 @@
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { getUploadsRoot } from './common/utils/uploads-root';
 import type { EnvConfig } from './config/env.validation';
 
 function normalizeCorsOrigins(rawCorsOrigin: string): string | string[] {
@@ -23,7 +25,7 @@ function normalizeCorsOrigins(rawCorsOrigin: string): string | string[] {
 }
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   const configService = app.get<ConfigService<EnvConfig>>(ConfigService);
   const httpAdapter = app.getHttpAdapter().getInstance();
 
@@ -34,6 +36,10 @@ async function bootstrap(): Promise<void> {
   if (configService.get('TRUST_PROXY', { infer: true })) {
     httpAdapter.set('trust proxy', 1);
   }
+
+  app.useStaticAssets(getUploadsRoot(), {
+    prefix: '/uploads'
+  });
 
   app.enableCors({
     origin: normalizeCorsOrigins(configService.get('CORS_ORIGIN', { infer: true }) ?? ''),

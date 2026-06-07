@@ -44,7 +44,7 @@ export class ServiceCodeSyncService {
   buscarPorDescricao(termo: string): Array<{ codigo: string; descricao: string }> {
     const termoLower = termo.toLowerCase();
     return Object.entries(LC116_SERVICE_CODES)
-      .filter(([_, servico]) => servico.descricao.toLowerCase().includes(termoLower))
+      .filter(([, servico]) => servico.descricao.toLowerCase().includes(termoLower))
       .map(([codigo, servico]) => ({
         codigo,
         descricao: servico.descricao

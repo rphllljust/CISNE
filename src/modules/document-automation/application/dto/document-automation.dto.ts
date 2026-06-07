@@ -1,13 +1,9 @@
 import {
-  IsArray,
-  IsEmail,
   IsEnum,
   IsNumber,
   IsObject,
   IsOptional,
   IsString,
-  IsUrl,
-  Matches,
   Max,
   Min
 } from 'class-validator';

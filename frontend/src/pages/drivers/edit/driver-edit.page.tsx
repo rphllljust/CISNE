@@ -27,9 +27,9 @@ export function DriverEditPage() {
           nome: driver.nome,
           cpf: driver.cpf,
           cnh: driver.cnh,
-          cnhVencimentoEm: driver.cnhVencimentoEm.split('T')[0],
+          cnhVencimentoEm: driver.cnhVencimentoEm.split('T')[0] ?? '',
           categoriaCnh: driver.categoriaCnh,
-          dataContratacao: driver.dataContratacao.split('T')[0],
+          dataContratacao: driver.dataContratacao.split('T')[0] ?? '',
         });
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao carregar motorista');
@@ -53,9 +53,9 @@ export function DriverEditPage() {
         nome: formData.nome,
         cpf: formData.cpf,
         cnh: formData.cnh,
-        cnhVencimentoEm: new Date(formData.cnhVencimentoEm).toISOString(),
+        cnhVencimentoEm: formData.cnhVencimentoEm ? new Date(formData.cnhVencimentoEm).toISOString() : new Date().toISOString(),
         categoriaCnh: formData.categoriaCnh,
-        dataContratacao: new Date(formData.dataContratacao).toISOString(),
+        dataContratacao: formData.dataContratacao ? new Date(formData.dataContratacao).toISOString() : new Date().toISOString(),
       });
       navigate('/drivers');
     } catch (err) {

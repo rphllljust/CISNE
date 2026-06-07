@@ -14,6 +14,13 @@ module.exports = {
     'plugin:import/typescript',
     'prettier'
   ],
+  settings: {
+    'import/resolver': {
+      typescript: {
+        project: ['./tsconfig.json']
+      }
+    }
+  },
   env: {
     node: true,
     jest: true

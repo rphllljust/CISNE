@@ -1,3 +1,7 @@
+import { createHash, randomUUID } from 'crypto';
+import { promises as fs } from 'fs';
+import { dirname, resolve, sep } from 'path';
+
 import {
   BadRequestException,
   Inject,
@@ -8,6 +12,7 @@ import {
 import { AttachmentCategory, GeoLocationSource, Prisma, Priority, ServiceOrderStatus } from '@prisma/client';
 
 import { REPOSITORY_TOKENS } from '../../../../common/constants/injection-tokens';
+import { getUploadsRoot } from '../../../../common/utils/uploads-root';
 import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
 import { AuditService } from '../../../audit/application/services/audit.service';
 import type { JwtUserPayload } from '../../../auth/domain/interfaces/jwt-user-payload.interface';
@@ -49,6 +54,16 @@ interface ClassificationResult {
   reason: string;
 }
 
+interface AttachmentPayload {
+  fileName: string;
+  originalFileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  storagePath: string;
+  checksum?: string;
+  category?: AttachmentCategory;
+}
+
 const ALLOWED_ATTACHMENT_MIME_TYPES = new Set([
   'application/pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -58,6 +73,7 @@ const ALLOWED_ATTACHMENT_MIME_TYPES = new Set([
 ]);
 const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024;
 const MAX_ATTACHMENTS_TOTAL_SIZE_BYTES = 200 * 1024 * 1024;
+const UPLOADS_ROOT = getUploadsRoot();
 
 @Injectable()
 export class ServiceOrdersService {
@@ -504,6 +520,7 @@ export class ServiceOrdersService {
           mimeType: attachment.mimeType,
           sizeBytes: attachment.sizeBytes,
           storagePath: attachment.storagePath,
+          checksum: attachment.checksum ?? undefined,
           category: attachment.category as AttachmentCategory
         })),
         dynamicFields,
@@ -642,6 +659,53 @@ export class ServiceOrdersService {
     });
 
     return { message: 'Agendamento registrado com sucesso' };
+  }
+
+  async uploadAttachment(
+    file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
+    actorId: string,
+    category?: AttachmentCategory
+  ): Promise<AttachmentPayload & { downloadUrl: string }> {
+    if (!file) {
+      throw new BadRequestException('Arquivo nao informado');
+    }
+
+    this.validateAttachments([
+      {
+        fileName: file.originalname,
+        originalFileName: file.originalname,
+        mimeType: file.mimetype,
+        sizeBytes: file.size,
+        storagePath: file.originalname,
+        category
+      }
+    ]);
+
+    const checksum = createHash('sha256').update(file.buffer).digest('hex');
+    const storagePath = await this.writeUploadedFile(file);
+
+    return {
+      fileName: file.originalname,
+      originalFileName: file.originalname,
+      mimeType: file.mimetype,
+      sizeBytes: file.size,
+      storagePath,
+      checksum,
+      category: category ?? AttachmentCategory.DOCUMENT,
+      downloadUrl: this.buildAttachmentDownloadUrl(storagePath)
+    };
+  }
+
+  async deleteUploadedAttachment(storagePath: string): Promise<void> {
+    const absolutePath = this.resolveUploadPath(storagePath);
+
+    try {
+      await fs.unlink(absolutePath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        throw error;
+      }
+    }
   }
 
   async findCalendar(query: CalendarSchedulesQueryDto): Promise<{
@@ -1557,14 +1621,7 @@ export class ServiceOrdersService {
   private async appendAttachments(
     serviceOrderId: string,
     actorId: string,
-    attachments?: Array<{
-      fileName: string;
-      originalFileName: string;
-      mimeType: string;
-      sizeBytes: number;
-      storagePath: string;
-      category?: AttachmentCategory;
-    }>
+    attachments?: AttachmentPayload[]
   ): Promise<void> {
     if (!attachments?.length) {
       return;
@@ -1581,9 +1638,43 @@ export class ServiceOrdersService {
         mimeType: attachment.mimeType,
         sizeBytes: Math.floor(attachment.sizeBytes),
         storagePath: attachment.storagePath,
+        checksum: attachment.checksum ?? null,
         category: attachment.category ?? AttachmentCategory.DOCUMENT
       }))
     });
+  }
+
+  private async writeUploadedFile(file: { originalname: string; mimetype: string; size: number; buffer: Buffer }): Promise<string> {
+    const safeBaseName = file.originalname
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const storagePath = `service-orders/${randomUUID()}-${safeBaseName || 'attachment'}`;
+    const absolutePath = this.resolveUploadPath(storagePath);
+
+    await fs.mkdir(dirname(absolutePath), { recursive: true });
+    await fs.writeFile(absolutePath, file.buffer);
+
+    return storagePath;
+  }
+
+  private resolveUploadPath(storagePath: string): string {
+    const normalizedStoragePath = storagePath.replace(/^\/+/, '');
+    const absolutePath = resolve(UPLOADS_ROOT, normalizedStoragePath);
+    const root = resolve(UPLOADS_ROOT);
+    const rootWithSeparator = `${root}${sep}`;
+
+    if (absolutePath !== root && !absolutePath.startsWith(rootWithSeparator)) {
+      throw new BadRequestException('Caminho de upload invalido');
+    }
+
+    return absolutePath;
+  }
+
+  private buildAttachmentDownloadUrl(storagePath: string): string {
+    return `/uploads/${storagePath.replace(/^\/+/, '')}`;
   }
 
   /**

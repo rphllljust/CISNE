@@ -22,6 +22,10 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: env.VITE_PROXY_TARGET ?? 'http://localhost:3000',
           changeOrigin: true
+        },
+        '/uploads': {
+          target: env.VITE_PROXY_TARGET ?? 'http://localhost:3000',
+          changeOrigin: true
         }
       }
     },

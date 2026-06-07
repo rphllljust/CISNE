@@ -13,7 +13,12 @@ export interface ServiceOrderAttachmentInput {
   mimeType: string;
   sizeBytes: number;
   storagePath: string;
+  checksum?: string;
   category?: ServiceOrderAttachmentCategory;
+}
+
+export interface UploadedServiceOrderAttachment extends ServiceOrderAttachmentInput {
+  downloadUrl: string;
 }
 
 export interface ServiceOrderCatalogResponse {
@@ -160,6 +165,35 @@ export async function checkOutServiceOrder(id: string, at?: string): Promise<Ser
 export async function duplicateServiceOrder(id: string): Promise<ServiceOrder> {
   const { data } = await httpClient.post<ServiceOrder>(`/service-orders/${id}/duplicate`);
   return data;
+}
+
+export async function uploadServiceOrderAttachment(
+  file: File,
+  category?: ServiceOrderAttachmentCategory
+): Promise<UploadedServiceOrderAttachment> {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (category) {
+    formData.append('category', category);
+  }
+
+  const { data } = await httpClient.post<UploadedServiceOrderAttachment>(
+    '/service-orders/attachments/upload',
+    formData,
+    {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    }
+  );
+
+  return data;
+}
+
+export async function deleteUploadedServiceOrderAttachment(storagePath: string): Promise<void> {
+  await httpClient.delete('/service-orders/attachments/upload', {
+    params: { storagePath }
+  });
 }
 
 /** @deprecated Use useAllowedTransitions hook instead */

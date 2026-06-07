@@ -2,8 +2,7 @@ import {
   Injectable,
   CanActivate,
   ExecutionContext,
-  BadRequestException,
-  Inject,
+  BadRequestException
 } from '@nestjs/common';
 import { Request } from 'express';
 
@@ -16,10 +15,7 @@ import { BusinessRulesService } from '../services/business-rules.service';
  */
 @Injectable()
 export class ServiceOrderInvoiceableGuard implements CanActivate {
-  constructor(
-    @Inject(BusinessRulesService)
-    private businessRules: BusinessRulesService
-  ) {}
+  constructor(private readonly businessRules: BusinessRulesService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
@@ -37,13 +33,7 @@ export class ServiceOrderInvoiceableGuard implements CanActivate {
       );
     }
 
-    try {
-      await this.businessRules.validateServiceOrderCanBeInvoiced(
-        serviceOrderId as string
-      );
-      return true;
-    } catch (error) {
-      throw error;
-    }
+    await this.businessRules.validateServiceOrderCanBeInvoiced(serviceOrderId as string);
+    return true;
   }
 }

@@ -27,7 +27,6 @@ export class NfseXmlGeneratorService {
    * Implementação conforme NT 2.02
    */
   gerarXmlRps(data: RpsData): string {
-    const timestamp = new Date().toISOString();
     const valorLiquido = data.valorServicos - (data.valorDeducoes || 0);
 
     // Sanitizar valores para evitar injeção XML

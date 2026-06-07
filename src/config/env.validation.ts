@@ -1,3 +1,5 @@
+import { join } from 'path';
+
 export interface EnvConfig {
   NODE_ENV: 'development' | 'test' | 'production';
   PORT: number;
@@ -7,6 +9,7 @@ export interface EnvConfig {
   CORS_ORIGIN: string;
   TRUST_PROXY: boolean;
   DATABASE_URL: string;
+  UPLOADS_ROOT: string;
   JWT_ACCESS_SECRET: string;
   JWT_ACCESS_EXPIRES_IN: string;
   JWT_REFRESH_SECRET: string;
@@ -142,6 +145,7 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
     CORS_ORIGIN: normalizedOrigins.join(','),
     TRUST_PROXY: toBoolean(config.TRUST_PROXY, false),
     DATABASE_URL: String(config.DATABASE_URL),
+    UPLOADS_ROOT: String(config.UPLOADS_ROOT ?? join(process.cwd(), 'uploads')),
     JWT_ACCESS_SECRET: accessSecret,
     JWT_ACCESS_EXPIRES_IN: String(config.JWT_ACCESS_EXPIRES_IN ?? '15m'),
     JWT_REFRESH_SECRET: refreshSecret,

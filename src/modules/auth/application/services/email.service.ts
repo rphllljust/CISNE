@@ -7,6 +7,12 @@ interface SendEmailOptions {
   subject: string;
   text: string;
   html?: string;
+  attachments?: Array<{
+    filename: string;
+    content?: Buffer;
+    path?: string;
+    contentType?: string;
+  }>;
 }
 
 @Injectable()
@@ -53,7 +59,8 @@ export class EmailService {
         to: options.to,
         subject: options.subject,
         text: options.text,
-        html: options.html ?? options.text.replace(/\n/g, '<br>')
+        html: options.html ?? options.text.replace(/\n/g, '<br>'),
+        attachments: options.attachments
       });
 
       this.logger.log(`Email enviado para ${options.to}: ${options.subject}`);

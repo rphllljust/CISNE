@@ -1,6 +1,9 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import type { INestApplication} from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
+import type { TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
+
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 
@@ -9,13 +12,10 @@ describe('FASE 1 - E2E Complete Flow (e2e)', () => {
   let prisma: PrismaService;
   let authToken: string;
   let contractId: string;
-  let serviceTypeId: string;
   let serviceOrderId: string;
   let vehicleId: string;
   let driverId: string;
-  let scheduleId: string;
   let measurementId: string;
-  let costId: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({

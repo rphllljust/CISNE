@@ -11,6 +11,7 @@ export interface ReportsFilter {
   priority?: Priority;
   teamId?: string;
   technicianId?: string;
+  assignedTechnicianId?: string;
   clientId?: string;
   serviceTypeId?: string;
   city?: string;

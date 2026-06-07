@@ -6,6 +6,7 @@ import { useServiceOrderById } from '@/features/service-orders/api/service-order
 import { appRoutes } from '@/shared/constants/routes';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
 import { formatDateTime } from '@/shared/lib/date';
+import { formatDynamicFieldValue } from '@/shared/lib/dynamic-field-value';
 import { Alert, Breadcrumbs, Button, Skeleton, StatusBadge } from '@/shared/ui';
 
 import { getFieldsForSector, resolveSectorFromCategoryName, serviceOrderSectorNames } from '../service-order-taxonomy';
@@ -111,13 +112,13 @@ export function ServiceOrderPrintPage(): React.JSX.Element {
             <div><span>Prioridade</span><strong>{order.priority}</strong></div>
             <div><span>Responsável</span><strong>{order.assignedTechnician?.fullName ?? order.assignedTeam?.name ?? '-'}</strong></div>
             <div>
-              <span>Local</span>
-              <strong>
-                {order.locationAddress
-                  ? `${order.locationAddress.street}, ${order.locationAddress.number} - ${order.locationAddress.city}/${order.locationAddress.state}`
-                  : String(dynamicMap.get('operationLocation') ?? '-')}
-              </strong>
-            </div>
+                <span>Local</span>
+                <strong>
+                  {order.locationAddress
+                    ? `${order.locationAddress.street}, ${order.locationAddress.number} - ${order.locationAddress.city}/${order.locationAddress.state}`
+                    : formatDynamicFieldValue(dynamicMap.get('operationLocation'))}
+                </strong>
+              </div>
           </div>
         </section>
 
@@ -132,11 +133,11 @@ export function ServiceOrderPrintPage(): React.JSX.Element {
           <h2>Campos condicionais</h2>
           <div className="print-grid">
             {conditionalFields.map((field) => (
-              <div key={field.key}>
-                <span>{field.label}</span>
-                <strong>{String(dynamicMap.get(field.key) ?? '-')}</strong>
-              </div>
-            ))}
+                <div key={field.key}>
+                  <span>{field.label}</span>
+                  <strong>{formatDynamicFieldValue(dynamicMap.get(field.key))}</strong>
+                </div>
+              ))}
           </div>
         </section>
 

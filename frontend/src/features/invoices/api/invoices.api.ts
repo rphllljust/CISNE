@@ -37,6 +37,7 @@ export interface Invoice {
     id: string;
     name: string;
     taxId: string;
+    email?: string | null;
   } | null;
   contract?: {
     id: string;
@@ -44,6 +45,33 @@ export interface Invoice {
     title: string;
     status: string;
   } | null;
+  nfse?: {
+    id: string;
+    numero: number | null;
+    serie: string;
+    statusNfse: string;
+    xmlAssinado: string | null;
+    urlNfse: string | null;
+  } | null;
+  attachments?: InvoiceAttachment[];
+  attachmentCount?: number;
+  documents?: {
+    pdfUrl: string;
+    xmlUrl: string;
+  } | null;
+}
+
+export interface InvoiceAttachment {
+  id: string;
+  fileName: string;
+  originalFileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  storagePath: string;
+  category: string;
+  checksum: string | null;
+  downloadUrl: string;
+  createdAt: string;
 }
 
 export interface InvoicesFilter {
@@ -69,9 +97,23 @@ export interface CancelInvoiceInput {
   reason: string;
 }
 
+export interface UploadInvoiceAttachmentInput {
+  file: File;
+  category?: string;
+}
+
+export interface SendInvoiceEmailInput {
+  to?: string;
+  subject?: string;
+  message?: string;
+  includePdf?: boolean;
+  includeXml?: boolean;
+}
+
 const KEYS = {
   list: (p: object) => ['invoices', p] as const,
   detail: (id: string) => ['invoices', id] as const,
+  attachments: (id: string) => ['invoices', id, 'attachments'] as const,
 };
 
 export function useInvoices(filter: InvoicesFilter) {
@@ -119,4 +161,76 @@ export function useCancelInvoice() {
       void qc.invalidateQueries({ queryKey: ['invoices'] });
     }
   });
+}
+
+export function useInvoiceAttachments(id: string) {
+  return useQuery({
+    queryKey: KEYS.attachments(id),
+    queryFn: async () => {
+      const { data } = await httpClient.get<{ items: InvoiceAttachment[] }>(`/invoices/${id}/attachments`);
+      return data;
+    },
+    enabled: Boolean(id)
+  });
+}
+
+export function useUploadInvoiceAttachment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, file, category }: UploadInvoiceAttachmentInput & { id: string }) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (category) {
+        formData.append('category', category);
+      }
+
+      const { data } = await httpClient.post<InvoiceAttachment>(`/invoices/${id}/attachments/upload`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      return data;
+    },
+    onSuccess: (_, variables) => {
+      void qc.invalidateQueries({ queryKey: ['invoices'] });
+      void qc.invalidateQueries({ queryKey: KEYS.detail(variables.id) });
+      void qc.invalidateQueries({ queryKey: KEYS.attachments(variables.id) });
+    }
+  });
+}
+
+export function useSendInvoiceEmail() {
+  return useMutation({
+    mutationFn: async ({ id, ...payload }: SendInvoiceEmailInput & { id: string }) => {
+      const { data } = await httpClient.post<{ success: boolean; to: string; subject: string; attachmentCount: number }>(
+        `/invoices/${id}/email`,
+        payload
+      );
+      return data;
+    }
+  });
+}
+
+export async function downloadInvoicePdf(id: string): Promise<void> {
+  const { data } = await httpClient.get<Blob>(`/invoices/${id}/pdf`, {
+    responseType: 'blob'
+  });
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `invoice-${id}.pdf`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export async function downloadInvoiceXml(id: string): Promise<void> {
+  const { data } = await httpClient.get<Blob>(`/invoices/${id}/xml`, {
+    responseType: 'blob'
+  });
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `invoice-${id}.xml`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

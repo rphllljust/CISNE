@@ -173,6 +173,8 @@ export interface ServiceOrderView {
     sizeBytes: number;
     category: string;
     storagePath: string;
+    checksum: string | null;
+    downloadUrl: string;
     createdAt: Date;
   }>;
   comments: Array<{

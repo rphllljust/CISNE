@@ -33,7 +33,7 @@ echo ====================================================
 echo Iniciando BACKEND...
 echo ====================================================
 cd /d C:\Users\rphll\OneDrive\Desktop\OS
-start "OMS Backend" cmd /k npm run dev
+start "OMS Backend" cmd /k npm run start:dev
 
 REM Aguardar backend inicializar
 timeout /t 5 /nobreak

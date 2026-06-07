@@ -35,10 +35,6 @@ describe('FASE 1 - Complete Flow (e2e)', () => {
 
   let authToken: string;
   let contractId: string;
-  let serviceOrderId: string;
-  let vehicleId: string;
-  let driverId: string;
-  let measurementId: string;
 
   describe('STEP 1: Authentication & Setup', () => {
     it('GET /health - should return healthy status', async () => {

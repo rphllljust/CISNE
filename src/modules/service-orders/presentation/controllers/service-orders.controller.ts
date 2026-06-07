@@ -1,7 +1,11 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseEnumPipe,
   ParseUUIDPipe,
@@ -9,9 +13,10 @@ import {
   Post,
   Put,
   Query,
-  HttpCode,
-  HttpStatus,
+  UploadedFile,
+  UseInterceptors
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ServiceOrderStatus } from '@prisma/client';
 
@@ -184,6 +189,45 @@ export class ServiceOrdersController {
   @ApiOperation({ summary: 'Lista esquemas de campos dinamicos por tipo de servico' })
   async listDynamicFieldSchemas(@Query() query: ListDynamicFieldSchemaQueryDto): Promise<unknown> {
     return this.serviceOrdersService.listDynamicFieldSchemas(query);
+  }
+
+  @Post('attachments/upload')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: {
+        fileSize: 50 * 1024 * 1024
+      }
+    })
+  )
+  @ApiOperation({ summary: 'Faz upload binario de anexo da OS e retorna metadados do arquivo' })
+  async uploadAttachment(
+    @UploadedFile() file: { originalname: string; mimetype: string; size: number; buffer: Buffer } | undefined,
+    @CurrentUser() actor: JwtUserPayload,
+    @Body('category') category?: string
+  ): Promise<unknown> {
+    if (!file) {
+      throw new BadRequestException('Arquivo nao informado');
+    }
+
+    const validCategories = new Set(['BEFORE', 'AFTER', 'DOCUMENT', 'SIGNATURE', 'OTHER']);
+    const normalizedCategory = validCategories.has(category ?? '')
+      ? ((category as 'BEFORE' | 'AFTER' | 'DOCUMENT' | 'SIGNATURE' | 'OTHER') ?? undefined)
+      : undefined;
+
+    return this.serviceOrdersService.uploadAttachment(file, actor.sub, normalizedCategory);
+  }
+
+  @Delete('attachments/upload')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
+  @ApiOperation({ summary: 'Remove arquivo enviado temporariamente antes de vincular a OS' })
+  async deleteUploadedAttachment(@Query('storagePath') storagePath: string): Promise<unknown> {
+    if (!storagePath) {
+      throw new BadRequestException('storagePath e obrigatorio');
+    }
+
+    await this.serviceOrdersService.deleteUploadedAttachment(storagePath);
+    return { deleted: true };
   }
 
   @Get(':id/context')

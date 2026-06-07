@@ -517,6 +517,7 @@ model Comment {
 model Attachment {
   id                 String                      @id @default(uuid())
   serviceOrderId     String?
+  invoiceId          String?
   uploaderId         String
   fileName           String
   originalFileName   String
@@ -528,11 +529,13 @@ model Attachment {
   category           AttachmentCategory          @default(DOCUMENT)
   metadata           Json?
   serviceOrder       ServiceOrder?               @relation(fields: [serviceOrderId], references: [id])
+  invoice            Invoice?                    @relation(fields: [invoiceId], references: [id])
   uploader           User                        @relation(fields: [uploaderId], references: [id])
   checklistEvidences ServiceOrderChecklistItem[] @relation("ChecklistEvidence")
   createdAt          DateTime                    @default(now())
 
   @@index([serviceOrderId])
+  @@index([invoiceId])
   @@index([uploaderId])
   @@index([category])
 }
@@ -616,6 +619,7 @@ model Invoice {
   client             Client        @relation(fields: [clientId], references: [id])
   contract           Contract?     @relation(fields: [contractId], references: [id])
   nfse               Nfse?         @relation(fields: [nfseId], references: [id])
+  attachments        Attachment[]
   createdBy          User?         @relation("InvoiceCreatedBy", fields: [createdById], references: [id])
   issuedBy           User?         @relation("InvoiceIssuedBy", fields: [issuedById], references: [id])
   createdAt          DateTime      @default(now())

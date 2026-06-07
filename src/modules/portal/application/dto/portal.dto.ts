@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AttachmentCategory, Priority } from '@prisma/client';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsEmail,
@@ -88,8 +88,6 @@ export class CreatePortalTicketDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   serviceTypeId?: string;
 
@@ -109,8 +107,6 @@ export class CreatePortalTicketDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @ValidateIf((obj) => obj.'FIELD' !== undefined && obj.'FIELD' !== null && obj.'FIELD' !== '')
   @IsUUID()
   locationAddressId?: string;
 

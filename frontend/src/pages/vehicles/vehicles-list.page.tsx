@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 
@@ -29,28 +29,28 @@ export function VehiclesListPage() {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    loadVehicles();
-  }, [statusFilter]);
-
-  const loadVehicles = async () => {
+  const loadVehicles = useCallback(async () => {
     setLoading(true);
     try {
       const data = await vehiclesApi.list(statusFilter || undefined);
-      setVehicles(data);
+      setVehicles(data.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar veículos');
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
+
+  useEffect(() => {
+    void loadVehicles();
+  }, [loadVehicles]);
 
   const handleDelete = async () => {
     if (!selectedVehicle) return;
     setDeleting(true);
     try {
       await vehiclesApi.delete(selectedVehicle.id);
-      setVehicles(vehicles.filter(v => v.id !== selectedVehicle.id));
+      setVehicles(vehicles.filter((v) => v.id !== selectedVehicle.id));
       setShowDeleteDialog(false);
       setSelectedVehicle(null);
     } catch (err) {
@@ -187,7 +187,9 @@ export function VehiclesListPage() {
             >
               Cancelar
             </Button>
-            <Button variant="danger">Deletar</Button>
+            <Button variant="danger" onClick={() => void handleDelete()} disabled={deleting}>
+              {deleting ? 'Deletando...' : 'Deletar'}
+            </Button>
           </div>
         </div>
       </Modal>

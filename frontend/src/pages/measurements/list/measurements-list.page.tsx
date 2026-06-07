@@ -12,8 +12,6 @@ import {
   DataTable,
   type ColumnDef,
   EmptyState,
-  Alert,
-  PageLoader,
 } from '@/shared/ui';
 import { useMeasurements, type Measurement } from '@/features/measurements/api/measurements.api';
 

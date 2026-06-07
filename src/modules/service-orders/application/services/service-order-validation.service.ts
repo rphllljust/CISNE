@@ -121,7 +121,7 @@ export class ServiceOrderValidationService {
         rejectedAt: new Date(),
         rejectedById: userId,
         rejectionReason,
-        status: 'CANCELED',
+        status: 'REOPENED',
       },
       include: {
         client: { select: { name: true } },
@@ -135,7 +135,7 @@ export class ServiceOrderValidationService {
       resourceId: serviceOrderId,
       actorId: userId,
       before: { status: so.status },
-      after: { status: 'CANCELED' },
+      after: { status: 'REOPENED' },
       metadata: { orderNumber: so.orderNumber, rejectionReason },
     });
 
@@ -181,7 +181,7 @@ export class ServiceOrderValidationService {
     await this.prisma.cost.create({
       data: {
         serviceOrderId,
-        tipo: 'OUTRO',
+        tipo: 'OUTRO' as any,
         descricao: description || 'Custo da OS',
         valor: costValue,
       },
@@ -211,7 +211,7 @@ export class ServiceOrderValidationService {
         invoice: { select: { netAmount: true } },
         costs: { select: { valor: true } },
       },
-    });
+    }) as any;
 
     if (!so) {
       throw new NotFoundException(
@@ -220,7 +220,7 @@ export class ServiceOrderValidationService {
     }
 
     const revenue = so.invoice ? Number(so.invoice.netAmount) : 0;
-    const costs = so.costs.reduce((sum, c) => sum + Number(c.valor), 0);
+    const costs = so.costs.reduce((sum: number, c: any) => sum + Number(c.valor), 0);
     const profit = revenue - costs;
     const margin = revenue > 0 ? (profit / revenue) * 100 : 0;
 

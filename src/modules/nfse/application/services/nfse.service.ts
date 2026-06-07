@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { obterAliquotaPadrao, obterServicoLC116 } from '../../domain/entities/lc116-service-codes';
+import { obterAliquotaPadrao } from '../../domain/entities/lc116-service-codes';
 import type { NfseCreateInput, NfseEntity } from '../../domain/entities/nfse.entity';
 import { NfseValidatorService } from '../../domain/services/nfse-validator.service';
 import { NfseXmlGeneratorService } from '../../domain/services/nfse-xml-generator.service';
@@ -74,8 +74,6 @@ export class NfseService {
       // 3. Preparar dados da NFS-e - determinar código de serviço e alíquota
       const codigoServico = '0101'; // Padrão: Análise e desenvolvimento de sistemas
       const aliquotaPadrao = obterAliquotaPadrao(codigoServico);
-      const servicoInfo = obterServicoLC116(codigoServico);
-
       const nfseInput: NfseCreateInput = {
         serviceOrderId,
         tomadorCpfCnpj: so.client.taxId,

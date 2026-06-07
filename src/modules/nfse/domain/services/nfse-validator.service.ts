@@ -181,18 +181,127 @@ export class NfseValidatorService {
   /**
    * Calcula alíquota ISS baseado no código de serviço (LC 116/2003)
    * Retorna alíquota padrão - deve ser sobrescrita pela municipalidade
+   *
+   * ✨ NOVO: Alíquotas específicas para Cisne Rondônia
    */
   obterAliquotaPadraoIss(codigoServico: string): number {
-    // Tabela simplificada de alíquotas padrão
-    // Em produção, isso viria de um serviço externo
+    // Tabela de alíquotas conforme LC 116/2003
+    // Cisne Rondônia trabalha com:
+    // - Locação de máquinas e equipamentos (15xx)
+    // - Locação de automóveis sem condutor (16xx)
+    // - Transporte rodoviário de cargas (77xx)
+    // - Transporte de passageiros por fretamento (77xx)
+    // - Navegação de apoio marítimo (77xx)
     const tabelaIss: Record<string, number> = {
+      // Locação de máquinas e equipamentos
+      '1504': 0.03, // Locação de máquinas, equipamentos e utensílios
+      '1505': 0.03, // Aluguel de máquinas
+      '1506': 0.03, // Locação de guindaste
+
+      // Locação de automóveis
+      '1605': 0.03, // Aluguel de automóvel com condutor
+      '1606': 0.03, // Aluguel de automóvel sem condutor
+
+      // Transporte rodoviário
+      '7701': 0.02, // Transporte terrestre de cargas
+      '7702': 0.02, // Transporte terrestre de passageiros
+      '7705': 0.02, // Transporte aéreo de cargas
+      '7706': 0.02, // Transporte aéreo de passageiros
+
+      // Apoio marítimo
+      '7710': 0.04, // Navegação de apoio marítimo
+      '7711': 0.04, // Transporte marítimo de passageiros
+
+      // Padrão (não deve ser usado para Cisne)
       '0101': 0.05, // Análise e desenvolvimento de sistemas
       '0102': 0.05, // Consultoria em sistemas
       '0201': 0.10, // Serviços de limpeza
       '0202': 0.10, // Serviços de higiene
-      // ... mais serviços conforme LC 116/2003
     };
 
-    return tabelaIss[codigoServico] ?? 0.05; // Padrão 5%
+    return tabelaIss[codigoServico] ?? 0.05; // Padrão 5% (fallback)
+  }
+
+  /**
+   * ✨ NOVO: Valida data de competência
+   * Data competência = quando o serviço foi prestado
+   * Não pode ser no futuro
+   */
+  validarDataCompetencia(dataCompetencia: Date): { valido: boolean; erro?: string } {
+    const dataAgora = new Date();
+
+    if (new Date(dataCompetencia) > dataAgora) {
+      return {
+        valido: false,
+        erro: 'Data de competência não pode ser no futuro. Deve ser do período em que o serviço foi prestado.',
+      };
+    }
+
+    // Aviso se data for muito antiga (> 1 ano)
+    const dataUmAnoAtras = new Date(dataAgora);
+    dataUmAnoAtras.setFullYear(dataUmAnoAtras.getFullYear() - 1);
+
+    if (new Date(dataCompetencia) < dataUmAnoAtras) {
+      return {
+        valido: true,
+        erro: 'AVISO: Data de competência é muito antiga (> 1 ano). Verifique se está correto.',
+      };
+    }
+
+    return { valido: true };
+  }
+
+  /**
+   * ✨ NOVO: Valida código de serviço conforme LC 116/2003
+   */
+  validarCodigoServico(codigoServico: string): { valido: boolean; erro?: string } {
+    // Verificar se é numérico e tem 4 dígitos
+    if (!/^\d{4}$/.test(codigoServico)) {
+      return {
+        valido: false,
+        erro: 'Código de serviço deve ter exatamente 4 dígitos conforme LC 116/2003',
+      };
+    }
+
+    // Aqui poderia validar contra uma lista de códigos válidos
+    // Por enquanto, apenas valida o formato
+    return { valido: true };
+  }
+
+  /**
+   * ✨ NOVO: Valida município de incidência
+   * Município onde o serviço foi prestado (não necessariamente onde a empresa está)
+   */
+  validarMunicipio(municipio: string): { valido: boolean; erro?: string } {
+    if (!municipio || municipio.trim().length < 3) {
+      return {
+        valido: false,
+        erro: 'Município deve ter no mínimo 3 caracteres',
+      };
+    }
+
+    // TODO: Em produção, validar contra lista de municípios brasileiros
+    // Por enquanto, apenas valida se tem conteúdo
+    return { valido: true };
+  }
+
+  /**
+   * ✨ NOVO: Valida inscrição municipal
+   * Algumas municipalidades exigem
+   */
+  validarInscricaoMunicipal(inscricao: string): { valido: boolean; erro?: string } {
+    if (!inscricao) {
+      return { valido: true }; // Opcional
+    }
+
+    // Formato varia por município, apenas validar se não está vazio
+    if (inscricao.trim().length < 2) {
+      return {
+        valido: false,
+        erro: 'Inscrição Municipal deve ter no mínimo 2 caracteres',
+      };
+    }
+
+    return { valido: true };
   }
 }

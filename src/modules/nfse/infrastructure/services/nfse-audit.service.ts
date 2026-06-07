@@ -28,8 +28,6 @@ export class NfseAuditService {
    */
   async registrar(entrada: NfseAuditEntry): Promise<void> {
     try {
-      const timestamp = new Date();
-
       this.logger.log(
         `📝 Auditoria NFS-e [${entrada.nfseId}] - ${entrada.operacao}: ${entrada.statusAnterior || 'N/A'} → ${entrada.statusNovo}`
       );

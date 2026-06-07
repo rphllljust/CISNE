@@ -108,3 +108,11 @@ export function useDeleteVehicle() {
     },
   });
 }
+
+export const vehiclesApi = {
+  list: (status?: string) => httpClient.get<{ items: Vehicle[]; total: number }>('/vehicles', { params: cleanParams({ status }) }).then((response) => response.data),
+  getById: (id: string) => httpClient.get<Vehicle>(`/vehicles/${id}`).then((response) => response.data),
+  create: (data: CreateVehicleDTO) => httpClient.post<Vehicle>('/vehicles', data).then((response) => response.data),
+  update: (id: string, data: UpdateVehicleDTO) => httpClient.put<Vehicle>(`/vehicles/${id}`, data).then((response) => response.data),
+  delete: (id: string) => httpClient.delete(`/vehicles/${id}`).then(() => undefined)
+} as const;

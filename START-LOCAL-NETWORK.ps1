@@ -27,7 +27,7 @@ Write-Host "Diretório: $currentDir" -ForegroundColor Gray
 
 # Iniciar Backend
 $backendProcess = Start-Process -FilePath "cmd.exe" `
-    -ArgumentList "/k npm run dev" `
+    -ArgumentList "/k npm run start:dev" `
     -WorkingDirectory "C:\Users\rphll\OneDrive\Desktop\OS" `
     -NoNewWindow:$false `
     -PassThru

@@ -14,6 +14,7 @@ import { appRoutes } from '@/shared/constants/routes';
 import { queryKeys } from '@/shared/constants/query-keys';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
 import { formatDateTime } from '@/shared/lib/date';
+import { formatDynamicFieldValue } from '@/shared/lib/dynamic-field-value';
 import {
   Alert,
   Breadcrumbs,
@@ -194,7 +195,9 @@ export function ServiceOrderDetailPage(): React.JSX.Element {
                 value={
                   order.locationAddress
                     ? `${order.locationAddress.street}, ${order.locationAddress.number}`
-                    : String(order.dynamicFields.find((item) => item.fieldKey === 'operationLocation')?.value ?? '-')
+                    : formatDynamicFieldValue(
+                        order.dynamicFields.find((item) => item.fieldKey === 'operationLocation')?.value
+                      )
                 }
               />
               <DetailField
@@ -202,7 +205,7 @@ export function ServiceOrderDetailPage(): React.JSX.Element {
                 value={
                   order.locationAddress
                     ? `${order.locationAddress.city}/${order.locationAddress.state}`
-                    : String(order.dynamicFields.find((item) => item.fieldKey === 'operationCity')?.value ?? '-')
+                    : formatDynamicFieldValue(order.dynamicFields.find((item) => item.fieldKey === 'operationCity')?.value)
                 }
               />
               <DetailField label="Observações do cliente" value={order.customerNotes ?? '-'} />
@@ -214,7 +217,7 @@ export function ServiceOrderDetailPage(): React.JSX.Element {
             <div className="detail-fields">
               {conditionalFields.map((field) => {
                 const value = order.dynamicFields.find((item) => item.fieldKey === field.key)?.value;
-                return <DetailField key={field.key} label={field.label} value={String(value ?? '-')} />;
+                return <DetailField key={field.key} label={field.label} value={formatDynamicFieldValue(value)} />;
               })}
             </div>
           </Card>
@@ -259,7 +262,14 @@ export function ServiceOrderDetailPage(): React.JSX.Element {
               ) : (
                 order.attachments.map((attachment) => (
                   <div key={attachment.id} style={{ display: 'grid', gap: 4, paddingBottom: 10, borderBottom: '1px solid var(--border-subtle)' }}>
-                    <strong>{attachment.originalFileName}</strong>
+                    <a
+                      href={attachment.downloadUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ fontWeight: 700, color: 'var(--brand-600)' }}
+                    >
+                      {attachment.originalFileName}
+                    </a>
                     <span style={{ color: 'var(--text-soft)', fontSize: '0.78rem' }}>
                       {attachment.category} • {attachment.mimeType} • {Math.round(attachment.sizeBytes / 1024)} KB
                     </span>

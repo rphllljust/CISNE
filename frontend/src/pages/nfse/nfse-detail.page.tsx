@@ -6,8 +6,9 @@ import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { api } from '@/lib/api-client';
-import { ExternalLink, Copy, Download } from 'lucide-react';
+import { ExternalLink, Copy, Download, RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
+import { NfseCancelModal } from '@/features/nfse/ui/nfse-cancel-modal';
 
 type NfseStatus = 'RASCUNHO' | 'EMITIDA' | 'CANCELADA' | 'REJEITADA_SEFAZ' | 'PENDENTE_SEFAZ';
 
@@ -37,6 +38,7 @@ export default function NfseDetailPage() {
   const { nfseId } = useParams<{ nfseId: string }>();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false); // ✨ NOVO
 
   const { data: nfse, isLoading, refetch } = useQuery({
     queryKey: ['nfse', nfseId],
@@ -302,18 +304,15 @@ export default function NfseDetailPage() {
               variant="outline"
               disabled={consultarMutation.isPending}
             >
+              <RefreshCw size={16} className="mr-2" />
               {consultarMutation.isPending ? 'Consultando...' : 'Consultar Status na SEFAZ'}
             </Button>
             <Button
-              onClick={() => {
-                const motivo = prompt('Motivo do cancelamento:');
-                if (motivo) {
-                  void cancelarMutation.mutate(motivo);
-                }
-              }}
+              onClick={() => setShowCancelModal(true)} // ✨ NOVO - Abre modal
               variant="destructive"
               disabled={cancelarMutation.isPending}
             >
+              <X size={16} className="mr-2" />
               {cancelarMutation.isPending ? 'Cancelando...' : 'Cancelar NFS-e'}
             </Button>
           </>
@@ -322,6 +321,17 @@ export default function NfseDetailPage() {
           Voltar
         </Button>
       </div>
+
+      {/* ✨ NOVO - Modal profissional ao invés de prompt */}
+      <NfseCancelModal
+        open={showCancelModal}
+        nfseNumero={nfse?.numero}
+        onClose={() => setShowCancelModal(false)}
+        onConfirm={async (motivo) => {
+          await cancelarMutation.mutateAsync(motivo);
+        }}
+        isLoading={cancelarMutation.isPending}
+      />
     </div>
   );
 }

@@ -81,6 +81,8 @@ export interface ServiceOrderAttachmentSnapshot {
   sizeBytes: number;
   category: string;
   storagePath: string;
+  checksum: string | null;
+  downloadUrl: string;
   createdAt: string;
 }
 

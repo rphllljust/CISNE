@@ -8,8 +8,6 @@ import {
   DataTable,
   type ColumnDef,
   EmptyState,
-  Alert,
-  PageLoader,
 } from '@/shared/ui';
 import { useGlosses, type Gloss } from '@/features/gloss/api/gloss.api';
 

@@ -9,7 +9,6 @@ import { DriverAvailableGuard } from './driver-available.guard';
 
 describe('DriverAvailableGuard', () => {
   let guard: DriverAvailableGuard;
-  let businessRules: BusinessRulesService;
 
   const mockBusinessRulesService = {
     validateDriverAvailable: jest.fn(),
@@ -24,7 +23,6 @@ describe('DriverAvailableGuard', () => {
     }).compile();
 
     guard = module.get<DriverAvailableGuard>(DriverAvailableGuard);
-    businessRules = module.get<BusinessRulesService>(BusinessRulesService);
   });
 
   afterEach(() => {

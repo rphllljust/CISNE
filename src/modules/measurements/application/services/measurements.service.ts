@@ -300,7 +300,7 @@ export class MeasurementsService {
   /**
    * Gerar fatura da medição
    */
-  async invoice(id: string, userId: string) {
+  async invoice(id: string) {
     const measurement = await this.findOne(id);
 
     if (measurement.status !== 'APROVADA' && measurement.status !== 'APROVADA_PARCIALMENTE') {

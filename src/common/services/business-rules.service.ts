@@ -165,56 +165,6 @@ export class BusinessRulesService {
       return; // Sem restrições se não for especificado
     }
 
-    const conflicts = await this.prisma.schedule.findFirst({
-      where: {
-        AND: [
-          // Excluir a própria schedule se for atualização
-          excludeScheduleId ? { id: { not: excludeScheduleId } } : {},
-          // Apenas agendamentos não cancelados
-          {
-            serviceOrder: {
-              status: {
-                not: 'CANCELED',
-              },
-            },
-          },
-          // Sobreposição de horário
-          {
-            OR: [
-              {
-                AND: [
-                  { scheduledStart: { lt: scheduledEnd } },
-                  { scheduledEnd: { gt: scheduledStart } },
-                ],
-              },
-            ],
-          },
-          // Veículo ou motorista (OR)
-          {
-            OR: vehicleId
-              ? [
-                  {
-                    // Nenhuma schedule específica para veículo aqui
-                    // Prisma não permite check direto, faremos em código
-                  },
-                ]
-              : driverId
-                ? [
-                    {
-                      // Nenhuma schedule específica para motorista aqui
-                      driverId,
-                    },
-                  ]
-                : [],
-          },
-        ],
-      },
-      select: {
-        id: true,
-        serviceOrder: { select: { orderNumber: true } },
-      },
-    });
-
     // Verificar manualmente para melhor mensagem
     if (vehicleId) {
       const vehicleConflict = await this.prisma.schedule.findFirst({

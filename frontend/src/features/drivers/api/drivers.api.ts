@@ -110,3 +110,11 @@ export function useDeleteDriver() {
     },
   });
 }
+
+export const driversApi = {
+  list: (filter: DriverFilter = {}) => httpClient.get<{ items: Driver[]; total: number }>('/drivers', { params: cleanParams(filter) }).then((response) => response.data),
+  getById: (id: string) => httpClient.get<Driver>(`/drivers/${id}`).then((response) => response.data),
+  create: (data: CreateDriverDTO) => httpClient.post<Driver>('/drivers', data).then((response) => response.data),
+  update: (id: string, data: UpdateDriverDTO) => httpClient.put<Driver>(`/drivers/${id}`, data).then((response) => response.data),
+  delete: (id: string) => httpClient.delete(`/drivers/${id}`).then(() => undefined)
+} as const;

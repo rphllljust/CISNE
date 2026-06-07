@@ -24,9 +24,11 @@
   // Assets
   assets: '/assets',
   assetNew: '/assets/new',
+  assetEdit: '/assets/:id/edit',
   // Suppliers
   suppliers: '/suppliers',
   supplierNew: '/suppliers/new',
+  supplierEdit: '/suppliers/:id/edit',
   // ITSM
   itsmProblems: '/itsm/problems',
   itsmProblemNew: '/itsm/problems/new',

@@ -8,6 +8,8 @@ import { z } from 'zod';
 import { useClients } from '@/features/clients/api/clients.api';
 import {
   createServiceOrder,
+  deleteUploadedServiceOrderAttachment,
+  uploadServiceOrderAttachment,
   useServiceOrderCatalog
 } from '@/features/service-orders/api/service-orders.api';
 import { useUsers } from '@/features/users/api/users.api';
@@ -26,18 +28,21 @@ import {
 import { useToastStore } from '@/shared/ui/toast';
 
 import {
+  attachmentCategoryOptions,
+  attachmentDraftsToPayload,
+  createAttachmentDraft,
+  markAttachmentError,
+  markAttachmentUploaded,
+  markAttachmentUploading,
+  formatAttachmentSize,
+  type AttachmentDraft
+} from '../service-order-attachments';
+import {
   getFieldsForSector,
   groupServiceTypesByCategory,
   resolveSectorFromCategoryName,
   serviceOrderSectorNames
 } from '../service-order-taxonomy';
-import {
-  attachmentCategoryOptions,
-  attachmentDraftsToPayload,
-  createAttachmentDraft,
-  formatAttachmentSize,
-  type AttachmentDraft
-} from '../service-order-attachments';
 import '../../pages.css';
 
 const createServiceOrderSchema = z.object({
@@ -85,6 +90,10 @@ export function CreateServiceOrderPage(): React.JSX.Element {
   const [dynamicValues, setDynamicValues] = useState<Record<string, string>>({});
   const [attachmentDrafts, setAttachmentDrafts] = useState<AttachmentDraft[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const attachmentHasPending = attachmentDrafts.some(
+    (attachment) => attachment.status === 'pending' || attachment.status === 'uploading'
+  );
+  const attachmentHasErrors = attachmentDrafts.some((attachment) => attachment.status === 'error');
 
   const {
     register,
@@ -130,6 +139,41 @@ export function CreateServiceOrderPage(): React.JSX.Element {
   const selectedCategory = serviceTypeGroups.find((group) => group.id === selectedCategoryId);
   const selectedSector = resolveSectorFromCategoryName(selectedCategory?.name);
   const conditionalFields = getFieldsForSector(selectedSector);
+
+  async function handleAttachmentSelection(files: File[]): Promise<void> {
+    const drafts = files.map(createAttachmentDraft);
+    setAttachmentDrafts((current) => [...current, ...drafts.map(markAttachmentUploading)]);
+
+    await Promise.all(
+      drafts.map(async (draft) => {
+        try {
+          const uploaded = await uploadServiceOrderAttachment(draft.sourceFile as File, draft.category);
+          setAttachmentDrafts((current) =>
+            current.map((item) => (item.id === draft.id ? markAttachmentUploaded(item, uploaded) : item))
+          );
+        } catch (error) {
+          const message = getApiErrorMessage(error);
+          pushToast({ type: 'error', message });
+          setAttachmentDrafts((current) =>
+            current.map((item) => (item.id === draft.id ? markAttachmentError(item, message) : item))
+          );
+        }
+      })
+    );
+  }
+
+  async function handleRemoveAttachment(attachment: AttachmentDraft): Promise<void> {
+    if (attachment.status === 'uploaded' && attachment.storagePath) {
+      try {
+        await deleteUploadedServiceOrderAttachment(attachment.storagePath);
+      } catch (error) {
+        pushToast({ type: 'error', message: getApiErrorMessage(error) });
+        return;
+      }
+    }
+
+    setAttachmentDrafts((current) => current.filter((item) => item.id !== attachment.id));
+  }
 
   const createMutation = useMutation({
     mutationFn: async (values: CreateServiceOrderValues) => {
@@ -361,7 +405,7 @@ export function CreateServiceOrderPage(): React.JSX.Element {
                   return;
                 }
 
-                setAttachmentDrafts((current) => [...current, ...files.map(createAttachmentDraft)]);
+                void handleAttachmentSelection(files);
                 event.target.value = '';
               }}
             />
@@ -387,16 +431,23 @@ export function CreateServiceOrderPage(): React.JSX.Element {
                       <div>
                         <strong>{attachment.originalFileName}</strong>
                         <p style={{ margin: '4px 0 0', color: 'var(--text-soft)', fontSize: '0.78rem' }}>
-                          {attachment.mimeType} • {formatAttachmentSize(attachment.sizeBytes)}
+                          {attachment.mimeType} • {formatAttachmentSize(attachment.sizeBytes ?? 0)}
+                        </p>
+                        <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+                          {attachment.status === 'uploading'
+                            ? 'Enviando arquivo...'
+                            : attachment.status === 'error'
+                              ? `Falha no upload: ${attachment.error ?? 'erro desconhecido'}`
+                              : attachment.status === 'uploaded'
+                                ? 'Upload concluido'
+                                : 'Aguardando upload'}
                         </p>
                       </div>
                       <Button
                         type="button"
                         variant="secondary"
                         size="sm"
-                        onClick={() =>
-                          setAttachmentDrafts((current) => current.filter((item) => item.id !== attachment.id))
-                        }
+                        onClick={() => void handleRemoveAttachment(attachment)}
                       >
                         Remover
                       </Button>
@@ -419,13 +470,21 @@ export function CreateServiceOrderPage(): React.JSX.Element {
                           label: option.label
                         }))}
                       />
-                      <Input label="Storage path" value={attachment.storagePath} readOnly />
+                      <Input label="Storage path" value={attachment.storagePath ?? 'gerado apos upload'} readOnly />
                     </div>
                   </div>
                 ))
               )}
             </div>
           </div>
+
+          {attachmentHasPending ? <Alert variant="info" message="Aguarde o envio dos anexos antes de salvar a OS." /> : null}
+          {attachmentHasErrors ? (
+            <Alert
+              variant="warning"
+              message="Existe pelo menos um anexo com falha de upload. Remova ou tente novamente antes de salvar."
+            />
+          ) : null}
 
           <hr className="section-divider" />
 
@@ -480,7 +539,7 @@ export function CreateServiceOrderPage(): React.JSX.Element {
             <Button variant="secondary" onClick={() => void navigate(appRoutes.serviceOrders)}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={createMutation.isPending}>
+            <Button type="submit" disabled={createMutation.isPending || attachmentHasPending || attachmentHasErrors}>
               {createMutation.isPending ? 'Criando...' : 'Criar ordem de servico'}
             </Button>
           </div>

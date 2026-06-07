@@ -37,19 +37,6 @@ async function main(): Promise<void> {
     }
   });
 
-  const opsRole = await prisma.role.create({
-    data: {
-      name: 'OPERATIONS_MANAGER',
-      description: 'Gestor operacional',
-      isSystem: true,
-      rolePermissions: {
-        create: (await Promise.all(permissions.slice(0, 8).map(code => prisma.permission.findUniqueOrThrow({ where: { code } })))).map(p => ({
-          permissionId: p.id
-        }))
-      }
-    }
-  });
-
   const techRole = await prisma.role.create({
     data: {
       name: 'TECHNICIAN',

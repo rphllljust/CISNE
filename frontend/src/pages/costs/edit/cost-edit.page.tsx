@@ -26,7 +26,7 @@ export function CostEditPage() {
           tipo: cost.tipo,
           descricao: cost.descricao,
           valor: cost.valor,
-          dataCusto: cost.dataCusto.split('T')[0],
+          dataCusto: cost.dataCusto.split('T')[0] ?? '',
           vehicleId: cost.vehicleId || '',
         });
       } catch (err) {

@@ -14,9 +14,13 @@ const InvoiceDetailPage = lazy(() => import('@/pages/invoices/detail/invoice-det
 const EmitInvoicePage = lazy(() => import('@/pages/invoices/emit/emit-invoice.page').then((m) => ({ default: m.EmitInvoicePage })));
 const InvoicePrintPage = lazy(() => import('@/pages/invoices/print/invoice-print.page').then((m) => ({ default: m.InvoicePrintPage })));
 const AssetsListPage = lazy(() => import('@/pages/assets/list/assets-list.page').then((m) => ({ default: m.AssetsListPage })));
+const AssetNewPage = lazy(() => import('@/pages/assets/new/asset-new.page').then((m) => ({ default: m.AssetNewPage })));
 const AssetDetailPage = lazy(() => import('@/pages/assets/detail/asset-detail.page').then((m) => ({ default: m.AssetDetailPage })));
+const AssetEditPage = lazy(() => import('@/pages/assets/edit/asset-edit.page').then((m) => ({ default: m.AssetEditPage })));
 const SuppliersListPage = lazy(() => import('@/pages/suppliers/list/suppliers-list.page').then((m) => ({ default: m.SuppliersListPage })));
+const SupplierNewPage = lazy(() => import('@/pages/suppliers/new/supplier-new.page').then((m) => ({ default: m.SupplierNewPage })));
 const SupplierDetailPage = lazy(() => import('@/pages/suppliers/detail/supplier-detail.page').then((m) => ({ default: m.SupplierDetailPage })));
+const SupplierEditPage = lazy(() => import('@/pages/suppliers/edit/supplier-edit.page').then((m) => ({ default: m.SupplierEditPage })));
 const ProblemsListPage = lazy(() => import('@/pages/itsm/problems/problems-list.page').then((m) => ({ default: m.ProblemsListPage })));
 const ChangesListPage = lazy(() => import('@/pages/itsm/changes/changes-list.page').then((m) => ({ default: m.ChangesListPage })));
 const KnowledgeBaseListPage = lazy(() => import('@/pages/knowledge-base/list/knowledge-base-list.page').then((m) => ({ default: m.KnowledgeBaseListPage })));
@@ -274,8 +278,16 @@ export const appRouter = createBrowserRouter([
             element: <Lazy><AssetsListPage /></Lazy>
           },
           {
+            path: appRoutes.assetNew,
+            element: <Lazy><AssetNewPage /></Lazy>
+          },
+          {
             path: `${appRoutes.assets}/:id`,
             element: <Lazy><AssetDetailPage /></Lazy>
+          },
+          {
+            path: appRoutes.assetEdit,
+            element: <Lazy><AssetEditPage /></Lazy>
           },
           // Suppliers
           {
@@ -283,8 +295,16 @@ export const appRouter = createBrowserRouter([
             element: <Lazy><SuppliersListPage /></Lazy>
           },
           {
+            path: appRoutes.supplierNew,
+            element: <Lazy><SupplierNewPage /></Lazy>
+          },
+          {
             path: `${appRoutes.suppliers}/:id`,
             element: <Lazy><SupplierDetailPage /></Lazy>
+          },
+          {
+            path: appRoutes.supplierEdit,
+            element: <Lazy><SupplierEditPage /></Lazy>
           },
           // ITSM
           {

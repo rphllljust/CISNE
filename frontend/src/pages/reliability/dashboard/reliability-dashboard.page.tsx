@@ -270,7 +270,7 @@ export function ReliabilityDashboardPage() {
             <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>
               Ranking de Ativos Críticos
             </h2>
-            <AssetCriticalityRanking assets={mockData.criticalAssets} />
+            <AssetCriticalityRanking assets={mockData.criticalAssets as any} />
           </div>
 
           {/* Curva ABC */}
@@ -278,7 +278,7 @@ export function ReliabilityDashboardPage() {
             <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>
               Análise ABC (Distribuição de Criticidade)
             </h2>
-            <ABCCurveChart data={mockData.abcCurve} />
+            <ABCCurveChart data={mockData.abcCurve as any} />
           </div>
 
           {/* Taxa de Reincidência */}

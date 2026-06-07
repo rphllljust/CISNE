@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { InvoiceStatus } from '@prisma/client';
+import { AttachmentCategory, InvoiceStatus } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
@@ -11,6 +11,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  IsBoolean,
   ValidateIf
 } from 'class-validator';
 
@@ -77,6 +78,45 @@ export class CancelInvoiceDto {
   @MinLength(3)
   @MaxLength(500)
   reason!: string;
+}
+
+export class SendInvoiceEmailDto {
+  @ApiPropertyOptional({
+    description: 'E-mail de destino. Se omitido, usa o e-mail do cliente'
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  to?: string;
+
+  @ApiPropertyOptional({ description: 'Assunto do e-mail' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  subject?: string;
+
+  @ApiPropertyOptional({ description: 'Mensagem em texto puro' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  message?: string;
+
+  @ApiPropertyOptional({ description: 'Anexa o PDF gerado da nota', default: true })
+  @IsOptional()
+  @IsBoolean()
+  includePdf?: boolean;
+
+  @ApiPropertyOptional({ description: 'Anexa o XML da NFS-e quando disponivel', default: true })
+  @IsOptional()
+  @IsBoolean()
+  includeXml?: boolean;
+}
+
+export class UploadInvoiceAttachmentDto {
+  @ApiPropertyOptional({ enum: AttachmentCategory })
+  @IsOptional()
+  @IsEnum(AttachmentCategory)
+  category?: AttachmentCategory;
 }
 
 export class ListInvoicesQueryDto extends PaginationQueryDto {

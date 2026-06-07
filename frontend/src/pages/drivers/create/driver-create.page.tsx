@@ -26,9 +26,9 @@ export function DriverCreatePage() {
         nome: formData.nome,
         cpf: formData.cpf,
         cnh: formData.cnh,
-        cnhVencimentoEm: new Date(formData.cnhVencimentoEm).toISOString(),
+        cnhVencimentoEm: formData.cnhVencimentoEm ? new Date(formData.cnhVencimentoEm).toISOString() : new Date().toISOString(),
         categoriaCnh: formData.categoriaCnh,
-        dataContratacao: new Date(formData.dataContratacao).toISOString(),
+        dataContratacao: formData.dataContratacao ? new Date(formData.dataContratacao).toISOString() : new Date().toISOString(),
       });
       navigate('/drivers');
     } catch (err) {

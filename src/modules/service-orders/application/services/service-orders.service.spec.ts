@@ -1,14 +1,15 @@
 import { ServiceOrderStatus, type Priority } from '@prisma/client';
 
 import type { JwtUserPayload } from '../../../auth/domain/interfaces/jwt-user-payload.interface';
-import { NotificationsService } from '../../../notifications/application/services/notifications.service';
-import { WebhooksService } from '../../../webhooks/application/services/webhooks.service';
-import { ServiceOrderStatusPolicy } from '../../domain/services/service-order-status-policy.service';
+import type { NotificationsService } from '../../../notifications/application/services/notifications.service';
+import type { WebhooksService } from '../../../webhooks/application/services/webhooks.service';
 import type {
   ServiceOrderView,
   ServiceOrdersRepository
 } from '../../domain/repositories/service-orders.repository';
-import { TransitionServiceOrderStatusUseCase } from '../use-cases/transition-service-order-status.use-case';
+import type { ServiceOrderStatusPolicy } from '../../domain/services/service-order-status-policy.service';
+import type { TransitionServiceOrderStatusUseCase } from '../use-cases/transition-service-order-status.use-case';
+
 import { ServiceOrdersService } from './service-orders.service';
 
 describe('ServiceOrdersService notification regression', () => {

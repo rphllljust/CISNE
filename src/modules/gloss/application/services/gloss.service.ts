@@ -66,7 +66,7 @@ export class GlossService {
   }
 
   async approve(id: string) {
-    const gloss = await this.findOne(id);
+    await this.findOne(id);
 
     return this.prisma.gloss.update({
       where: { id },

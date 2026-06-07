@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
 import * as request from 'supertest';
 
-import { HealthController } from '../src/modules/health/health.controller';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
+import { HealthController } from '../src/modules/health/health.controller';
 
 describe('Health (e2e)', () => {
   let app: INestApplication;

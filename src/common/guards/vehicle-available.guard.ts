@@ -2,7 +2,6 @@ import {
   Injectable,
   CanActivate,
   ExecutionContext,
-  BadRequestException,
   Inject,
 } from '@nestjs/common';
 import { Request } from 'express';
@@ -35,11 +34,7 @@ export class VehicleAvailableGuard implements CanActivate {
       return true;
     }
 
-    try {
-      await this.businessRules.validateVehicleAvailable(vehicleId as string);
-      return true;
-    } catch (error) {
-      throw error;
-    }
+    await this.businessRules.validateVehicleAvailable(vehicleId as string);
+    return true;
   }
 }
