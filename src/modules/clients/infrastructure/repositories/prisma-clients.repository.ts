@@ -142,7 +142,7 @@ export class PrismaClientsRepository implements ClientsRepository {
               }
             }
           : undefined,
-      contracts: input.contract
+        contracts: input.contract
           ? {
               create: {
                 code: input.contract.code,

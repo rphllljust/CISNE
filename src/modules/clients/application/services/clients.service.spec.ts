@@ -1,5 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ClientType } from '@prisma/client';
 
 import { REPOSITORY_TOKENS } from '../../../../common/constants/injection-tokens';
 import { AuditService } from '../../../audit/application/services/audit.service';
@@ -17,7 +18,8 @@ describe('ClientsService', () => {
     findSummary: jest.fn(),
     findById: jest.fn(),
     update: jest.fn(),
-    remove: jest.fn()
+    remove: jest.fn(),
+    softDelete: jest.fn()
   };
 
   const mockAuditService = {
@@ -29,7 +31,9 @@ describe('ClientsService', () => {
     email: 'admin@test.com',
     fullName: 'Admin User',
     roles: ['ADMIN'],
-    permissions: ['CLIENTS_CREATE', 'CLIENTS_WRITE']
+    permissions: ['CLIENTS_CREATE', 'CLIENTS_WRITE'],
+    status: 'ACTIVE',
+    mustChangePassword: false
   };
 
   beforeEach(async () => {
@@ -55,7 +59,7 @@ describe('ClientsService', () => {
 
   describe('create', () => {
     const createDto = {
-      type: 'BUSINESS',
+      type: 'BUSINESS' as ClientType,
       name: 'Test Company',
       taxId: '12345678000190',
       email: 'contact@test.com',
@@ -336,6 +340,13 @@ describe('ClientsService', () => {
     };
 
     it('should successfully update client with valid data', async () => {
+      const existingClient = {
+        id: 'client-123',
+        name: 'Test Company',
+        taxId: '12345678000190',
+        active: true
+      };
+
       const updatedClient = {
         id: 'client-123',
         name: 'Updated Company',
@@ -344,6 +355,8 @@ describe('ClientsService', () => {
         updatedAt: new Date()
       };
 
+      mockClientsRepository.findById.mockResolvedValue(existingClient);
+      mockClientsRepository.findByTaxId.mockResolvedValue(null);
       mockClientsRepository.update.mockResolvedValue(updatedClient);
 
       const result = await service.update('client-123', updateDto, mockActor);
@@ -363,9 +376,7 @@ describe('ClientsService', () => {
     });
 
     it('should throw NotFoundException when updating nonexistent client', async () => {
-      mockClientsRepository.update.mockRejectedValue(
-        new NotFoundException('Client not found')
-      );
+      mockClientsRepository.findById.mockResolvedValue(null);
 
       await expect(
         service.update('nonexistent-id', updateDto, mockActor)
@@ -375,17 +386,20 @@ describe('ClientsService', () => {
 
   describe('remove', () => {
     it('should soft delete client', async () => {
-      mockClientsRepository.remove.mockResolvedValue({
+      mockClientsRepository.findById.mockResolvedValue({
         id: 'client-123',
-        deletedAt: new Date()
+        name: 'Test Company',
+        active: true
       });
+      mockClientsRepository.softDelete.mockResolvedValue(undefined);
 
       await service.remove('client-123', mockActor);
 
-      expect(mockClientsRepository.remove).toHaveBeenCalledWith('client-123');
+      expect(mockClientsRepository.findById).toHaveBeenCalledWith('client-123');
+      expect(mockClientsRepository.softDelete).toHaveBeenCalledWith('client-123');
       expect(auditService.register).toHaveBeenCalledWith(
         expect.objectContaining({
-          action: 'CLIENT_DELETED',
+          action: 'CLIENT_SOFT_DELETED',
           resource: 'client',
           resourceId: 'client-123'
         })
@@ -393,9 +407,7 @@ describe('ClientsService', () => {
     });
 
     it('should throw NotFoundException when removing nonexistent client', async () => {
-      mockClientsRepository.remove.mockRejectedValue(
-        new NotFoundException('Client not found')
-      );
+      mockClientsRepository.findById.mockResolvedValue(null);
 
       await expect(service.remove('nonexistent-id', mockActor)).rejects.toThrow(
         NotFoundException

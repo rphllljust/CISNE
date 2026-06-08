@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, Plus, PencilLine, Trash2 } from 'lucide-react';
 
-import { useDeleteSupplier, useSuppliers, type Supplier } from '@/features/suppliers/api/suppliers.api';
+import { useDeleteSupplier, useSuppliers, type Supplier, type SupplierStatus } from '@/features/suppliers/api/suppliers.api';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
 import { appRoutes } from '@/shared/constants/routes';
 import { formatDateTime } from '@/shared/lib/date';
@@ -27,18 +27,36 @@ function getSupplierStatusTone(active: boolean): 'green' | 'gray' {
   return active ? 'green' : 'gray';
 }
 
+const supplierStatusTone: Record<SupplierStatus, 'green' | 'gray' | 'red' | 'blue' | 'orange'> = {
+  ACTIVE: 'green',
+  INACTIVE: 'gray',
+  BLOCKED: 'red',
+  UNDER_REVIEW: 'blue',
+  PENDING_DOCUMENTS: 'orange',
+  CONTRACT_EXPIRED: 'red',
+  HOMOLOGATED: 'green',
+  NOT_HOMOLOGATED: 'gray'
+};
+
 export function SuppliersListPage(): React.JSX.Element {
   const navigate = useNavigate();
   const deleteSupplier = useDeleteSupplier();
   const [search, setSearch] = useState('');
   const [active, setActive] = useState('');
+  const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
 
   const filter = useMemo(
-    () => ({ page, limit: 20, search: search || undefined, active: active === '' ? undefined : active === 'true' }),
-    [page, search, active]
+    () => ({
+      page,
+      limit: 20,
+      search: search || undefined,
+      active: active === '' ? undefined : active === 'true',
+      status: status === '' ? undefined : (status as SupplierStatus)
+    }),
+    [page, search, active, status]
   );
 
   const suppliersQuery = useSuppliers(filter);
@@ -76,11 +94,12 @@ export function SuppliersListPage(): React.JSX.Element {
         actions={
           <Button
             variant="secondary"
-            onClick={() => {
-              setSearch('');
-              setActive('');
-              setPage(1);
-            }}
+              onClick={() => {
+                setSearch('');
+                setActive('');
+                setStatus('');
+                setPage(1);
+              }}
           >
             Limpar filtros
           </Button>
@@ -95,6 +114,22 @@ export function SuppliersListPage(): React.JSX.Element {
             { value: '', label: 'Todos' },
             { value: 'true', label: 'Ativos' },
             { value: 'false', label: 'Inativos' }
+          ]}
+        />
+        <Select
+          label="Ciclo de vida"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          options={[
+            { value: '', label: 'Todos' },
+            { value: 'ACTIVE', label: 'Ativo' },
+            { value: 'INACTIVE', label: 'Inativo' },
+            { value: 'BLOCKED', label: 'Bloqueado' },
+            { value: 'UNDER_REVIEW', label: 'Em analise' },
+            { value: 'PENDING_DOCUMENTS', label: 'Pendente docs' },
+            { value: 'CONTRACT_EXPIRED', label: 'Contrato vencido' },
+            { value: 'HOMOLOGATED', label: 'Homologado' },
+            { value: 'NOT_HOMOLOGATED', label: 'Nao homologado' }
           ]}
         />
       </FilterBar>
@@ -117,6 +152,7 @@ export function SuppliersListPage(): React.JSX.Element {
               <Button variant="secondary" onClick={() => {
                 setSearch('');
                 setActive('');
+                setStatus('');
                 setPage(1);
               }}>
                 Limpar filtros
@@ -168,7 +204,12 @@ export function SuppliersListPage(): React.JSX.Element {
               key: 'active',
               title: 'Status',
               width: '110px',
-              render: (row) => <StatusBadge label={row.active ? 'Ativo' : 'Inativo'} tone={getSupplierStatusTone(row.active)} />
+              render: (row) => (
+                <StatusBadge
+                  label={row.status ?? (row.active ? 'Ativo' : 'Inativo')}
+                  tone={row.status ? supplierStatusTone[row.status as SupplierStatus] : getSupplierStatusTone(row.active)}
+                />
+              )
             },
             {
               key: 'updatedAt',

@@ -533,6 +533,7 @@ model Attachment {
   uploader           User                        @relation(fields: [uploaderId], references: [id])
   checklistEvidences ServiceOrderChecklistItem[] @relation("ChecklistEvidence")
   createdAt          DateTime                    @default(now())
+  supplierDocument   SupplierDocument?           @relation("SupplierDocumentAttachment")
 
   @@index([serviceOrderId])
   @@index([invoiceId])
@@ -796,25 +797,208 @@ enum NfseStatus {
   PENDENTE_SEFAZ
 }
 
+enum SupplierStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  UNDER_REVIEW
+  PENDING_DOCUMENTS
+  CONTRACT_EXPIRED
+  HOMOLOGATED
+  NOT_HOMOLOGATED
+}
+
+enum SupplierBankAccountType {
+  CHECKING
+  SAVINGS
+  PAYMENT
+  DIGITAL
+  OTHER
+}
+
+enum SupplierDocumentType {
+  SOCIAL_CONTRACT
+  CNPJ_CARD
+  NEGATIVE_CERTIFICATE
+  BANK_PROOF
+  ID_DOCUMENT
+  ADDRESS_PROOF
+  COMMERCIAL_PROPOSAL
+  CONTRACT
+  INVOICE
+  LICENSE
+  OTHER
+}
+
+enum SupplierDocumentStatus {
+  PENDING
+  VALID
+  EXPIRED
+  REJECTED
+}
+
+enum SupplierOperationalLinkType {
+  SERVICE_ORDER
+  ASSET
+  MAINTENANCE
+  INVOICE
+  PAYABLE_ACCOUNT
+  CONTRACT
+  PURCHASE
+  COST_CENTER
+  PROJECT
+  INTERNAL_RESPONSIBLE
+}
+
+enum SupplierHistoryActionType {
+  CREATED
+  UPDATED
+  STATUS_CHANGED
+  CONTRACT_ADDED
+  CONTRACT_UPDATED
+  CONTRACT_EXPIRED
+  DOCUMENT_ADDED
+  DOCUMENT_UPDATED
+  CONTACT_ADDED
+  CONTACT_UPDATED
+  BANK_DATA_UPDATED
+  LINK_CREATED
+  LINK_REMOVED
+  BLOCKED
+  INACTIVATED
+  DELETED
+}
+
 model Supplier {
-  id          String             @id @default(uuid())
-  name        String
-  legalName   String?
-  taxId       String             @unique
-  email       String?
-  phone       String?
-  contactName String?
-  notes       String?
-  active      Boolean            @default(true)
-  assets      Asset[]
-  contracts   SupplierContract[]
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
-  deletedAt   DateTime?
+  id               String                    @id @default(uuid())
+  name             String
+  legalName        String?
+  taxId            String                    @unique
+  status           SupplierStatus            @default(ACTIVE)
+  email            String?
+  phone            String?
+  contactName      String?
+  notes            String?
+  active           Boolean                   @default(true)
+  assets           Asset[]
+  contacts         SupplierContact[]
+  documents        SupplierDocument[]
+  bankAccounts     SupplierBankAccount[]
+  history          SupplierHistory[]
+  operationalLinks SupplierOperationalLink[]
+  contracts        SupplierContract[]
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  deletedAt        DateTime?
 
   @@index([name])
+  @@index([status])
   @@index([active])
   @@index([deletedAt])
+}
+
+model SupplierContact {
+  id         String   @id @default(uuid())
+  supplierId String
+  name       String
+  role       String?
+  department String?
+  phone      String?
+  whatsapp   String?
+  email      String?
+  isPrimary  Boolean  @default(false)
+  active     Boolean  @default(true)
+  notes      String?
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([supplierId])
+  @@index([isPrimary])
+  @@index([active])
+}
+
+model SupplierBankAccount {
+  id            String                  @id @default(uuid())
+  supplierId    String
+  bankCode      String?
+  bankName      String
+  branch        String?
+  accountNumber String
+  accountDigit  String?
+  accountType   SupplierBankAccountType @default(CHECKING)
+  pixKey        String?
+  holderName    String
+  holderTaxId   String?
+  notes         String?
+  isPrimary     Boolean                 @default(false)
+  active        Boolean                 @default(true)
+  supplier      Supplier                @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+
+  @@index([supplierId])
+  @@index([isPrimary])
+  @@index([active])
+}
+
+model SupplierDocument {
+  id             String                 @id @default(uuid())
+  supplierId     String
+  attachmentId   String?                @unique
+  documentType   SupplierDocumentType
+  status         SupplierDocumentStatus @default(PENDING)
+  documentNumber String?
+  issuedAt       DateTime?
+  expiresAt      DateTime?
+  verifiedAt     DateTime?
+  uploadedById   String?
+  verifiedById   String?
+  notes          String?
+  supplier       Supplier               @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  attachment     Attachment?            @relation("SupplierDocumentAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  @@index([supplierId])
+  @@index([documentType])
+  @@index([status])
+  @@index([expiresAt])
+}
+
+model SupplierHistory {
+  id          String                    @id @default(uuid())
+  supplierId  String
+  actionType  SupplierHistoryActionType
+  title       String
+  description String?
+  before      Json?
+  after       Json?
+  metadata    Json?
+  actorId     String?
+  supplier    Supplier                  @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt   DateTime                  @default(now())
+
+  @@index([supplierId, createdAt])
+  @@index([actionType])
+}
+
+model SupplierOperationalLink {
+  id            String                      @id @default(uuid())
+  supplierId    String
+  linkType      SupplierOperationalLinkType
+  referenceId   String?
+  referenceCode String?
+  referenceName String?
+  notes         String?
+  active        Boolean                     @default(true)
+  supplier      Supplier                    @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+
+  @@index([supplierId])
+  @@index([linkType])
+  @@index([active])
 }
 
 model SupplierContract {
