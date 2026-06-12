@@ -27,18 +27,6 @@ CREATE INDEX IF NOT EXISTS "Attachment_category_idx" ON "Attachment"("category")
 DO $$
 BEGIN
   IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint WHERE conname = 'Attachment_serviceOrderId_fkey'
-  ) THEN
-    ALTER TABLE "Attachment"
-      ADD CONSTRAINT "Attachment_serviceOrderId_fkey"
-      FOREIGN KEY ("serviceOrderId") REFERENCES "ServiceOrder"("id")
-      ON DELETE SET NULL ON UPDATE CASCADE;
-  END IF;
-END $$;
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'Attachment_invoiceId_fkey'
   ) THEN
     ALTER TABLE "Attachment"

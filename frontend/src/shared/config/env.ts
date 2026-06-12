@@ -22,5 +22,5 @@ export const env = {
   appName: readEnv('VITE_APP_NAME', 'CISNE RONDONIA COMERCIO E SERVICOS'),
   envName: readEnv('VITE_APP_ENV', 'development'),
   loginDefaultEmail: readEnv('VITE_LOGIN_DEFAULT_EMAIL', 'admin@oms.local'),
-  loginDefaultPassword: readEnv('VITE_LOGIN_DEFAULT_PASSWORD', 'Admin@123')
+  loginDefaultPassword: readEnv('VITE_LOGIN_DEFAULT_PASSWORD', '')
 } as const;

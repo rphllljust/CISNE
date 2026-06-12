@@ -305,6 +305,17 @@ export class NotificationsService {
     ]);
   }
 
+  private async safeSyncAutomatedNotifications(): Promise<void> {
+    try {
+      await this.syncAutomatedNotifications();
+    } catch (error) {
+      this.logger.warn(
+        { error, context: 'notifications-sync' },
+        'Falha ao sincronizar notificacoes automaticas; seguindo com os dados existentes'
+      );
+    }
+  }
+
   private async syncServiceOrderNotifications(): Promise<void> {
     const now = new Date();
     const soon = new Date(now.getTime() + 2 * 60 * 60 * 1000);
@@ -743,7 +754,7 @@ export class NotificationsService {
     items: NotificationView[];
     meta: { page: number; limit: number; total: number; totalPages: number };
   }> {
-    await this.syncAutomatedNotifications();
+    await this.safeSyncAutomatedNotifications();
 
     const visibleActor = this.normalizeActor(actor);
     const where = this.buildFilteredWhere(visibleActor, query);
@@ -771,14 +782,14 @@ export class NotificationsService {
   }
 
   async getById(actor: NotificationVisibilityActor, id: string): Promise<NotificationView> {
-    await this.syncAutomatedNotifications();
+    await this.safeSyncAutomatedNotifications();
     const visibleActor = this.normalizeActor(actor);
     const notification = await this.findVisibleNotification(visibleActor, id);
     return this.mapNotification(notification);
   }
 
   async getUnreadCount(actor: NotificationVisibilityActor, query?: ListNotificationsQueryDto): Promise<{ unreadCount: number }> {
-    await this.syncAutomatedNotifications();
+    await this.safeSyncAutomatedNotifications();
     const visibleActor = this.normalizeActor(actor);
     const where = this.buildFilteredWhere(visibleActor, { ...({} as ListNotificationsQueryDto), ...(query ?? {}) });
 
@@ -795,7 +806,7 @@ export class NotificationsService {
     actor: NotificationVisibilityActor,
     query: ListNotificationsQueryDto = {} as ListNotificationsQueryDto
   ): Promise<Record<string, unknown>> {
-    await this.syncAutomatedNotifications();
+    await this.safeSyncAutomatedNotifications();
     const visibleActor = this.normalizeActor(actor);
     const where = this.buildFilteredWhere(visibleActor, query);
     const now = new Date();
@@ -855,7 +866,7 @@ export class NotificationsService {
     actor: NotificationVisibilityActor,
     query: ListNotificationsQueryDto = {} as ListNotificationsQueryDto
   ): Promise<string> {
-    await this.syncAutomatedNotifications();
+    await this.safeSyncAutomatedNotifications();
     const visibleActor = this.normalizeActor(actor);
     const where = this.buildFilteredWhere(visibleActor, query);
 

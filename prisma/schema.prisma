@@ -163,6 +163,13 @@ model User {
   createdInvoices            Invoice[]                   @relation("InvoiceCreatedBy")
   issuedInvoices             Invoice[]                   @relation("InvoiceIssuedBy")
   detectedFailures           FailureHistory[]            @relation("FailureDetectedBy")
+  ownedProblems              ProblemRecord[]             @relation("ProblemOwner")
+  openedProblems             ProblemRecord[]             @relation("ProblemOpenedBy")
+  problemComments            ProblemComment[]
+  problemAttachments         ProblemAttachment[]
+  problemHistoryEntries      ProblemHistory[]
+  problemActionOwners        ProblemActionPlan[]         @relation("ProblemActionOwner")
+  problemRiskOwners          ProblemRisk[]               @relation("ProblemRiskOwner")
   responsibleSuppliers       Supplier[]                  @relation("SupplierResponsibleInternal")
   createdAt                  DateTime                    @default(now())
   updatedAt                  DateTime                    @updatedAt
@@ -854,6 +861,14 @@ enum ProblemStatus {
   CLOSED
 }
 
+enum ProblemActionStatus {
+  OPEN
+  IN_PROGRESS
+  BLOCKED
+  DONE
+  CANCELED
+}
+
 enum ChangeCategory {
   STANDARD
   NORMAL
@@ -1268,13 +1283,23 @@ model ProblemRecord {
   resolvedAt            DateTime?
   closedAt              DateTime?
   relatedServiceOrderId String?
+  owner                 User?           @relation("ProblemOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  openedBy              User?           @relation("ProblemOpenedBy", fields: [openedById], references: [id], onDelete: SetNull)
   changeRequests        ChangeRequest[]
+  incidents             ProblemIncident[]
+  comments              ProblemComment[]
+  attachments           ProblemAttachment[]
+  history               ProblemHistory[]
+  actionPlans           ProblemActionPlan[]
+  risks                 ProblemRisk[]
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
 
   @@index([status])
   @@index([priority])
   @@index([relatedServiceOrderId])
+  @@index([ownerId])
+  @@index([openedById])
 }
 
 model ChangeRequest {
@@ -1305,6 +1330,116 @@ model ChangeRequest {
   @@index([riskLevel])
   @@index([problemId])
   @@index([scheduledStartAt])
+}
+
+model ProblemIncident {
+  id                    String         @id @default(uuid())
+  problemId             String
+  serviceOrderId        String?
+  incidentCode          String?
+  title                 String
+  description           String?
+  source                String?        @default("MANUAL")
+  reportedAt            DateTime       @default(now())
+  problem               ProblemRecord  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId, reportedAt])
+  @@index([serviceOrderId])
+}
+
+model ProblemComment {
+  id             String            @id @default(uuid())
+  problemId      String
+  authorId       String
+  visibility     CommentVisibility @default(INTERNAL)
+  message        String
+  problem        ProblemRecord     @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  author         User              @relation(fields: [authorId], references: [id])
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([problemId, createdAt])
+  @@index([authorId])
+}
+
+model ProblemAttachment {
+  id                 String             @id @default(uuid())
+  problemId          String
+  uploaderId         String
+  fileName           String
+  originalFileName   String
+  mimeType           String
+  sizeBytes          Int
+  storageProvider    String             @default("local")
+  storagePath        String
+  checksum           String?
+  category           AttachmentCategory  @default(DOCUMENT)
+  metadata           Json?
+  problem            ProblemRecord       @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  uploader           User                @relation(fields: [uploaderId], references: [id])
+  createdAt          DateTime            @default(now())
+
+  @@index([problemId, createdAt])
+  @@index([uploaderId])
+  @@index([category])
+}
+
+model ProblemHistory {
+  id             String           @id @default(uuid())
+  problemId      String
+  actorId        String?
+  action         String
+  title          String
+  description    String?
+  fromStatus     ProblemStatus?
+  toStatus       ProblemStatus?
+  metadata       Json?
+  problem        ProblemRecord    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  actor          User?            @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now())
+
+  @@index([problemId, createdAt])
+  @@index([actorId])
+  @@index([action])
+}
+
+model ProblemActionPlan {
+  id             String             @id @default(uuid())
+  problemId      String
+  title          String
+  description    String
+  ownerId        String?
+  dueAt          DateTime?
+  status         ProblemActionStatus @default(OPEN)
+  completedAt    DateTime?
+  problem        ProblemRecord      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  owner          User?              @relation("ProblemActionOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([problemId, createdAt])
+  @@index([ownerId])
+  @@index([status])
+}
+
+model ProblemRisk {
+  id             String            @id @default(uuid())
+  problemId      String
+  title          String
+  description    String
+  severity       Priority          @default(MEDIUM)
+  mitigation     String?
+  ownerId        String?
+  status         String            @default("OPEN")
+  problem        ProblemRecord     @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  owner          User?             @relation("ProblemRiskOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([problemId, createdAt])
+  @@index([ownerId])
+  @@index([status])
+  @@index([severity])
 }
 
 model PortalTicket {

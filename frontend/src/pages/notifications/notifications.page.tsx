@@ -396,7 +396,7 @@ export function NotificationsPage(): React.JSX.Element {
           <div className="notification-filter-row">
             <Input
               label="Usuario destinatario"
-              placeholder="UUID ou nome"
+              placeholder="UUID ou nome do usuario"
               value={draftFilters.recipientUserId ?? ''}
               onChange={(event) => setDraftFilters((current) => ({ ...current, recipientUserId: event.target.value || undefined }))}
             />

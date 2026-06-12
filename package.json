@@ -33,6 +33,8 @@
     "dev:local": "powershell -ExecutionPolicy Bypass -File ./scripts/start-local-network.ps1",
     "dev:local:stop": "powershell -ExecutionPolicy Bypass -File ./scripts/local/stop-persistent.ps1",
     "deploy:prod": "bash ./scripts/deploy/deploy.sh",
+    "release:prod": "node ./scripts/deploy/release.cjs",
+    "smoke:prod": "docker compose --env-file .env.production -f docker-compose.prod.yml run --rm smoke",
     "deploy:backup": "bash ./scripts/deploy/backup-postgres.sh",
     "deploy:restore": "bash ./scripts/deploy/restore-postgres.sh",
     "deploy:oracle": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy/oracle-free-tier-deploy.ps1"

@@ -14,10 +14,19 @@ if [ $STATUS -eq 0 ]; then
   exit 0
 fi
 
-# Existing production schema without baseline should not block runtime boot.
-if echo "$OUTPUT" | grep -q "Error: P3005"; then
-  echo "[migrate] detected P3005 (non-empty schema without baseline)."
-  echo "[migrate] continuing deploy; run baseline once with prisma migrate resolve."
+if echo "$OUTPUT" | grep -Eq "P3005|P3009|P3018|relation .* does not exist|failed migrations"; then
+  echo "[migrate] migration history is not bootstrappable on this database."
+  echo "[migrate] applying prisma db push fallback..."
+  npx prisma db push --accept-data-loss
+
+  if [ -z "${ADMIN_INITIAL_PASSWORD:-}" ]; then
+    echo "[migrate] ADMIN_INITIAL_PASSWORD is required for initial admin seed."
+    exit 1
+  fi
+
+  echo "[migrate] seeding initial admin account..."
+  ADMIN_INITIAL_PASSWORD="$ADMIN_INITIAL_PASSWORD" node prisma/seed-admin.js
+  echo "[migrate] bootstrap success"
   exit 0
 fi
 

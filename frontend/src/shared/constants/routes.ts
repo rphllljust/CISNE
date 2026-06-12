@@ -32,8 +32,10 @@
   // ITSM
   itsmProblems: '/itsm/problems',
   itsmProblemNew: '/itsm/problems/new',
+  itsmProblemDetail: '/itsm/problems/:id',
   itsmChanges: '/itsm/changes',
   itsmChangeNew: '/itsm/changes/new',
+  itsmChangeDetail: '/itsm/changes/:id',
   // Knowledge Base
   knowledgeBase: '/knowledge-base',
   knowledgeBaseNew: '/knowledge-base/new',

@@ -1,121 +1,180 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { type ProblemStatus, type RiskLevel, useProblems } from '@/features/itsm/api/itsm.api';
+import { type Priority, type ProblemStatus, useItsmMetrics, useProblems } from '@/features/itsm/api/itsm.api';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
 import { appRoutes } from '@/shared/constants/routes';
 import { formatDateTime } from '@/shared/lib/date';
 import {
   Alert,
-  Breadcrumbs,
   Button,
+  Card,
   DataTable,
   FilterBar,
   Input,
-  PageHeader,
+  MetricCard,
   Pagination,
   Select,
   StatusBadge
 } from '@/shared/ui';
 
 import '../../pages.css';
+import '../itsm.css';
 
 const statusTone: Record<ProblemStatus, 'red' | 'orange' | 'blue' | 'green' | 'gray'> = {
-  OPEN: 'red', INVESTIGATING: 'orange', KNOWN_ERROR: 'blue', RESOLVED: 'green', CLOSED: 'gray'
+  OPEN: 'red',
+  UNDER_INVESTIGATION: 'orange',
+  KNOWN_ERROR: 'blue',
+  RESOLVED: 'green',
+  CLOSED: 'gray'
 };
-const riskTone: Record<RiskLevel, 'green' | 'orange' | 'red'> = {
-  LOW: 'green', MEDIUM: 'orange', HIGH: 'red', CRITICAL: 'red'
+
+const priorityTone: Record<Priority, 'green' | 'orange' | 'red'> = {
+  LOW: 'green',
+  MEDIUM: 'orange',
+  HIGH: 'red',
+  CRITICAL: 'red'
 };
 
 export function ProblemsListPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [priority, setPriority] = useState('');
   const [page, setPage] = useState(1);
 
-  const filter = useMemo(() => ({ page, limit: 20, search: search || undefined, status: status || undefined }), [page, search, status]);
+  const filter = useMemo(
+    () => ({ page, limit: 20, search: search || undefined, status: status || undefined, priority: priority || undefined }),
+    [page, search, status, priority]
+  );
+
   const problemsQuery = useProblems(filter);
+  const metricsQuery = useItsmMetrics({ onlyOpen: true });
   const rows = problemsQuery.data?.items ?? [];
   const meta = problemsQuery.data?.meta;
 
   return (
     <section className="page-grid">
-      <PageHeader
-        eyebrow="ITSM"
-        breadcrumbs={<Breadcrumbs items={[{ label: 'Painel', to: appRoutes.dashboard }, { label: 'ITSM' }, { label: 'Problemas' }]} />}
-        title="Problem Records"
-        subtitle="Acompanhe causas raiz, contornos e erros conhecidos de incidentes operacionais."
-        actions={<Button onClick={() => void navigate(appRoutes.itsmProblemNew)}>New Problem</Button>}
-      />
+      <div className="itsm-hero itsm-animate-in">
+        <div className="itsm-hero-grid">
+          <div>
+            <p className="itsm-eyebrow">ITSM</p>
+            <h1 className="itsm-title">Problem Records</h1>
+            <p className="itsm-subtitle">Acompanhe causas raiz, contornos, incidentes e planos de acao em um unico fluxo.</p>
+          </div>
+          <div className="itsm-toolbar">
+            <Button className="itsm-action-btn" onClick={() => void navigate(appRoutes.itsmProblemNew)}>Novo problema</Button>
+          </div>
+        </div>
+      </div>
 
-      <FilterBar actions={<Button variant="secondary" onClick={() => { setSearch(''); setStatus(''); setPage(1); }}>Limpar</Button>}>
-        <Input label="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Titulo ou descricao" />
+      <div className="itsm-metrics-grid itsm-animate-in itsm-animate-delay-1">
+        <MetricCard label="Problemas" value={metricsQuery.data?.totalProblems ?? 0} />
+        <MetricCard label="Mudancas" value={metricsQuery.data?.totalChanges ?? 0} />
+        <MetricCard label="Incidentes ligados" value={metricsQuery.data?.linkedIncidents ?? 0} />
+        <MetricCard label="Acoes abertas" value={metricsQuery.data?.openActions ?? 0} />
+        <MetricCard label="Riscos abertos" value={metricsQuery.data?.openRisks ?? 0} />
+        <MetricCard label="Tempo medio" value={`${metricsQuery.data?.meanResolutionHours ?? 0}h`} />
+      </div>
+
+      <FilterBar actions={<Button className="itsm-action-btn" variant="secondary" onClick={() => { setSearch(''); setStatus(''); setPriority(''); setPage(1); }}>Limpar</Button>}>
+        <Input label="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Codigo, titulo ou descricao" />
         <Select
           label="Status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           options={[
-            { value: '', label: 'All' },
+            { value: '', label: 'Todos' },
             { value: 'OPEN', label: 'Aberto' },
-            { value: 'INVESTIGATING', label: 'Investigating' },
-            { value: 'KNOWN_ERROR', label: 'Known Error' },
-            { value: 'RESOLVED', label: 'Resolved' },
-            { value: 'CLOSED', label: 'Closed' }
+            { value: 'UNDER_INVESTIGATION', label: 'Em investigacao' },
+            { value: 'KNOWN_ERROR', label: 'Known error' },
+            { value: 'RESOLVED', label: 'Resolvido' },
+            { value: 'CLOSED', label: 'Fechado' }
+          ]}
+        />
+        <Select
+          label="Prioridade"
+          value={priority}
+          onChange={(e) => setPriority(e.target.value)}
+          options={[
+            { value: '', label: 'Todas' },
+            { value: 'LOW', label: 'Baixa' },
+            { value: 'MEDIUM', label: 'Media' },
+            { value: 'HIGH', label: 'Alta' },
+            { value: 'CRITICAL', label: 'Critica' }
           ]}
         />
       </FilterBar>
 
-      {problemsQuery.isError && (
-        <Alert variant="danger" message={getApiErrorMessage(problemsQuery.error)}
-          action={<Button variant="secondary" size="sm" onClick={() => void problemsQuery.refetch()}>Tentar novamente</Button>} />
-      )}
+      {problemsQuery.isError ? (
+        <Alert
+          variant="danger"
+          message={getApiErrorMessage(problemsQuery.error)}
+          action={<Button variant="secondary" size="sm" onClick={() => void problemsQuery.refetch()}>Tentar novamente</Button>}
+        />
+      ) : null}
 
-      <DataTable
-        rows={rows}
-        rowKey={(row) => row.id}
-        loading={problemsQuery.isLoading}
-        onRowClick={(row) => void navigate(`${appRoutes.itsmProblems}/${row.id}`)}
-        emptyMessage="Nenhum problema encontrado."
-        columns={[
-          {
-            key: 'title',
-            title: 'Problem',
-            render: (row) => (
-              <div style={{ display: 'grid', gap: 2 }}>
-                <span style={{ fontWeight: 600, fontSize: '0.875rem' }}>{row.title}</span>
-                <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{row.description.slice(0, 70)}</span>
-              </div>
-            )
+      <Card className="itsm-panel itsm-animate-in itsm-animate-delay-2" title="Lista de problemas" subtitle="Clique em um item para abrir o detalhe operacional.">
+        <DataTable
+          rows={rows}
+          rowKey={(row) => row.id}
+          loading={problemsQuery.isLoading}
+          onRowClick={(row) => void navigate(`${appRoutes.itsmProblems}/${row.id}`)}
+          emptyMessage="Nenhum problema encontrado."
+          columns={[
+            {
+              key: 'code',
+              title: 'Codigo',
+              width: '130px',
+              render: (row) => <strong>{row.code}</strong>
+            },
+            {
+              key: 'title',
+              title: 'Titulo',
+              render: (row) => (
+                <div style={{ display: 'grid', gap: 2 }}>
+                  <span style={{ fontWeight: 600 }}>{row.title}</span>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{row.description.slice(0, 90)}</span>
+                </div>
+              )
+            },
+            {
+              key: 'status',
+              title: 'Status',
+              width: '150px',
+            render: (row) => <StatusBadge label={row.status.replaceAll('_', ' ')} tone={statusTone[row.status]} className="itsm-status" />
           },
-          {
-            key: 'status',
-            title: 'Status',
-            width: '140px',
-            render: (row) => <StatusBadge label={row.status.replace('_', ' ')} tone={statusTone[row.status]} />
+            {
+              key: 'priority',
+              title: 'Prioridade',
+              width: '120px',
+            render: (row) => <StatusBadge label={row.priority} tone={priorityTone[row.priority]} className="itsm-status" />
           },
-          {
-            key: 'riskLevel',
-            title: 'Risk',
-            width: '100px',
-            render: (row) => <StatusBadge label={row.riskLevel} tone={riskTone[row.riskLevel]} />
-          },
-          {
-            key: 'assignedTo',
-            title: 'Assigned',
-            width: '160px',
-            render: (row) => <span style={{ fontSize: '0.845rem', color: 'var(--text-soft)' }}>{row.assignedTo?.name ?? '-'}</span>
-          },
-          {
-            key: 'createdAt',
-            title: 'Created',
-            width: '150px',
-            render: (row) => <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{formatDateTime(row.createdAt)}</span>
-          }
-        ]}
-      />
+            {
+              key: 'owner',
+              title: 'Responsavel',
+              width: '170px',
+              render: (row) => <span style={{ fontSize: '0.845rem', color: 'var(--text-soft)' }}>{row.assignedTo?.name ?? '-'}</span>
+            },
+            {
+              key: 'activity',
+              title: 'Atividade',
+              width: '150px',
+              render: (row) => <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{row.commentCount ?? 0} comentarios</span>
+            },
+            {
+              key: 'createdAt',
+              title: 'Criado',
+              width: '160px',
+              render: (row) => <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{formatDateTime(row.createdAt)}</span>
+            }
+          ]}
+        />
+      </Card>
 
       <Pagination meta={meta} loading={problemsQuery.isLoading} onPageChange={setPage} />
     </section>
   );
 }
 
+export default ProblemsListPage;

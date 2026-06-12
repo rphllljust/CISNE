@@ -40,17 +40,6 @@ CREATE INDEX IF NOT EXISTS "Invoice_status_issueDate_idx" ON "Invoice"("status",
 CREATE INDEX IF NOT EXISTS "Invoice_clientId_issueDate_idx" ON "Invoice"("clientId", "issueDate");
 CREATE INDEX IF NOT EXISTS "Invoice_contractId_idx" ON "Invoice"("contractId");
 
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint WHERE conname = 'Invoice_serviceOrderId_fkey'
-  ) THEN
-    ALTER TABLE "Invoice"
-      ADD CONSTRAINT "Invoice_serviceOrderId_fkey"
-      FOREIGN KEY ("serviceOrderId") REFERENCES "ServiceOrder"("id")
-      ON DELETE RESTRICT ON UPDATE CASCADE;
-  END IF;
-END $$;
 
 DO $$
 BEGIN

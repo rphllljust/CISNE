@@ -27,6 +27,11 @@ export class ListAuditLogsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ example: '8d6f0c0d-1e2a-4f8f-bd61-4e5d7c9b1234' })
   @IsOptional()
   @IsString()
+  resourceId?: string;
+
+  @ApiPropertyOptional({ example: '8d6f0c0d-1e2a-4f8f-bd61-4e5d7c9b1234' })
+  @IsOptional()
+  @IsString()
   entityId?: string;
 
   @ApiPropertyOptional({ example: 'USER_UPDATED' })

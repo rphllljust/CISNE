@@ -1,5 +1,3 @@
-﻿version: '3.9'
-
 name: oms-production
 
 services:
@@ -35,7 +33,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: npx prisma migrate deploy
+    command: sh ./scripts/deploy/prisma-migrate-safe.sh
     networks:
       - oms-internal
 
@@ -60,7 +58,7 @@ services:
     networks:
       - oms-internal
     healthcheck:
-      test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/api/v1/health || exit 1']
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/api/v1/health || exit 1']
       interval: 15s
       timeout: 5s
       retries: 5
@@ -100,6 +98,18 @@ services:
       - caddy_data:/data
       - caddy_config:/config
       - caddy_logs:/var/log/caddy
+    networks:
+      - oms-internal
+
+  smoke:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tester
+    container_name: oms-smoke
+    restart: 'no'
+    env_file:
+      - .env.production
     networks:
       - oms-internal
 

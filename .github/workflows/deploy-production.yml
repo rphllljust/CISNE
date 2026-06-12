@@ -21,5 +21,4 @@ jobs:
             set -euo pipefail
             cd ${{ secrets.DEPLOY_PATH }}
             git pull --ff-only
-            chmod +x scripts/deploy/*.sh
-            ./scripts/deploy/deploy.sh
+            npm run release:prod

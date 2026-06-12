@@ -2,7 +2,7 @@ import { FileText } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { useInvoices, type Invoice } from '@/features/invoices/api/invoices.api';
+import { useInvoiceSummary, useInvoices, type Invoice } from '@/features/invoices/api/invoices.api';
 import { appRoutes } from '@/shared/constants/routes';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
 import { formatDateTime } from '@/shared/lib/date';
@@ -55,31 +55,6 @@ const fiscalStatusTone: Record<Invoice['status'], 'gray' | 'green' | 'red'> = {
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-}
-
-function matchesLocalFilters(row: InvoiceRow, filters: LocalFilters): boolean {
-  const clientName = row.client?.name ?? '';
-  const clientTaxId = row.client?.taxId ?? '';
-  const orderNumber = String(row.serviceOrder?.orderNumber ?? '');
-  const displayNumber = row.displayNumber ?? String(row.invoiceNumber);
-  const grossAmount = Number(row.grossAmount ?? 0);
-  const issueDate = row.issueDate ? new Date(row.issueDate) : null;
-
-  if (filters.clientSearch && !clientName.toLowerCase().includes(filters.clientSearch.toLowerCase())) return false;
-  if (filters.taxIdSearch && !clientTaxId.replace(/\D/g, '').includes(filters.taxIdSearch.replace(/\D/g, ''))) return false;
-  if (filters.orderSearch && !orderNumber.includes(filters.orderSearch.trim())) return false;
-  if (filters.series && !(row.series ?? '').toLowerCase().includes(filters.series.toLowerCase())) return false;
-  if (filters.documentType && filters.documentType !== 'NFS-e') return false;
-  if (filters.financialStatus) {
-    const derivedFinancialStatus = row.status === 'CANCELED' ? 'CANCELED' : row.status === 'ISSUED' ? 'OPEN' : 'OPEN';
-    if (derivedFinancialStatus !== filters.financialStatus) return false;
-  }
-  if (filters.issuedFrom && issueDate && issueDate < new Date(`${filters.issuedFrom}T00:00:00`)) return false;
-  if (filters.issuedTo && issueDate && issueDate > new Date(`${filters.issuedTo}T23:59:59.999`)) return false;
-  if (filters.minAmount && grossAmount < Number(filters.minAmount)) return false;
-  if (filters.maxAmount && grossAmount > Number(filters.maxAmount)) return false;
-
-  return Boolean(displayNumber);
 }
 
 function exportRowsToCsv(rows: InvoiceRow[]): void {
@@ -157,52 +132,42 @@ export function InvoicesListPage(): React.JSX.Element {
     page,
     limit: 100,
     search: search || undefined,
-    status: status || undefined
+    status: status || undefined,
+    financialStatus: filters.financialStatus || undefined,
+    clientSearch: filters.clientSearch || undefined,
+    taxIdSearch: filters.taxIdSearch || undefined,
+    orderSearch: filters.orderSearch || undefined,
+    series: filters.series || undefined,
+    documentType: filters.documentType || undefined,
+    issuedFrom: filters.issuedFrom || undefined,
+    issuedTo: filters.issuedTo || undefined,
+    minAmount: filters.minAmount || undefined,
+    maxAmount: filters.maxAmount || undefined
+  });
+  const summaryQuery = useInvoiceSummary({
+    page,
+    limit: 100,
+    search: search || undefined,
+    status: status || undefined,
+    financialStatus: filters.financialStatus || undefined,
+    clientSearch: filters.clientSearch || undefined,
+    taxIdSearch: filters.taxIdSearch || undefined,
+    orderSearch: filters.orderSearch || undefined,
+    series: filters.series || undefined,
+    documentType: filters.documentType || undefined,
+    issuedFrom: filters.issuedFrom || undefined,
+    issuedTo: filters.issuedTo || undefined,
+    minAmount: filters.minAmount || undefined,
+    maxAmount: filters.maxAmount || undefined
   });
 
   const rows = useMemo(() => (invoicesQuery.data?.items ?? []) as InvoiceRow[], [invoicesQuery.data?.items]);
+  const visibleRows = rows;
+  const summary = summaryQuery.data?.totals;
 
-  const filteredRows = useMemo(
-    () => rows.filter((row) => matchesLocalFilters(row, filters)),
-    [filters, rows]
-  );
-
-  const summary = useMemo(() => {
-    const totals = filteredRows.reduce(
-      (acc, row) => {
-        acc.total += 1;
-        acc.gross += Number(row.grossAmount ?? 0);
-        acc.discount += Number(row.discountAmount ?? 0);
-        acc.tax += Number(row.taxAmount ?? 0);
-        acc.net += Number(row.netAmount ?? 0);
-
-        if (row.status === 'DRAFT') acc.draft += 1;
-        if (row.status === 'ISSUED') acc.issued += 1;
-        if (row.status === 'CANCELED') acc.canceled += 1;
-        if (row.status === 'ISSUED') acc.open += 1;
-
-        return acc;
-      },
-      {
-        total: 0,
-        draft: 0,
-        issued: 0,
-        canceled: 0,
-        open: 0,
-        gross: 0,
-        discount: 0,
-        tax: 0,
-        net: 0
-      }
-    );
-
-    return totals;
-  }, [filteredRows]);
-
-  const financialStatusForRow = (row: InvoiceRow): 'OPEN' | 'PAID' | 'CANCELED' => {
+  const financialStatusForRow = (row: InvoiceRow): 'OPEN' | 'CANCELED' => {
     if (row.status === 'CANCELED') return 'CANCELED';
-    if (row.dueDate && new Date(row.dueDate) < new Date() && row.status !== 'ISSUED') return 'OPEN';
-    return row.status === 'ISSUED' ? 'OPEN' : 'OPEN';
+    return 'OPEN';
   };
 
   const handleXmlImport = (event: React.ChangeEvent<HTMLInputElement>): void => {
@@ -217,15 +182,15 @@ export function InvoicesListPage(): React.JSX.Element {
       <PageHeader
         eyebrow="Financeiro"
         breadcrumbs={<Breadcrumbs items={[{ label: 'Painel', to: appRoutes.dashboard }, { label: 'Notas Fiscais' }]} />}
-        title="Emissao de Notas"
-        subtitle="Controle de notas fiscais, faturas e documentos vinculados aos servicos prestados."
+        title="Emissao de notas fiscais"
+        subtitle="Controle central de notas, faturas e documentos vinculados aos servicos prestados."
         actions={
           <div className="invoice-toolbar__actions">
             <Button variant="secondary" onClick={() => void navigate(appRoutes.invoiceNew)}>
-              Nova Nota
+              Nova nota
             </Button>
             <Button onClick={() => void navigate(appRoutes.invoiceNew)}>
-              Emitir Nota
+              Emitir nota
             </Button>
             <Button
               variant="secondary"
@@ -235,7 +200,7 @@ export function InvoicesListPage(): React.JSX.Element {
             >
               Importar XML
             </Button>
-            <Button variant="secondary" onClick={() => exportRowsToCsv(filteredRows)}>
+            <Button variant="secondary" onClick={() => exportRowsToCsv(visibleRows)}>
               Exportar
             </Button>
             <Button variant="secondary" onClick={() => void navigate(appRoutes.reports)}>
@@ -251,42 +216,42 @@ export function InvoicesListPage(): React.JSX.Element {
       <div className="invoice-summary-grid">
         <div className="invoice-metric">
           <span className="invoice-metric__label">Total de notas</span>
-          <strong className="invoice-metric__value">{summary.total}</strong>
-          <span className="invoice-metric__hint">Base carregada e filtrada no front end.</span>
+          <strong className="invoice-metric__value">{summary?.total ?? 0}</strong>
+          <span className="invoice-metric__hint">Base consolidada diretamente pelo backend.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Rascunhos</span>
-          <strong className="invoice-metric__value">{summary.draft}</strong>
-          <span className="invoice-metric__hint">Prontas para revisao.</span>
+          <strong className="invoice-metric__value">{summary?.draft ?? 0}</strong>
+          <span className="invoice-metric__hint">Prontas para revisao e emissao.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Emitidas</span>
-          <strong className="invoice-metric__value">{summary.issued}</strong>
-          <span className="invoice-metric__hint">Documentos autorizados/emitidos.</span>
+          <strong className="invoice-metric__value">{summary?.issued ?? 0}</strong>
+          <span className="invoice-metric__hint">Documentos autorizados ou emitidos.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Canceladas</span>
-          <strong className="invoice-metric__value">{summary.canceled}</strong>
+          <strong className="invoice-metric__value">{summary?.canceled ?? 0}</strong>
           <span className="invoice-metric__hint">Somente com motivo registrado.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Valor total bruto</span>
-          <strong className="invoice-metric__value">{formatCurrency(summary.gross)}</strong>
-          <span className="invoice-metric__hint">Soma do conjunto visivel.</span>
+          <strong className="invoice-metric__value">{formatCurrency(summary?.gross ?? 0)}</strong>
+          <span className="invoice-metric__hint">Soma do conjunto atualmente visivel.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Descontos</span>
-          <strong className="invoice-metric__value">{formatCurrency(summary.discount)}</strong>
+          <strong className="invoice-metric__value">{formatCurrency(summary?.discount ?? 0)}</strong>
           <span className="invoice-metric__hint">Descontos aplicados.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Impostos</span>
-          <strong className="invoice-metric__value">{formatCurrency(summary.tax)}</strong>
+          <strong className="invoice-metric__value">{formatCurrency(summary?.tax ?? 0)}</strong>
           <span className="invoice-metric__hint">Tributos informados.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Valor liquido</span>
-          <strong className="invoice-metric__value">{formatCurrency(summary.net)}</strong>
+          <strong className="invoice-metric__value">{formatCurrency(summary?.net ?? 0)}</strong>
           <span className="invoice-metric__hint">Valor final das notas filtradas.</span>
         </div>
       </div>
@@ -382,9 +347,6 @@ export function InvoicesListPage(): React.JSX.Element {
               options={[
                 { value: '', label: 'Todos os status' },
                 { value: 'OPEN', label: 'Em aberto' },
-                { value: 'PAID', label: 'Pago' },
-                { value: 'PARTIALLY_PAID', label: 'Parcialmente pago' },
-                { value: 'OVERDUE', label: 'Vencido' },
                 { value: 'CANCELED', label: 'Cancelado' }
               ]}
             />
@@ -437,7 +399,7 @@ export function InvoicesListPage(): React.JSX.Element {
             />
           ) : null}
 
-          {filteredRows.length === 0 && !invoicesQuery.isLoading ? (
+          {visibleRows.length === 0 && !invoicesQuery.isLoading ? (
             <EmptyState
               icon={<FileText size={18} />}
               title="Nenhuma nota fiscal encontrada"
@@ -450,7 +412,7 @@ export function InvoicesListPage(): React.JSX.Element {
             />
           ) : (
             <DataTable
-              rows={filteredRows}
+              rows={visibleRows}
               rowKey={(row) => row.id}
               loading={invoicesQuery.isLoading}
               onRowClick={(row) => void navigate(`${appRoutes.invoices}/${row.id}`)}
@@ -524,12 +486,10 @@ export function InvoicesListPage(): React.JSX.Element {
                     const value = financialStatusForRow(row);
                     const labelMap: Record<typeof value, string> = {
                       OPEN: 'Em aberto',
-                      PAID: 'Pago',
                       CANCELED: 'Cancelado'
                     };
                     const toneMap: Record<typeof value, 'gray' | 'green' | 'red'> = {
                       OPEN: 'gray',
-                      PAID: 'green',
                       CANCELED: 'red'
                     };
                     return <StatusBadge label={labelMap[value]} tone={toneMap[value]} />;

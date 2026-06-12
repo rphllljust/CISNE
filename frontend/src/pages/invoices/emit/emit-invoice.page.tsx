@@ -363,7 +363,7 @@ export function EmitInvoicePage(): React.JSX.Element {
   };
 
   const handleDraftReset = (): void => {
-    if (typeof window !== 'undefined' && !window.confirm('Limpar o rascunho atual?')) {
+    if (typeof window !== 'undefined' && !window.confirm('Limpar a edicao atual?')) {
       return;
     }
 
@@ -446,7 +446,7 @@ export function EmitInvoicePage(): React.JSX.Element {
         actions={
           <div className="invoice-toolbar__actions">
             <Button variant="secondary" onClick={handleDraftSave}>
-              Salvar rascunho
+              Salvar edicao
             </Button>
             <Button onClick={() => void handleEmit()} disabled={emitMutation.isPending}>
               {emitMutation.isPending ? 'Emitindo...' : 'Emitir nota'}
@@ -476,7 +476,7 @@ export function EmitInvoicePage(): React.JSX.Element {
         <div className="invoice-metric">
           <span className="invoice-metric__label">Status fiscal</span>
           <strong className="invoice-metric__value">{deriveFiscalStatusLabel(form.general.invoiceStatus)}</strong>
-          <span className="invoice-metric__hint">Fluxo local em preparo.</span>
+          <span className="invoice-metric__hint">Fluxo fiscal validado pelo backend.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Status financeiro</span>
@@ -501,7 +501,7 @@ export function EmitInvoicePage(): React.JSX.Element {
         <div className="invoice-metric">
           <span className="invoice-metric__label">Anexos</span>
           <strong className="invoice-metric__value">{attachmentCount}</strong>
-          <span className="invoice-metric__hint">Arquivos vinculados ao rascunho.</span>
+          <span className="invoice-metric__hint">Arquivos vinculados ao documento.</span>
         </div>
         <div className="invoice-metric">
           <span className="invoice-metric__label">Historico</span>
@@ -669,8 +669,8 @@ export function EmitInvoicePage(): React.JSX.Element {
               </div>
             </div>
             <div className="invoice-warning">
-              <strong>Nota:</strong> alguns campos fiscais ainda sao preparatorios no frontend. A emissao efetiva segue as regras
-              do backend e da OS concluida.
+              <strong>Nota:</strong> os campos fiscais sao validados pelo backend. A emissao segue as regras cadastrais,
+              a OS concluida e as configuracoes fiscais da plataforma.
             </div>
           </div>
         )}

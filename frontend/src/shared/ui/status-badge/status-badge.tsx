@@ -30,8 +30,9 @@ const toneClassMap: Record<BadgeTone, string> = {
 interface StatusBadgeProps {
   label: string;
   tone?: BadgeTone;
+  className?: string;
 }
 
-export function StatusBadge({ label, tone = 'gray' }: StatusBadgeProps): React.JSX.Element {
-  return <span className={cn('badge', toneClassMap[tone])}>{label}</span>;
+export function StatusBadge({ label, tone = 'gray', className }: StatusBadgeProps): React.JSX.Element {
+  return <span className={cn('badge', toneClassMap[tone], className)}>{label}</span>;
 }

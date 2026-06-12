@@ -229,23 +229,12 @@ export class InvoicesService {
       this.prisma.invoice.findMany({
         where,
         include: {
-          client: {
-            select: {
-              id: true,
-              name: true,
-              taxId: true,
-              email: true
-            }
-          },
-          serviceOrder: {
-            select: {
-              id: true,
-              orderNumber: true,
-              title: true,
-              status: true,
-              completedAt: true
-            }
-          }
+          client: true,
+          contract: true,
+          serviceOrder: true,
+          nfse: true,
+          createdBy: true,
+          issuedBy: true
         },
         orderBy: [{ issueDate: 'desc' }, { createdAt: 'desc' }],
         take: 8
@@ -271,7 +260,7 @@ export class InvoicesService {
     const invoiceMap = recentInvoices.map((invoice) => this.mapInvoice(invoice));
     const clientIds = topClients.map((entry) => entry.clientId);
     const clientRecords = clientIds.length
-        ? await this.prisma.client.findMany({
+      ? await this.prisma.client.findMany({
           where: {
             id: {
               in: clientIds
@@ -279,8 +268,7 @@ export class InvoicesService {
           },
           select: {
             id: true,
-            name: true,
-            email: true
+            name: true
           }
         })
       : [];

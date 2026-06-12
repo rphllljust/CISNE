@@ -333,11 +333,11 @@ export function DashboardPage(): React.JSX.Element {
       <Card className="dashboard-hero">
         <div className="dashboard-hero-grid">
           <div className="dashboard-hero-copy">
-            <span className="dashboard-hero-kicker">Control Tower</span>
+            <span className="dashboard-hero-kicker">Centro de comando</span>
             <h2>Painel executivo com leitura direta do negocio</h2>
             <p>
-              Consolidado de receita, custos, frota, contratos e risco operacional, com foco em
-              decisao rapida. Periodo atual: <strong>{data?.period.label ?? 'Ultimos 12 meses'}</strong>.
+              Consolidado de receita, custos, frota, contratos e risco operacional, com foco em decisao rapida.
+              Periodo atual: <strong>{data?.period.label ?? 'Ultimos 12 meses'}</strong>.
             </p>
             <div className="dashboard-hero-badges">
               {heroSignals.map((signal) => (
@@ -352,8 +352,8 @@ export function DashboardPage(): React.JSX.Element {
           <div className="dashboard-hero-panel">
             <div className="dashboard-hero-panel-header">
               <div className="dashboard-hero-panel-title">
-                <span>Resumo em tempo real</span>
-                <strong>{hasExecutiveData ? 'Dados executivos ativos' : 'Modo de compatibilidade'}</strong>
+                <span>Resumo consolidado</span>
+                <strong>{hasExecutiveData ? 'Indicadores consolidados ativos' : 'Indicadores operacionais ativos'}</strong>
               </div>
               <StatusBadge
                 label={hasExecutiveData ? 'Executivo' : 'Operacional'}
@@ -453,11 +453,11 @@ export function DashboardPage(): React.JSX.Element {
             <Alert
               className="dashboard-compat-banner"
               variant="warning"
-              title="Modo de compatibilidade"
-              message="A rota executiva ainda nao esta disponivel neste backend. O painel esta usando os dados operacionais para manter a experiencia ativa."
+              title="Painel operacional temporario"
+              message="A consulta executiva nao retornou dados neste momento. O painel esta usando indicadores operacionais enquanto a API consolida as informacoes."
               action={
                 <Button variant="secondary" size="sm" onClick={() => void executiveQuery.refetch()}>
-                  Revalidar dados
+                  Revalidar painel
                 </Button>
               }
             />
@@ -483,12 +483,12 @@ export function DashboardPage(): React.JSX.Element {
                 variant="info"
                 icon={CircleDollarSign}
                 trend="up"
-                trendValue="Linha principal"
+                trendValue="Indicador principal"
               />
               <MetricCard
                 label="Custos"
                 value={formatCurrencyCompact(data.summary.costs)}
-                subtitle="Despesa operacional consolidada"
+                subtitle="Custo operacional consolidado"
                 variant="warning"
                 icon={TrendingDown}
               />

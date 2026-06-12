@@ -106,6 +106,7 @@ cp -n .env.production.example .env.production
 ACCESS_SECRET="$(openssl rand -hex 48)"
 REFRESH_SECRET="$(openssl rand -hex 48)"
 DB_PASSWORD="$(openssl rand -hex 16)"
+ADMIN_PASSWORD="$(openssl rand -base64 18 | tr -d '\n')"
 
 sed -i "s|^APP_DOMAIN=.*|APP_DOMAIN=$DOMAIN|" .env.production
 sed -i "s|^CADDY_EMAIL=.*|CADDY_EMAIL=$EMAIL|" .env.production
@@ -114,6 +115,7 @@ sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$DB_PASSWORD|" .env.production
 sed -i "s|^DATABASE_URL=.*|DATABASE_URL=postgresql://oms:$DB_PASSWORD@postgres:5432/oms?schema=public|" .env.production
 sed -i "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$ACCESS_SECRET|" .env.production
 sed -i "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$REFRESH_SECRET|" .env.production
+sed -i "s|^ADMIN_INITIAL_PASSWORD=.*|ADMIN_INITIAL_PASSWORD=$ADMIN_PASSWORD|" .env.production
 
 chmod +x scripts/deploy/*.sh
 sudo ./scripts/deploy/deploy.sh

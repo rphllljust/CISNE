@@ -96,7 +96,7 @@ export class AuditService {
     return changed.length ? changed : null;
   }
 
-  private buildWhere(query: ListAuditLogsQueryDto): Prisma.AuditLogWhereInput {
+  private buildWhere(query: ListAuditLogsQueryDto & Record<string, any>): Prisma.AuditLogWhereInput {
     const filters: Prisma.AuditLogWhereInput[] = [];
 
     if (query.search) {
@@ -394,7 +394,7 @@ export class AuditService {
 
   async exportAuditLogsCsv(query: ListAuditLogsQueryDto): Promise<string> {
     const where = this.buildWhere(query);
-    const rows = await this.prisma.auditLog.findMany({
+    const rows: any[] = await this.prisma.auditLog.findMany({
       where,
       include: {
         actor: {

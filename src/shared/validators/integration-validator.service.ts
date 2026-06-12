@@ -1,17 +1,17 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+﻿import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 /**
- * Serviço centralizado de validação de integridade referencial
- * Evita problemas de dependência entre módulos
+ * ServiÃ§o centralizado de validaÃ§Ã£o de integridade referencial
+ * Evita problemas de dependÃªncia entre mÃ³dulos
  */
 @Injectable()
 export class IntegrationValidatorService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Validar se Cliente é válido para operação
+   * Validar se Cliente Ã© vÃ¡lido para operaÃ§Ã£o
    */
   async validateClient(clientId: string): Promise<void> {
     const client = await this.prisma.client.findFirst({
@@ -24,13 +24,13 @@ export class IntegrationValidatorService {
 
     if (!client) {
       throw new NotFoundException(
-        'Cliente não encontrado ou inativo. Verifique o ID e status.'
+        'Cliente nÃ£o encontrado ou inativo. Verifique o ID e status.'
       );
     }
   }
 
   /**
-   * Validar se ServiceType é válido para operação
+   * Validar se ServiceType Ã© vÃ¡lido para operaÃ§Ã£o
    */
   async validateServiceType(serviceTypeId: string): Promise<void> {
     const serviceType = await this.prisma.serviceType.findFirst({
@@ -42,13 +42,13 @@ export class IntegrationValidatorService {
 
     if (!serviceType) {
       throw new NotFoundException(
-        'Tipo de Serviço não encontrado ou inativo. Verifique o ID e status.'
+        'Tipo de ServiÃ§o nÃ£o encontrado ou inativo. Verifique o ID e status.'
       );
     }
   }
 
   /**
-   * Validar se User é válido para operação
+   * Validar se User Ã© vÃ¡lido para operaÃ§Ã£o
    */
   async validateUser(userId: string): Promise<void> {
     const user = await this.prisma.user.findFirst({
@@ -61,13 +61,13 @@ export class IntegrationValidatorService {
 
     if (!user) {
       throw new NotFoundException(
-        'Usuário não encontrado ou inativo. Verifique o ID e status.'
+        'UsuÃ¡rio nÃ£o encontrado ou inativo. Verifique o ID e status.'
       );
     }
   }
 
   /**
-   * Validar se Técnico está em Time (compatibilidade)
+   * Validar se TÃ©cnico estÃ¡ em Time (compatibilidade)
    */
   async validateTechnicianInTeam(
     technicianId: string,
@@ -78,33 +78,44 @@ export class IntegrationValidatorService {
         userId: technicianId,
         teamId: teamId,
         active: true
-      },
-      include: { user: true, team: true }
+      }
     });
 
     if (!teamMember) {
       throw new BadRequestException(
-        'Técnico não está vinculado ao time informado. ' +
-        'Verifique a compatibilidade ou vincule o técnico ao time primeiro.'
+        'TÃ©cnico nÃ£o estÃ¡ vinculado ao time informado. ' +
+        'Verifique a compatibilidade ou vincule o tÃ©cnico ao time primeiro.'
       );
     }
 
-    if (teamMember.user?.status !== 'ACTIVE') {
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id: technicianId,
+        status: 'ACTIVE',
+        deletedAt: null
+      }
+    });
+
+    if (!user) {
       throw new BadRequestException(
-        'Técnico inativo. Ative o usuário antes de atribuir.'
+        'TÃ©cnico inativo. Ative o usuÃ¡rio antes de atribuir.'
       );
     }
 
-    if (teamMember.team?.active !== true) {
+    const team = await this.prisma.team.findFirst({
+      where: {
+        id: teamId,
+        active: true
+      }
+    });
+
+    if (!team) {
       throw new BadRequestException(
         'Time inativo. Ative o time antes de usar.'
       );
     }
   }
 
-  /**
-   * Validar se Team é válido para operação
-   */
   async validateTeam(teamId: string): Promise<void> {
     const team = await this.prisma.team.findFirst({
       where: {
@@ -115,7 +126,7 @@ export class IntegrationValidatorService {
 
     if (!team) {
       throw new NotFoundException(
-        'Time não encontrado ou inativo. Verifique o ID e status.'
+        'Time nÃ£o encontrado ou inativo. Verifique o ID e status.'
       );
     }
   }
@@ -136,14 +147,14 @@ export class IntegrationValidatorService {
 
     if (!address) {
       throw new BadRequestException(
-        'Endereço não encontrado ou não pertence a este cliente. ' +
-        'Verifique o ID do endereço.'
+        'EndereÃ§o nÃ£o encontrado ou nÃ£o pertence a este cliente. ' +
+        'Verifique o ID do endereÃ§o.'
       );
     }
   }
 
   /**
-   * Validar se Contract é válido e ativo
+   * Validar se Contract Ã© vÃ¡lido e ativo
    */
   async validateContract(
     contractId: string,
@@ -159,14 +170,14 @@ export class IntegrationValidatorService {
 
     if (!contract) {
       throw new BadRequestException(
-        'Contrato não encontrado, inativo ou não pertence a este cliente. ' +
+        'Contrato nÃ£o encontrado, inativo ou nÃ£o pertence a este cliente. ' +
         'Verifique o ID e status do contrato.'
       );
     }
   }
 
   /**
-   * Validar se SLA é válido e ativo
+   * Validar se SLA Ã© vÃ¡lido e ativo
    */
   async validateSLA(slaId: string): Promise<void> {
     const sla = await this.prisma.sLA.findFirst({
@@ -178,13 +189,13 @@ export class IntegrationValidatorService {
 
     if (!sla) {
       throw new NotFoundException(
-        'SLA não encontrado ou inativo. Verifique o ID e status.'
+        'SLA nÃ£o encontrado ou inativo. Verifique o ID e status.'
       );
     }
   }
 
   /**
-   * Validar se Asset é válido
+   * Validar se Asset Ã© vÃ¡lido
    */
   async validateAsset(
     assetId: string,
@@ -201,14 +212,14 @@ export class IntegrationValidatorService {
 
     if (!asset) {
       throw new NotFoundException(
-        'Ativo não encontrado ou inativo. ' +
+        'Ativo nÃ£o encontrado ou inativo. ' +
         (clientId ? 'Verifique se pertence a este cliente.' : '')
       );
     }
 
     if (asset.clientId && clientId && asset.clientId !== clientId) {
       throw new BadRequestException(
-        'Ativo pertence a outro cliente e não pode ser vinculado.'
+        'Ativo pertence a outro cliente e nÃ£o pode ser vinculado.'
       );
     }
   }
@@ -226,28 +237,28 @@ export class IntegrationValidatorService {
 
     if (!resolvedGrossAmount || resolvedGrossAmount <= 0) {
       throw new BadRequestException(
-        'Valor bruto inválido. Deve ser maior que zero. ' +
-        'Forneça grossAmount ou certifique-se de que estimatedValue está preenchido na Ordem de Serviço.'
+        'Valor bruto invÃ¡lido. Deve ser maior que zero. ' +
+        'ForneÃ§a grossAmount ou certifique-se de que estimatedValue estÃ¡ preenchido na Ordem de ServiÃ§o.'
       );
     }
 
     if (discountAmount < 0 || discountAmount > resolvedGrossAmount) {
       throw new BadRequestException(
-        'Desconto inválido. Deve estar entre 0 e valor bruto.'
+        'Desconto invÃ¡lido. Deve estar entre 0 e valor bruto.'
       );
     }
 
     if (taxAmount < 0) {
       throw new BadRequestException(
-        'Imposto inválido. Deve ser maior ou igual a zero.'
+        'Imposto invÃ¡lido. Deve ser maior ou igual a zero.'
       );
     }
 
     const netAmount = resolvedGrossAmount - discountAmount + taxAmount;
     if (netAmount <= 0) {
       throw new BadRequestException(
-        'Valor líquido inválido. ' +
-        'Verifique se desconto não é maior que (bruto + imposto).'
+        'Valor lÃ­quido invÃ¡lido. ' +
+        'Verifique se desconto nÃ£o Ã© maior que (bruto + imposto).'
       );
     }
 
@@ -273,15 +284,15 @@ export class IntegrationValidatorService {
 
     if (!serviceOrder || serviceOrder.deletedAt) {
       throw new NotFoundException(
-        'Ordem de Serviço não encontrada ou deletada.'
+        'Ordem de ServiÃ§o nÃ£o encontrada ou deletada.'
       );
     }
 
     if (serviceOrder.status !== 'COMPLETED') {
       throw new BadRequestException(
-        `Nota Fiscal só pode ser emitida para OS com status COMPLETED. ` +
+        `Nota Fiscal sÃ³ pode ser emitida para OS com status COMPLETED. ` +
         `Status atual: ${serviceOrder.status}. ` +
-        `Complete a Ordem de Serviço antes de emitir a Nota Fiscal.`
+        `Complete a Ordem de ServiÃ§o antes de emitir a Nota Fiscal.`
       );
     }
 
@@ -295,7 +306,7 @@ export class IntegrationValidatorService {
   }
 
   /**
-   * Validar se Invoice já existe para ServiceOrder
+   * Validar se Invoice jÃ¡ existe para ServiceOrder
    */
   async validateInvoiceNotExists(serviceOrderId: string): Promise<void> {
     const existingInvoice = await this.prisma.invoice.findUnique({
@@ -306,8 +317,8 @@ export class IntegrationValidatorService {
 
     if (existingInvoice) {
       throw new BadRequestException(
-        'Já existe uma Nota Fiscal para esta Ordem de Serviço. ' +
-        'Uma ServiceOrder só pode gerar uma Nota Fiscal. ' +
+        'JÃ¡ existe uma Nota Fiscal para esta Ordem de ServiÃ§o. ' +
+        'Uma ServiceOrder sÃ³ pode gerar uma Nota Fiscal. ' +
         `Invoice ID: ${existingInvoice.id}`
       );
     }
@@ -330,8 +341,8 @@ export class IntegrationValidatorService {
 
     if (!contract) {
       throw new BadRequestException(
-        'Contrato não pertence a este cliente ou está inativo. ' +
-        'Verifique o ID do contrato ou associe um contrato válido.'
+        'Contrato nÃ£o pertence a este cliente ou estÃ¡ inativo. ' +
+        'Verifique o ID do contrato ou associe um contrato vÃ¡lido.'
       );
     }
   }
@@ -362,14 +373,14 @@ export class IntegrationValidatorService {
 
     if (!allowedTransitions.includes(newStatus)) {
       throw new BadRequestException(
-        `Transição inválida de ${currentStatus} para ${newStatus}. ` +
-        `Transições permitidas: ${allowedTransitions.join(', ')}.`
+        `TransiÃ§Ã£o invÃ¡lida de ${currentStatus} para ${newStatus}. ` +
+        `TransiÃ§Ãµes permitidas: ${allowedTransitions.join(', ')}.`
       );
     }
   }
 
   /**
-   * Validar Schedule com Técnico e Time compatíveis
+   * Validar Schedule com TÃ©cnico e Time compatÃ­veis
    */
   async validateScheduleCompatibility(
     technicianId?: string,
@@ -383,13 +394,13 @@ export class IntegrationValidatorService {
       // Se ambos fornecidos, validar compatibilidade
       await this.validateTechnicianInTeam(technicianId, teamId);
     } else if (technicianId) {
-      // Se só técnico, validar se está ativo e vinculado a algum time
+      // Se sÃ³ tÃ©cnico, validar se estÃ¡ ativo e vinculado a algum time
       const user = await this.prisma.user.findFirst({
         where: { id: technicianId, status: 'ACTIVE', deletedAt: null }
       });
 
       if (!user) {
-        throw new BadRequestException('Técnico não encontrado ou inativo.');
+        throw new BadRequestException('TÃ©cnico nÃ£o encontrado ou inativo.');
       }
 
       const teamMember = await this.prisma.teamMember.findFirst({
@@ -401,13 +412,14 @@ export class IntegrationValidatorService {
 
       if (!teamMember) {
         throw new BadRequestException(
-          'Técnico não está vinculado a nenhum time. ' +
-          'Vincule o técnico a um time antes de agendá-lo.'
+          'TÃ©cnico nÃ£o estÃ¡ vinculado a nenhum time. ' +
+          'Vincule o tÃ©cnico a um time antes de agendÃ¡-lo.'
         );
       }
     } else if (teamId) {
-      // Se só time, validar se está ativo
+      // Se sÃ³ time, validar se estÃ¡ ativo
       await this.validateTeam(teamId);
     }
   }
 }
+

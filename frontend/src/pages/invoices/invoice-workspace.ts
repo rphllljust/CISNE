@@ -424,8 +424,8 @@ export function createEmptyInvoiceDraft(): InvoiceDraftState {
     history: [
       {
         id: createId(),
-        title: 'Rascunho inicializado',
-        detail: 'O editor foi carregado com o rascunho inicial da nota.',
+        title: 'Editor inicializado',
+        detail: 'O editor carregou o documento base da nota para revisao.',
         at: new Date().toISOString()
       }
     ]

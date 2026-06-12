@@ -96,6 +96,8 @@ export class AuthService {
     }
 
     const validPassword = await compare(dto.password, user.passwordHash);
+    const roles = user.userRoles.map((userRole) => userRole.role.name);
+
     if (!validPassword || user.status !== 'ACTIVE') {
       await this.registerLoginHistory({
         userId: user.id,
@@ -109,7 +111,7 @@ export class AuthService {
         actorId: user.id,
         userName: user.fullName,
         userEmail: user.email,
-        userRole: user.userRoles[0]?.role.name,
+        userRole: roles[0],
         action: 'AUTH_LOGIN_FAILED',
         actionType: 'AUTH',
         resource: 'auth',
@@ -127,7 +129,6 @@ export class AuthService {
       throw new UnauthorizedException('Credenciais invalidas ou usuario inativo');
     }
 
-    const roles = user.userRoles.map((userRole) => userRole.role.name);
     const permissions = [
       ...new Set(
         user.userRoles.flatMap((userRole) =>

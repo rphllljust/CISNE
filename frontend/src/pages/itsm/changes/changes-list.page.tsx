@@ -7,21 +7,28 @@ import { appRoutes } from '@/shared/constants/routes';
 import { formatDateTime } from '@/shared/lib/date';
 import {
   Alert,
-  Breadcrumbs,
   Button,
   DataTable,
   FilterBar,
   Input,
-  PageHeader,
   Pagination,
   Select,
   StatusBadge
 } from '@/shared/ui';
 
 import '../../pages.css';
+import '../itsm.css';
 
 const statusTone: Record<ChangeStatus, 'gray' | 'orange' | 'green' | 'blue' | 'red'> = {
-  DRAFT: 'gray', PENDING_APPROVAL: 'orange', APPROVED: 'blue', IN_PROGRESS: 'orange', COMPLETED: 'green', CANCELLED: 'gray', FAILED: 'red'
+  DRAFT: 'gray',
+  SUBMITTED: 'orange',
+  APPROVED: 'blue',
+  REJECTED: 'red',
+  SCHEDULED: 'orange',
+  IMPLEMENTING: 'orange',
+  REVIEW: 'blue',
+  COMPLETED: 'green',
+  CANCELED: 'gray'
 };
 const typeTone: Record<ChangeType, 'green' | 'blue' | 'red'> = {
   STANDARD: 'green', NORMAL: 'blue', EMERGENCY: 'red'
@@ -44,15 +51,20 @@ export function ChangesListPage(): React.JSX.Element {
 
   return (
     <section className="page-grid">
-      <PageHeader
-        eyebrow="ITSM"
-        breadcrumbs={<Breadcrumbs items={[{ label: 'Painel', to: appRoutes.dashboard }, { label: 'ITSM' }, { label: 'Mudancas' }]} />}
-        title="Solicitacoes de Mudanca"
-        subtitle="Gerencie mudancas padrao, normais e emergenciais com avaliacao de risco e aprovacoes."
-        actions={<Button onClick={() => void navigate(appRoutes.itsmChangeNew)}>Nova Solicitacao de Mudanca</Button>}
-      />
+      <div className="itsm-hero itsm-animate-in">
+        <div className="itsm-hero-grid">
+          <div>
+            <p className="itsm-eyebrow">ITSM</p>
+            <h1 className="itsm-title">Solicitacoes de Mudanca</h1>
+            <p className="itsm-subtitle">Gerencie mudancas padrao, normais e emergenciais com avaliacao de risco e aprovacoes.</p>
+          </div>
+          <div className="itsm-toolbar">
+            <Button className="itsm-action-btn" onClick={() => void navigate(appRoutes.itsmChangeNew)}>Nova Solicitacao de Mudanca</Button>
+          </div>
+        </div>
+      </div>
 
-      <FilterBar actions={<Button variant="secondary" onClick={() => { setSearch(''); setStatus(''); setType(''); setPage(1); }}>Limpar</Button>}>
+      <FilterBar actions={<Button className="itsm-action-btn" variant="secondary" onClick={() => { setSearch(''); setStatus(''); setType(''); setPage(1); }}>Limpar</Button>}>
         <Input label="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Titulo ou descricao" />
         <Select
           label="Status"
@@ -61,11 +73,14 @@ export function ChangesListPage(): React.JSX.Element {
           options={[
             { value: '', label: 'Todos' },
             { value: 'DRAFT', label: 'Rascunho' },
-            { value: 'PENDING_APPROVAL', label: 'Pendente de Aprovacao' },
+            { value: 'SUBMITTED', label: 'Submetida' },
             { value: 'APPROVED', label: 'Aprovado' },
-            { value: 'IN_PROGRESS', label: 'Em andamento' },
+            { value: 'REJECTED', label: 'Rejeitada' },
+            { value: 'SCHEDULED', label: 'Agendada' },
+            { value: 'IMPLEMENTING', label: 'Implementando' },
+            { value: 'REVIEW', label: 'Revisao' },
             { value: 'COMPLETED', label: 'Concluido' },
-            { value: 'FAILED', label: 'Falhou' }
+            { value: 'CANCELED', label: 'Cancelada' }
           ]}
         />
         <Select
@@ -107,19 +122,19 @@ export function ChangesListPage(): React.JSX.Element {
             key: 'type',
             title: 'Tipo',
             width: '120px',
-            render: (row) => <StatusBadge label={row.type} tone={typeTone[row.type]} />
+            render: (row) => <StatusBadge label={row.type} tone={typeTone[row.type]} className="itsm-status" />
           },
           {
             key: 'status',
             title: 'Status',
             width: '150px',
-            render: (row) => <StatusBadge label={row.status.replace('_', ' ')} tone={statusTone[row.status]} />
+            render: (row) => <StatusBadge label={row.status.replace('_', ' ')} tone={statusTone[row.status]} className="itsm-status" />
           },
           {
             key: 'riskLevel',
             title: 'Risco',
             width: '100px',
-            render: (row) => <StatusBadge label={row.riskLevel} tone={riskTone[row.riskLevel]} />
+            render: (row) => <StatusBadge label={row.riskLevel} tone={riskTone[row.riskLevel]} className="itsm-status" />
           },
           {
             key: 'scheduledAt',
@@ -140,4 +155,3 @@ export function ChangesListPage(): React.JSX.Element {
     </section>
   );
 }
-

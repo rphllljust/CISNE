@@ -15,6 +15,9 @@ export function LoginPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const pushToast = useToastStore((state) => state.push);
+  const publishedApiBase = typeof window === 'undefined'
+    ? env.apiBaseUrl
+    : new URL(env.apiBaseUrl, window.location.origin).toString();
   const {
     form: {
       register,
@@ -86,6 +89,9 @@ export function LoginPage(): React.JSX.Element {
           </div>
           <p className="auth-feedback" style={{ marginTop: 0, marginBottom: '1rem' }}>
             Conta local pré-carregada: <strong>{env.loginDefaultEmail}</strong>.
+          </p>
+          <p className="auth-feedback" style={{ marginTop: 0, marginBottom: '1rem' }}>
+            Base publicada da API: <strong>{publishedApiBase}</strong>
           </p>
 
           <form

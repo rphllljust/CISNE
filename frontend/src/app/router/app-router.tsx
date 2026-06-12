@@ -22,7 +22,11 @@ const SupplierNewPage = lazy(() => import('@/pages/suppliers/new/supplier-new.pa
 const SupplierDetailPage = lazy(() => import('@/pages/suppliers/detail/supplier-detail.page').then((m) => ({ default: m.SupplierDetailPage })));
 const SupplierEditPage = lazy(() => import('@/pages/suppliers/edit/supplier-edit.page').then((m) => ({ default: m.SupplierEditPage })));
 const ProblemsListPage = lazy(() => import('@/pages/itsm/problems/problems-list.page').then((m) => ({ default: m.ProblemsListPage })));
+const ProblemDetailPage = lazy(() => import('@/pages/itsm/problems/problem-detail.page').then((m) => ({ default: m.ProblemDetailPage })));
+const ProblemNewPage = lazy(() => import('@/pages/itsm/problems/problem-new.page').then((m) => ({ default: m.ProblemNewPage })));
 const ChangesListPage = lazy(() => import('@/pages/itsm/changes/changes-list.page').then((m) => ({ default: m.ChangesListPage })));
+const ChangeDetailPage = lazy(() => import('@/pages/itsm/changes/change-detail.page').then((m) => ({ default: m.ChangeDetailPage })));
+const ChangeNewPage = lazy(() => import('@/pages/itsm/changes/change-new.page').then((m) => ({ default: m.ChangeNewPage })));
 const KnowledgeBaseListPage = lazy(() => import('@/pages/knowledge-base/list/knowledge-base-list.page').then((m) => ({ default: m.KnowledgeBaseListPage })));
 const ArticleDetailPage = lazy(() => import('@/pages/knowledge-base/detail/article-detail.page').then((m) => ({ default: m.ArticleDetailPage })));
 const CreateArticlePage = lazy(() => import('@/pages/knowledge-base/create/create-article.page').then((m) => ({ default: m.CreateArticlePage })));
@@ -318,8 +322,24 @@ export const appRouter = createBrowserRouter([
             element: <Lazy><ProblemsListPage /></Lazy>
           },
           {
+            path: appRoutes.itsmProblemNew,
+            element: <Lazy><ProblemNewPage /></Lazy>
+          },
+          {
+            path: appRoutes.itsmProblemDetail,
+            element: <Lazy><ProblemDetailPage /></Lazy>
+          },
+          {
             path: appRoutes.itsmChanges,
             element: <Lazy><ChangesListPage /></Lazy>
+          },
+          {
+            path: appRoutes.itsmChangeNew,
+            element: <Lazy><ChangeNewPage /></Lazy>
+          },
+          {
+            path: appRoutes.itsmChangeDetail,
+            element: <Lazy><ChangeDetailPage /></Lazy>
           },
           // Knowledge Base
           {

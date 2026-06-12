@@ -125,8 +125,8 @@ const generalFields: SettingFieldDescriptor[] = [
     label: 'Idioma padrao',
     type: 'select',
     options: [
-      { value: 'pt-BR', label: 'Portuguese (Brasil)' },
-      { value: 'en-US', label: 'English (US)' }
+      { value: 'pt-BR', label: 'Portugues (Brasil)' },
+      { value: 'en-US', label: 'Ingles (EUA)' }
     ]
   },
   { key: 'timezone', label: 'Fuso horario', type: 'text', placeholder: 'America/Cuiaba' },
@@ -271,7 +271,7 @@ const invoiceFields: SettingFieldDescriptor[] = [
       { value: 'PRODUCAO', label: 'Producao' }
     ]
   },
-  { key: 'allowDraft', label: 'Permitir nota em rascunho', type: 'toggle' },
+  { key: 'allowDraft', label: 'Permitir nota em edicao', type: 'toggle' },
   { key: 'requireServiceOrder', label: 'Exigir OS vinculada', type: 'toggle' },
   { key: 'requireClient', label: 'Exigir cliente', type: 'toggle' },
   { key: 'requireValidTaxId', label: 'Exigir CPF/CNPJ valido', type: 'toggle' },
@@ -1634,7 +1634,7 @@ export function SettingsPage(): React.JSX.Element {
               </Button>
             }
           >
-            <Input label="Acao" value={auditAction} onChange={(event) => setAuditAction(event.target.value)} placeholder="SETTINGS_UPDATED..." />
+            <Input label="Acao" value={auditAction} onChange={(event) => setAuditAction(event.target.value)} placeholder="Ex.: SETTINGS_UPDATED" />
           </FilterBar>
 
           {auditQuery.isError ? (

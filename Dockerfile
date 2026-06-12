@@ -14,6 +14,14 @@ RUN npx prisma generate
 RUN npm run build
 RUN npm prune --omit=dev
 
+FROM deps AS tester
+COPY tsconfig*.json nest-cli.json ./
+COPY src ./src
+COPY prisma ./prisma
+COPY test ./test
+RUN npx prisma generate
+CMD ["npm", "run", "test:e2e:phase1-smoke"]
+
 FROM deps AS migrator
 COPY prisma ./prisma
 COPY scripts/deploy/prisma-migrate-safe.sh ./scripts/deploy/prisma-migrate-safe.sh
