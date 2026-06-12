@@ -80,6 +80,22 @@ enum NotificationStatus {
   READ
 }
 
+enum NotificationReadState {
+  UNREAD
+  READ
+  ARCHIVED
+  EXPIRED
+  ACTION_PENDING
+  RESOLVED
+}
+
+enum NotificationSeverity {
+  INFO
+  ATTENTION
+  ALERT
+  CRITICAL
+}
+
 enum ScheduleConfirmationStatus {
   PENDING
   CONFIRMED
@@ -133,6 +149,9 @@ model User {
   comments                   Comment[]
   attachments                Attachment[]
   notifications              Notification[]
+  notificationPreferences    NotificationPreference[]
+  notificationEvents         NotificationEvent[]
+  createdNotifications       Notification[]              @relation("NotificationCreatedBy")
   auditLogs                  AuditLog[]                  @relation("AuditActor")
   loginHistories             LoginHistory[]
   refreshTokens              RefreshToken[]
@@ -144,6 +163,7 @@ model User {
   createdInvoices            Invoice[]                   @relation("InvoiceCreatedBy")
   issuedInvoices             Invoice[]                   @relation("InvoiceIssuedBy")
   detectedFailures           FailureHistory[]            @relation("FailureDetectedBy")
+  responsibleSuppliers       Supplier[]                  @relation("SupplierResponsibleInternal")
   createdAt                  DateTime                    @default(now())
   updatedAt                  DateTime                    @updatedAt
   deletedAt                  DateTime?
@@ -577,22 +597,78 @@ model Schedule {
 }
 
 model Notification {
-  id        String              @id @default(uuid())
-  userId    String?
-  type      String
-  channel   NotificationChannel
-  status    NotificationStatus  @default(PENDING)
-  title     String
-  message   String
-  payload   Json?
-  sentAt    DateTime?
-  readAt    DateTime?
-  user      User?               @relation(fields: [userId], references: [id])
-  createdAt DateTime            @default(now())
+  id              String                @id @default(uuid())
+  userId          String?
+  recipientRole   String?
+  type            String
+  category        String?
+  module          String?
+  channel         NotificationChannel
+  status          NotificationStatus    @default(PENDING)
+  state           NotificationReadState @default(UNREAD)
+  priority        Priority              @default(MEDIUM)
+  severity        NotificationSeverity  @default(INFO)
+  title           String
+  message         String
+  relatedEntity   String?
+  relatedEntityId String?
+  actionUrl       String?
+  payload         Json?
+  metadata        Json?
+  dedupeKey       String?
+  actionRequired  Boolean               @default(false)
+  sentAt          DateTime?
+  readAt          DateTime?
+  archivedAt      DateTime?
+  resolvedAt      DateTime?
+  expiresAt       DateTime?
+  createdById     String?
+  user            User?                 @relation(fields: [userId], references: [id])
+  createdBy       User?                 @relation("NotificationCreatedBy", fields: [createdById], references: [id])
+  events          NotificationEvent[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 
-  @@index([userId, status])
+  @@index([userId, state])
+  @@index([recipientRole, state])
+  @@index([module, type])
+  @@index([category, state])
   @@index([createdAt])
   @@index([channel, status])
+  @@index([dedupeKey])
+}
+
+model NotificationPreference {
+  id                  String   @id @default(uuid())
+  userId              String
+  module              String
+  type                String
+  enabled             Boolean  @default(true)
+  receiveInApp        Boolean  @default(true)
+  receiveEmail        Boolean  @default(false)
+  receiveCriticalOnly Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, module, type])
+  @@index([userId])
+  @@index([module, type])
+}
+
+model NotificationEvent {
+  id             String       @id @default(uuid())
+  notificationId String
+  eventType      String
+  userId         String?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id])
+
+  @@index([notificationId, createdAt])
+  @@index([eventType])
+  @@index([userId])
 }
 
 model Invoice {
@@ -633,23 +709,44 @@ model Invoice {
 }
 
 model AuditLog {
-  id         String   @id @default(uuid())
-  actorId    String?
-  action     String
-  resource   String
-  resourceId String?
-  before     Json?
-  after      Json?
-  metadata   Json?
-  ip         String?
-  userAgent  String?
-  severity   String   @default("INFO")
-  actor      User?    @relation("AuditActor", fields: [actorId], references: [id])
-  createdAt  DateTime @default(now())
+  id            String   @id @default(uuid())
+  eventId       String   @unique @default(uuid())
+  actorId       String?
+  userName      String?
+  userEmail     String?
+  userRole      String?
+  action        String
+  actionType    String   @default("UNKNOWN")
+  module        String?
+  resource      String
+  resourceId    String?
+  entityName    String?
+  entityId      String?
+  description   String?
+  before        Json?
+  oldValues     Json?
+  after         Json?
+  newValues     Json?
+  changedFields Json?
+  metadata      Json?
+  severity      String   @default("INFO")
+  status        String   @default("SUCCESS")
+  ip            String?
+  ipAddress     String?
+  userAgent     String?
+  requestMethod String?
+  requestPath   String?
+  reason        String?
+  errorMessage  String?
+  actor         User?    @relation("AuditActor", fields: [actorId], references: [id])
+  createdAt     DateTime @default(now())
 
   @@index([actorId])
+  @@index([eventId])
+  @@index([module, entityName])
   @@index([resource, resourceId])
   @@index([action])
+  @@index([status, severity])
   @@index([createdAt])
 }
 
@@ -870,30 +967,58 @@ enum SupplierHistoryActionType {
 }
 
 model Supplier {
-  id               String                    @id @default(uuid())
-  name             String
-  legalName        String?
-  taxId            String                    @unique
-  status           SupplierStatus            @default(ACTIVE)
-  email            String?
-  phone            String?
-  contactName      String?
-  notes            String?
-  active           Boolean                   @default(true)
-  assets           Asset[]
-  contacts         SupplierContact[]
-  documents        SupplierDocument[]
-  bankAccounts     SupplierBankAccount[]
-  history          SupplierHistory[]
-  operationalLinks SupplierOperationalLink[]
-  contracts        SupplierContract[]
-  createdAt        DateTime                  @default(now())
-  updatedAt        DateTime                  @updatedAt
-  deletedAt        DateTime?
+  id                    String                    @id @default(uuid())
+  name                  String
+  legalName             String?
+  taxId                 String                    @unique
+  status                SupplierStatus            @default(ACTIVE)
+  personType            String?
+  category              String?
+  supplierType          String?
+  municipalRegistration String?
+  stateRegistration     String?
+  email                 String?
+  phone                 String?
+  contactName           String?
+  responsibleInternalId String?
+  zipCode               String?
+  street                String?
+  number                String?
+  complement            String?
+  district              String?
+  city                  String?
+  state                 String?
+  country               String?                   @default("Brasil")
+  reference             String?
+  taxRegime             String?
+  mainCnae              String?
+  serviceDescription    String?
+  withholdIss           Boolean?
+  withholdInss          Boolean?
+  withholdIrrf          Boolean?
+  withholdPis           Boolean?
+  withholdCofins        Boolean?
+  withholdCsll          Boolean?
+  notes                 String?
+  active                Boolean                   @default(true)
+  responsibleInternal   User?                     @relation("SupplierResponsibleInternal", fields: [responsibleInternalId], references: [id])
+  assets                Asset[]
+  contacts              SupplierContact[]
+  documents             SupplierDocument[]
+  bankAccounts          SupplierBankAccount[]
+  history               SupplierHistory[]
+  operationalLinks      SupplierOperationalLink[]
+  contracts             SupplierContract[]
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+  deletedAt             DateTime?
 
   @@index([name])
   @@index([status])
   @@index([active])
+  @@index([category])
+  @@index([city, state])
+  @@index([responsibleInternalId])
   @@index([deletedAt])
 }
 
@@ -1745,4 +1870,100 @@ model Document {
   @@index([driverId])
   @@index([vencimentoEm])
   @@index([status])
+}
+
+model CompanySetting {
+  id                    String   @id @default(uuid())
+  key                   String   @unique @default("primary")
+  legalName             String
+  tradeName             String?
+  taxId                 String   @unique
+  stateRegistration     String?
+  municipalRegistration String?
+  street                String?
+  number                String?
+  district              String?
+  city                  String?
+  state                 String?
+  zipCode               String?
+  phone                 String?
+  email                 String?
+  website               String?
+  legalResponsible      String?
+  logoUrl               String?
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([legalName])
+  @@index([taxId])
+}
+
+model PlatformSetting {
+  id          String   @id @default(uuid())
+  section     String
+  key         String
+  value       Json
+  isSensitive Boolean  @default(false)
+  isCritical  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([section, key])
+  @@index([section])
+}
+
+model ReferenceDataType {
+  id          String          @id @default(uuid())
+  code        String          @unique
+  name        String
+  description String?
+  module      String?
+  isSystem    Boolean         @default(false)
+  items       ReferenceData[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([module])
+}
+
+model ReferenceData {
+  id           String            @id @default(uuid())
+  typeId       String
+  code         String
+  name         String
+  description  String?
+  module       String?
+  isActive     Boolean           @default(true)
+  displayOrder Int               @default(0)
+  metadata     Json?
+  type         ReferenceDataType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([typeId, code])
+  @@index([typeId, isActive])
+  @@index([module])
+  @@index([displayOrder])
+}
+
+model IntegrationSetting {
+  id             String    @id @default(uuid())
+  code           String    @unique
+  name           String
+  provider       String?
+  environment    String    @default("HOMOLOGACAO")
+  status         String    @default("INATIVA")
+  endpointUrl    String?
+  credentials    Json?
+  metadata       Json?
+  lastTestedAt   DateTime?
+  lastTestStatus String?
+  lastError      String?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status])
+  @@index([environment])
 }

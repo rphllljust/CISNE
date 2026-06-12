@@ -1,6 +1,6 @@
-﻿import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
-import type { DashboardOverview } from '@/entities/dashboard/types';
+import type { DashboardOverview, ExecutiveDashboard } from '@/entities/dashboard/types';
 import { httpClient } from '@/shared/api/http-client';
 import { queryKeys } from '@/shared/constants/query-keys';
 
@@ -24,4 +24,17 @@ export function useDashboardOverview(filter: DashboardFilter) {
   });
 }
 
+async function fetchExecutiveDashboard(filter: DashboardFilter): Promise<ExecutiveDashboard> {
+  const { data } = await httpClient.get<ExecutiveDashboard>('/dashboard/executive', {
+    params: filter
+  });
 
+  return data;
+}
+
+export function useExecutiveDashboard(filter: DashboardFilter) {
+  return useQuery({
+    queryKey: queryKeys.dashboardExecutive(filter),
+    queryFn: () => fetchExecutiveDashboard(filter)
+  });
+}

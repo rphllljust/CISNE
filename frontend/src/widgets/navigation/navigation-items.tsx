@@ -114,10 +114,10 @@ export const navigationItems: NavigationItem[] = [
     section: 'ADMIN'
   },
   {
-    label: 'Configuracoes',
+    label: 'Configurações',
     path: appRoutes.settings,
     icon: Settings2,
-    roles: ['SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR'],
+    roles: ['SUPER_ADMIN', 'OPERATIONS_MANAGER'],
     section: 'ADMIN'
   }
 ];

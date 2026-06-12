@@ -8,8 +8,7 @@ import {
   SupplierOperationalLinkType,
   SupplierStatus
 } from '@prisma/client';
-import { Type } from 'class-transformer';
-import { Transform } from 'class-transformer';
+import { Type , Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
@@ -41,6 +40,31 @@ export class CreateSupplierDto {
   @IsString()
   taxId!: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  personType?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  category?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  supplierType?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  municipalRegistration?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  stateRegistration?: string;
+
   @ApiPropertyOptional({ enum: SupplierStatus, default: SupplierStatus.ACTIVE })
   @IsOptional()
   @IsEnum(SupplierStatus)
@@ -60,6 +84,101 @@ export class CreateSupplierDto {
   @IsOptional()
   @IsString()
   contactName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  responsibleInternalId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  zipCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  street?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  number?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  complement?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  district?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  state?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  country?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  reference?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  taxRegime?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  mainCnae?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  serviceDescription?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdIss?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdInss?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdIrrf?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdPis?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdCofins?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdCsll?: boolean;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -88,6 +207,31 @@ export class UpdateSupplierDto {
   @IsString()
   taxId?: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  personType?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  category?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  supplierType?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  municipalRegistration?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  stateRegistration?: string;
+
   @ApiPropertyOptional({ enum: SupplierStatus })
   @IsOptional()
   @IsEnum(SupplierStatus)
@@ -111,6 +255,101 @@ export class UpdateSupplierDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  responsibleInternalId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  zipCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  street?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  number?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  complement?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  district?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  state?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  country?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  reference?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  taxRegime?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  mainCnae?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  serviceDescription?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdIss?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdInss?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdIrrf?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdPis?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdCofins?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  withholdCsll?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
   notes?: string;
 
   @ApiPropertyOptional()
@@ -129,6 +368,48 @@ export class ListSuppliersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(SupplierStatus)
   status?: SupplierStatus;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  taxId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  state?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  responsibleInternalId?: string;
+
+  @ApiPropertyOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsOptional()
+  @IsBoolean()
+  contractActive?: boolean;
+
+  @ApiPropertyOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsOptional()
+  @IsBoolean()
+  documentPending?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  createdFrom?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  createdTo?: string;
 }
 
 export class CreateSupplierContractDto {

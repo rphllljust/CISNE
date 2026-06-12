@@ -254,8 +254,14 @@ export class ServiceOrdersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SERVICE_ORDER_CREATED',
+      actionType: 'CREATE',
+      module: 'service-orders',
+      entityName: 'ServiceOrder',
+      entityId: created.id,
+      description: `Criação da OS ${created.orderNumber}`,
       resource: 'service_order',
       resourceId: created.id,
+      status: 'SUCCESS',
       after: {
         orderNumber: created.orderNumber,
         status: created.status,
@@ -268,6 +274,13 @@ export class ServiceOrdersService {
       await this.notificationsService.createInternalNotification({
         userId: created.assignedTechnicianId,
         type: 'SERVICE_ORDER_ASSIGNED',
+        module: 'service-orders',
+        category: 'SERVICE_ORDER',
+        priority: created.priority,
+        severity: created.priority === 'CRITICAL' ? 'CRITICAL' : 'INFO',
+        relatedEntity: 'service_order',
+        relatedEntityId: created.id,
+        actionUrl: `/service-orders/${created.id}`,
         title: `Nova OS #${created.orderNumber} atribuida`,
         message: `A ordem ${created.orderNumber} foi atribuida para sua execucao.`,
         payload: {
@@ -473,16 +486,30 @@ export class ServiceOrdersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SERVICE_ORDER_UPDATED',
+      actionType: 'UPDATE',
+      module: 'service-orders',
+      entityName: 'ServiceOrder',
+      entityId: id,
+      description: `Atualização da OS ${current.orderNumber}`,
       resource: 'service_order',
       resourceId: id,
       before: {
         status: current.status,
-        priority: current.priority
+        priority: current.priority,
+        title: current.title,
+        description: current.description,
+        assignedTechnicianId: current.assignedTechnicianId,
+        assignedTeamId: current.assignedTeamId
       },
       after: {
         status: updated.status,
-        priority: updated.priority
-      }
+        priority: updated.priority,
+        title: updated.title,
+        description: updated.description,
+        assignedTechnicianId: updated.assignedTechnicianId,
+        assignedTeamId: updated.assignedTeamId
+      },
+      changedFields: ['status', 'priority', 'title', 'description', 'assignedTechnicianId', 'assignedTeamId', 'scheduledStartAt', 'scheduledEndAt', 'windowStart', 'windowEnd']
     });
 
     if (dto.dynamicFields || dto.attachments?.length) {
@@ -551,11 +578,18 @@ export class ServiceOrdersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SERVICE_ORDER_STATUS_TRANSITION',
+      actionType: 'UPDATE',
+      module: 'service-orders',
+      entityName: 'ServiceOrder',
+      entityId: id,
+      description: `Transição de status da OS ${transitioned.orderNumber} para ${dto.toStatus}`,
       resource: 'service_order',
       resourceId: id,
+      status: 'SUCCESS',
       after: {
         toStatus: dto.toStatus,
-        reason: dto.reason
+        reason: dto.reason,
+        currentStatus: transitioned.status
       }
     });
 
@@ -563,6 +597,13 @@ export class ServiceOrdersService {
       await this.notificationsService.createInternalNotification({
         userId: transitioned.assignedTechnicianId,
         type: 'SERVICE_ORDER_STATUS_UPDATED',
+        module: 'service-orders',
+        category: 'SERVICE_ORDER',
+        priority: transitioned.priority,
+        severity: transitioned.status === 'CANCELED' ? 'ALERT' : 'INFO',
+        relatedEntity: 'service_order',
+        relatedEntityId: transitioned.id,
+        actionUrl: `/service-orders/${transitioned.id}`,
         title: `OS #${transitioned.orderNumber} atualizada`,
         message: `Status alterado para ${transitioned.status}.`,
         payload: {
@@ -626,8 +667,14 @@ export class ServiceOrdersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SERVICE_ORDER_SCHEDULED',
+      actionType: 'UPDATE',
+      module: 'service-orders',
+      entityName: 'ServiceOrder',
+      entityId: id,
+      description: `Agendamento da OS ${serviceOrder.orderNumber}`,
       resource: 'service_order',
       resourceId: id,
+      status: 'SUCCESS',
       metadata: {
         scheduledStart: dto.scheduledStart,
         scheduledEnd: dto.scheduledEnd,
@@ -640,6 +687,13 @@ export class ServiceOrdersService {
       await this.notificationsService.createInternalNotification({
         userId: dto.technicianId,
         type: 'SERVICE_ORDER_SCHEDULED',
+        module: 'service-orders',
+        category: 'OPERATIONAL',
+        priority: 'MEDIUM',
+        severity: 'INFO',
+        relatedEntity: 'service_order',
+        relatedEntityId: id,
+        actionUrl: `/service-orders/${id}`,
         title: 'Novo agendamento atribuido',
         message: `OS ${id} agendada para ${dto.scheduledStart}.`,
         payload: {

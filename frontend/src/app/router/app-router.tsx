@@ -241,11 +241,17 @@ export const appRouter = createBrowserRouter([
           },
           {
             path: appRoutes.settings,
-            element: (
-              <Lazy>
-                <SettingsPage />
-              </Lazy>
-            )
+            element: <ProtectedRoute roles={['SUPER_ADMIN', 'OPERATIONS_MANAGER']} />,
+            children: [
+              {
+                index: true,
+                element: (
+                  <Lazy>
+                    <SettingsPage />
+                  </Lazy>
+                )
+              }
+            ]
           },
           {
             path: appRoutes.profile,

@@ -7,9 +7,9 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import * as request from 'supertest';
 
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
-import { AuditService } from '../src/modules/audit/application/services/audit.service';
-import { AssetsController } from '../src/modules/assets/presentation/controllers/assets.controller';
 import { AssetsService } from '../src/modules/assets/application/services/assets.service';
+import { AssetsController } from '../src/modules/assets/presentation/controllers/assets.controller';
+import { AuditService } from '../src/modules/audit/application/services/audit.service';
 
 type AssetRecord = {
   id: string;

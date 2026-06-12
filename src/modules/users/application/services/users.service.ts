@@ -33,9 +33,16 @@ export class UsersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'USER_CREATED',
+      actionType: 'CREATE',
+      module: 'users',
+      entityName: 'User',
+      entityId: user.id,
+      description: `Criação do usuário ${user.fullName}`,
       resource: 'user',
       resourceId: user.id,
+      status: 'SUCCESS',
       after: {
+        fullName: user.fullName,
         email: user.email,
         status: user.status,
         roles: user.roles
@@ -105,18 +112,26 @@ export class UsersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'USER_UPDATED',
+      actionType: 'UPDATE',
+      module: 'users',
+      entityName: 'User',
+      entityId: updated.id,
+      description: `Atualização do usuário ${updated.fullName}`,
       resource: 'user',
       resourceId: updated.id,
       before: {
+        fullName: existing.fullName,
         email: existing.email,
         status: existing.status,
         roles: existing.roles
       },
       after: {
+        fullName: updated.fullName,
         email: updated.email,
         status: updated.status,
         roles: updated.roles
-      }
+      },
+      changedFields: ['fullName', 'phone', 'avatarUrl', 'jobTitle', 'department', 'status', 'roleNames', 'teamIds', 'password']
     });
 
     return updated;
@@ -133,6 +148,11 @@ export class UsersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'USER_SOFT_DELETED',
+      actionType: 'DELETE',
+      module: 'users',
+      entityName: 'User',
+      entityId: id,
+      description: `Remoção lógica do usuário ${existing.fullName}`,
       resource: 'user',
       resourceId: id
     });

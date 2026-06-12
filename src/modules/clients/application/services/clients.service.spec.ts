@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ClientType } from '@prisma/client';
+import type { ClientType } from '@prisma/client';
 
 import { REPOSITORY_TOKENS } from '../../../../common/constants/injection-tokens';
 import { AuditService } from '../../../audit/application/services/audit.service';

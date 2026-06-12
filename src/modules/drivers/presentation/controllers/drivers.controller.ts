@@ -27,7 +27,7 @@ export class DriversController {
   constructor(private prisma: PrismaService) {}
 
   @Get()
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Listar motoristas' })
   async list(@Query('status') status?: string) {
     return this.prisma.driver.findMany({
@@ -37,7 +37,7 @@ export class DriversController {
   }
 
   @Get('available')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Listar motoristas disponíveis' })
   async getAvailable() {
     const now = new Date();
@@ -52,7 +52,7 @@ export class DriversController {
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Obter detalhe do motorista' })
   async findOne(@Param('id') id: string) {
     return this.prisma.driver.findUnique({
@@ -61,13 +61,15 @@ export class DriversController {
   }
 
   @Post()
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Criar motorista' })
   async create(@Body() dto: CreateDriverDto) {
     return this.prisma.driver.create({
       data: {
         ...dto,
+        cnhVencimentoEm: new Date(dto.cnhVencimentoEm),
+        dataContratacao: new Date(dto.dataContratacao),
         status: 'DISPONIVEL',
         ativo: true,
       },
@@ -75,7 +77,7 @@ export class DriversController {
   }
 
   @Put(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Atualizar motorista' })
   async update(@Param('id') id: string, @Body() dto: UpdateDriverDto) {
     return this.prisma.driver.update({
@@ -85,7 +87,7 @@ export class DriversController {
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Deletar motorista' })
   async delete(@Param('id') id: string) {

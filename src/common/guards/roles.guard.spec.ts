@@ -1,4 +1,3 @@
-import { ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
@@ -24,42 +23,42 @@ describe('RolesGuard', () => {
     guard = module.get<RolesGuard>(RolesGuard);
   });
 
-  const createMockExecutionContext = (
-    user: Record<string, unknown> = {},
-  ) => ({
-    switchToHttp: () => ({
-      getRequest: () => ({
-        user
-      })
-    }),
-    getHandler: () => ({}),
-    getClass: () => class TestClass {}
-  } as unknown as any);
+  const createMockExecutionContext = (user: Record<string, unknown> = {}) =>
+    ({
+      switchToHttp: () => ({
+        getRequest: () => ({
+          user
+        })
+      }),
+      getHandler: () => ({}),
+      getClass: () => class TestClass {}
+    }) as unknown as any;
 
   describe('canActivate', () => {
     it('should allow access when no roles are required', () => {
       mockReflector.getAllAndOverride.mockReturnValue(undefined);
 
-      const context = createMockExecutionContext(
-        { roles: ['USER'] }
-      );
+      const context = createMockExecutionContext({ roles: ['USER'] });
 
       expect(guard.canActivate(context)).toBe(true);
-      expect(mockReflector.get).toHaveBeenCalled();
+      expect(mockReflector.getAllAndOverride).toHaveBeenCalled();
     });
 
     it('should allow access when user has required role', () => {
-      mockReflector.get.mockReturnValue(['ADMIN']);
+      mockReflector.getAllAndOverride.mockReturnValue(['SUPER_ADMIN']);
 
       const context = createMockExecutionContext({
-        roles: ['ADMIN', 'USER']
+        roles: ['SUPER_ADMIN', 'USER']
       });
 
       expect(guard.canActivate(context)).toBe(true);
     });
 
     it('should allow access when user has one of multiple required roles', () => {
-      mockReflector.get.mockReturnValue(['ADMIN', 'SUPERVISOR']);
+      mockReflector.getAllAndOverride.mockReturnValue([
+        'SUPER_ADMIN',
+        'SUPERVISOR'
+      ]);
 
       const context = createMockExecutionContext({
         roles: ['SUPERVISOR']
@@ -69,38 +68,42 @@ describe('RolesGuard', () => {
     });
 
     it('should deny access when user lacks required role', () => {
-      mockReflector.get.mockReturnValue(['ADMIN']);
+      mockReflector.getAllAndOverride.mockReturnValue(['SUPER_ADMIN']);
 
       const context = createMockExecutionContext({
         roles: ['USER']
       });
 
-      expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+      expect(guard.canActivate(context)).toBe(false);
     });
 
     it('should deny access when user has no roles', () => {
-      mockReflector.get.mockReturnValue(['ADMIN']);
+      mockReflector.getAllAndOverride.mockReturnValue(['SUPER_ADMIN']);
 
       const context = createMockExecutionContext({
         roles: []
       });
 
-      expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+      expect(guard.canActivate(context)).toBe(false);
     });
 
     it('should deny access when user object has no roles array', () => {
-      mockReflector.get.mockReturnValue(['ADMIN']);
+      mockReflector.getAllAndOverride.mockReturnValue(['SUPER_ADMIN']);
 
       const context = createMockExecutionContext({
         id: 'user-123',
         email: 'user@test.com'
       });
 
-      expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+      expect(guard.canActivate(context)).toBe(false);
     });
 
     it('should allow access when user has matching role among multiple required roles', () => {
-      mockReflector.get.mockReturnValue(['ADMIN', 'SUPERUSER', 'SUPERVISOR']);
+      mockReflector.getAllAndOverride.mockReturnValue([
+        'SUPER_ADMIN',
+        'SUPERUSER',
+        'SUPERVISOR'
+      ]);
 
       const context = createMockExecutionContext({
         roles: ['SUPERVISOR', 'USER']
@@ -109,44 +112,44 @@ describe('RolesGuard', () => {
       expect(guard.canActivate(context)).toBe(true);
     });
 
-    it('should be case-sensitive when comparing roles', () => {
-      mockReflector.get.mockReturnValue(['ADMIN']);
+    it('should be case-sensitive when comparing normalized roles', () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['SUPER_ADMIN']);
 
       const context = createMockExecutionContext({
-        roles: ['admin']
+        roles: ['super_admin']
       });
 
-      expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+      expect(guard.canActivate(context)).toBe(false);
     });
 
-    it('should deny access when required roles list is empty', () => {
-      mockReflector.get.mockReturnValue([]);
+    it('should allow access when required roles list is empty', () => {
+      mockReflector.getAllAndOverride.mockReturnValue([]);
 
       const context = createMockExecutionContext({
-        roles: ['ADMIN']
+        roles: ['SUPER_ADMIN']
       });
 
       expect(guard.canActivate(context)).toBe(true);
     });
 
     it('should handle user with multiple roles correctly', () => {
-      mockReflector.get.mockReturnValue(['ADMIN']);
+      mockReflector.getAllAndOverride.mockReturnValue(['SUPER_ADMIN']);
 
       const context = createMockExecutionContext({
-        roles: ['USER', 'SUPERVISOR', 'ADMIN']
+        roles: ['USER', 'SUPERVISOR', 'SUPER_ADMIN']
       });
 
       expect(guard.canActivate(context)).toBe(true);
     });
 
-    it('should deny access when user has some but not all required roles', () => {
-      mockReflector.get.mockReturnValue(['ADMIN', 'SUPERUSER']);
+    it('should treat legacy aliases as canonical roles', () => {
+      mockReflector.getAllAndOverride.mockReturnValue(['SUPER_ADMIN']);
 
       const context = createMockExecutionContext({
-        roles: ['ADMIN'] // only ADMIN, missing SUPERUSER
+        roles: ['ADMIN']
       });
 
-      expect(guard.canActivate(context)).toBe(true); // Should pass if ANY role matches
+      expect(guard.canActivate(context)).toBe(true);
     });
   });
 });

@@ -46,6 +46,20 @@ export class AssetsController {
     return this.assetsService.findAll(query);
   }
 
+  @Get('summary')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
+  @ApiOperation({ summary: 'Resumo operacional dos ativos' })
+  async summary(): Promise<unknown> {
+    return this.assetsService.summary();
+  }
+
+  @Get('reports')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
+  @ApiOperation({ summary: 'Relatorio consolidado dos ativos' })
+  async reports(@Query() query: ListAssetsQueryDto): Promise<unknown> {
+    return this.assetsService.reports(query);
+  }
+
   @Get(':id')
   @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'TECHNICIAN', 'ATTENDANT')
   @ApiOperation({ summary: 'Detalhe de ativo com manutencoes e movimentacoes' })

@@ -1,6 +1,7 @@
 param(
   [string]$ProjectRoot,
-  [int]$Port = 5173
+  [int]$Port = 5173,
+  [string]$BackendBaseUrl = 'http://localhost:3000'
 )
 
 $ProjectRoot = if ($ProjectRoot) {
@@ -31,7 +32,7 @@ if (Test-Path $pidFile) {
   }
 }
 
-$cmd = "npm run dev -- --host 0.0.0.0 --port $Port"
+$cmd = "set VITE_PROXY_TARGET=$BackendBaseUrl&& npm run dev -- --host 0.0.0.0 --port $Port"
 $proc = Start-Process -FilePath "cmd.exe" -ArgumentList "/c", $cmd -WorkingDirectory $frontendDir -RedirectStandardOutput $outLog -RedirectStandardError $errLog -WindowStyle Hidden -PassThru
 $proc.Id | Set-Content $pidFile
 Write-Output "Started frontend with PID $($proc.Id)"

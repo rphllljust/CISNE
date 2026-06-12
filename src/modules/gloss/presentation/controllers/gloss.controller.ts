@@ -26,7 +26,7 @@ export class GlossController {
   constructor(private glossService: GlossService) {}
 
   @Get()
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Listar glosas' })
   async list(
     @Query('measurementId') measurementId?: string,
@@ -36,14 +36,14 @@ export class GlossController {
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Obter detalhe da glosa' })
   async findOne(@Param('id') id: string) {
     return this.glossService.findOne(id);
   }
 
   @Post()
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Criar glosa' })
   async create(@Body() dto: CreateGlossDto) {
@@ -51,14 +51,14 @@ export class GlossController {
   }
 
   @Put(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Atualizar glosa' })
   async update(@Param('id') id: string, @Body() dto: UpdateGlossDto) {
     return this.glossService.update(id, dto);
   }
 
   @Post(':id/approve')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Aprovar glosa' })
   async approve(@Param('id') id: string) {

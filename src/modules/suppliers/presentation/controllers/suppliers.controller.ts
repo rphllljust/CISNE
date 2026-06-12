@@ -55,6 +55,13 @@ export class SuppliersController {
     return this.suppliersService.findAll(query);
   }
 
+  @Get('summary')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'ATTENDANT')
+  @ApiOperation({ summary: 'Resumo consolidado de fornecedores' })
+  async summary(@Query() query: ListSuppliersQueryDto): Promise<unknown> {
+    return this.suppliersService.summary(query);
+  }
+
   @Get('contracts/expiring')
   @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Lista contratos de fornecedores proximos do vencimento' })

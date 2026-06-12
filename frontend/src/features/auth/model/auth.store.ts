@@ -4,6 +4,17 @@ import type { AuthUser, SessionStatus, UserRole } from '@/entities/auth/types';
 import { authApi, type LoginInput } from '@/features/auth/api/auth.api';
 import { tokenStorage } from '@/shared/lib/token-storage';
 
+const ROLE_ALIASES: Record<string, UserRole> = {
+  ADMIN: 'SUPER_ADMIN',
+  MANAGER: 'OPERATIONS_MANAGER',
+  OPERACOES_MANAGER: 'OPERATIONS_MANAGER',
+  FINANCIAL_MANAGER: 'OPERATIONS_MANAGER'
+};
+
+function normalizeRole(role: string): UserRole | string {
+  return ROLE_ALIASES[role] ?? role;
+}
+
 interface AuthState {
   user: AuthUser | null;
   status: SessionStatus;
@@ -86,7 +97,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return false;
     }
 
-    return roles.some((role) => user.roles.includes(role));
+    const userRoles = user.roles.map((role) => normalizeRole(role));
+    return roles.some((role) => userRoles.includes(normalizeRole(role) as UserRole));
   },
 
   hasPermission(permission) {

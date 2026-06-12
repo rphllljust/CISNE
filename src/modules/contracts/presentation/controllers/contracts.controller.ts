@@ -49,14 +49,14 @@ export class ContractsController {
   }
 
   @Post()
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Criar novo contrato' })
   async create(@Body() dto: any) {
     return this.contractsService.create(dto);
   }
 
   @Put(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Atualizar contrato' })
   async update(@Param('id') id: string, @Body() dto: any) {
     return this.contractsService.update(id, dto);
@@ -67,7 +67,7 @@ export class ContractsController {
   // ===========================================================================
 
   @Post(':id/activate')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Ativar contrato' })
   async activate(@Param('id') id: string) {
@@ -84,7 +84,7 @@ export class ContractsController {
   }
 
   @Post(':id/finish')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Finalizar contrato' })
   async finish(@Param('id') id: string) {
@@ -108,7 +108,7 @@ export class ContractsController {
   }
 
   @Post(':contractId/services')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Adicionar serviço ao contrato' })
   async addService(
     @Param('contractId') contractId: string,
@@ -118,14 +118,14 @@ export class ContractsController {
   }
 
   @Put('services/:id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Atualizar serviço contratado' })
   async updateService(@Param('id') id: string, @Body() dto: any) {
     return this.contractServicesService.update(id, dto);
   }
 
   @Delete('services/:id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remover serviço contratado' })
   async deleteService(@Param('id') id: string) {

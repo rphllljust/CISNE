@@ -37,6 +37,95 @@ export class SuppliersService {
     private readonly auditService: AuditService
   ) {}
 
+  private buildSupplierWhere(query: {
+    active?: boolean;
+    status?: SupplierStatus;
+    search?: string;
+    taxId?: string;
+    city?: string;
+    state?: string;
+    responsibleInternalId?: string;
+    contractActive?: boolean;
+    documentPending?: boolean;
+    createdFrom?: string;
+    createdTo?: string;
+  }): Prisma.SupplierWhereInput {
+    const createdAtFilters: Prisma.DateTimeFilter = {};
+
+    if (query.createdFrom) {
+      createdAtFilters.gte = new Date(query.createdFrom);
+    }
+
+    if (query.createdTo) {
+      createdAtFilters.lte = new Date(query.createdTo);
+    }
+
+    return {
+      deletedAt: null,
+      ...(typeof query.active === 'boolean' ? { active: query.active } : {}),
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.taxId ? { taxId: { contains: query.taxId.replace(/\D/g, '') } } : {}),
+      ...(query.city ? { city: { contains: query.city, mode: 'insensitive' } } : {}),
+      ...(query.state ? { state: { contains: query.state, mode: 'insensitive' } } : {}),
+      ...(query.responsibleInternalId ? { responsibleInternalId: query.responsibleInternalId } : {}),
+      ...(query.contractActive === true
+        ? {
+            contracts: {
+              some: {
+                status: SupplierContractStatus.ACTIVE,
+                OR: [{ endDate: null }, { endDate: { gt: new Date() } }]
+              }
+            }
+          }
+        : {}),
+      ...(query.contractActive === false
+        ? {
+            OR: [
+              {
+                contracts: {
+                  none: {
+                    status: SupplierContractStatus.ACTIVE,
+                    OR: [{ endDate: null }, { endDate: { gt: new Date() } }]
+                  }
+                }
+              },
+              {
+                contracts: {
+                  some: {
+                    status: { in: [SupplierContractStatus.EXPIRED, SupplierContractStatus.CANCELED] }
+                  }
+                }
+              }
+            ]
+          }
+        : {}),
+      ...(query.documentPending === true
+        ? {
+            documents: {
+              some: {
+                status: { in: ['PENDING', 'EXPIRED', 'REJECTED'] }
+              }
+            }
+          }
+        : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { name: { contains: query.search, mode: 'insensitive' } },
+              { legalName: { contains: query.search, mode: 'insensitive' } },
+              { taxId: { contains: query.search } },
+              { contactName: { contains: query.search, mode: 'insensitive' } },
+              { email: { contains: query.search, mode: 'insensitive' } },
+              { phone: { contains: query.search, mode: 'insensitive' } },
+              { city: { contains: query.search, mode: 'insensitive' } },
+              { state: { contains: query.search, mode: 'insensitive' } }
+            ]
+          }
+        : {}),
+      ...(Object.keys(createdAtFilters).length ? { createdAt: createdAtFilters } : {})
+    };
+  }
+
   async create(dto: CreateSupplierDto, actor: JwtUserPayload): Promise<Record<string, unknown>> {
     const existing = await this.prisma.supplier.findUnique({
       where: { taxId: dto.taxId },
@@ -55,9 +144,33 @@ export class SuppliersService {
         legalName: dto.legalName,
         taxId: dto.taxId,
         status,
+        personType: dto.personType,
+        category: dto.category,
+        supplierType: dto.supplierType,
+        municipalRegistration: dto.municipalRegistration,
+        stateRegistration: dto.stateRegistration,
         email: dto.email,
         phone: dto.phone,
         contactName: dto.contactName,
+        responsibleInternalId: dto.responsibleInternalId,
+        zipCode: dto.zipCode,
+        street: dto.street,
+        number: dto.number,
+        complement: dto.complement,
+        district: dto.district,
+        city: dto.city,
+        state: dto.state,
+        country: dto.country,
+        reference: dto.reference,
+        taxRegime: dto.taxRegime,
+        mainCnae: dto.mainCnae,
+        serviceDescription: dto.serviceDescription,
+        withholdIss: dto.withholdIss,
+        withholdInss: dto.withholdInss,
+        withholdIrrf: dto.withholdIrrf,
+        withholdPis: dto.withholdPis,
+        withholdCofins: dto.withholdCofins,
+        withholdCsll: dto.withholdCsll,
         notes: dto.notes,
         active
       }
@@ -76,8 +189,14 @@ export class SuppliersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SUPPLIER_CREATED',
+      actionType: 'CREATE',
+      module: 'suppliers',
       resource: 'supplier',
       resourceId: created.id,
+      entityName: 'Supplier',
+      entityId: created.id,
+      description: `Fornecedor ${created.name} cadastrado`,
+      status: 'SUCCESS',
       after: this.buildSupplierSnapshot(created)
     });
 
@@ -88,28 +207,20 @@ export class SuppliersService {
     items: Record<string, unknown>[];
     meta: { page: number; limit: number; total: number; totalPages: number };
   }> {
-    const where: Prisma.SupplierWhereInput = {
-      deletedAt: null,
-      ...(typeof query.active === 'boolean' ? { active: query.active } : {}),
-      ...(query.status ? { status: query.status } : {}),
-      ...(query.search
-        ? {
-            OR: [
-              { name: { contains: query.search, mode: 'insensitive' } },
-              { legalName: { contains: query.search, mode: 'insensitive' } },
-              { taxId: { contains: query.search } },
-              { contactName: { contains: query.search, mode: 'insensitive' } },
-              { email: { contains: query.search, mode: 'insensitive' } },
-              { phone: { contains: query.search, mode: 'insensitive' } }
-            ]
-          }
-        : {})
-    };
+    const where = this.buildSupplierWhere(query);
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.supplier.findMany({
         where,
         include: {
+          responsibleInternal: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              status: true
+            }
+          },
           contracts: {
             orderBy: { endDate: 'asc' },
             take: 5,
@@ -187,6 +298,14 @@ export class SuppliersService {
     const supplier = await this.prisma.supplier.findFirst({
       where: { id, deletedAt: null },
       include: {
+        responsibleInternal: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            status: true
+          }
+        },
         contracts: {
           orderBy: { createdAt: 'desc' }
         },
@@ -232,6 +351,67 @@ export class SuppliersService {
     return supplier;
   }
 
+  async summary(query: ListSuppliersQueryDto = {} as ListSuppliersQueryDto): Promise<Record<string, unknown>> {
+    const where = this.buildSupplierWhere(query);
+    const baseWhere = { deletedAt: null } satisfies Prisma.SupplierWhereInput;
+    const today = new Date();
+
+    const [total, active, inactive, blocked, pendingDocuments, contractExpired, activeContractSuppliers, totalContractValue] =
+      await this.prisma.$transaction([
+        this.prisma.supplier.count({ where: baseWhere }),
+        this.prisma.supplier.count({ where: { ...baseWhere, active: true } }),
+        this.prisma.supplier.count({ where: { ...baseWhere, active: false } }),
+        this.prisma.supplier.count({ where: { ...baseWhere, status: SupplierStatus.BLOCKED } }),
+        this.prisma.supplier.count({
+          where: {
+            ...baseWhere,
+            documents: { some: { status: { in: ['PENDING', 'EXPIRED', 'REJECTED'] } } }
+          }
+        }),
+        this.prisma.supplier.count({
+          where: {
+            ...baseWhere,
+            contracts: {
+              some: {
+                status: SupplierContractStatus.EXPIRED,
+                OR: [{ endDate: { lte: today } }, { endDate: null }]
+              }
+            }
+          }
+        }),
+        this.prisma.supplier.count({
+          where: {
+            ...baseWhere,
+            contracts: {
+              some: {
+                status: SupplierContractStatus.ACTIVE,
+                OR: [{ endDate: null }, { endDate: { gt: today } }]
+              }
+            }
+          }
+        }),
+        this.prisma.supplierContract.aggregate({
+          where: { supplier: baseWhere, status: SupplierContractStatus.ACTIVE },
+          _sum: { monthlyValue: true }
+        })
+      ]);
+
+    const filteredTotal = await this.prisma.supplier.count({ where });
+
+    return {
+      total,
+      active,
+      inactive,
+      blocked,
+      pendingDocuments,
+      contractExpired,
+      activeContractSuppliers,
+      totalContractValue: totalContractValue._sum.monthlyValue ?? 0,
+      filteredTotal,
+      openPaymentsTotal: 0
+    };
+  }
+
   async update(
     id: string,
     dto: UpdateSupplierDto,
@@ -265,9 +445,33 @@ export class SuppliersService {
         legalName: dto.legalName,
         taxId: dto.taxId,
         status,
+        personType: dto.personType,
+        category: dto.category,
+        supplierType: dto.supplierType,
+        municipalRegistration: dto.municipalRegistration,
+        stateRegistration: dto.stateRegistration,
         email: dto.email,
         phone: dto.phone,
         contactName: dto.contactName,
+        responsibleInternalId: dto.responsibleInternalId,
+        zipCode: dto.zipCode,
+        street: dto.street,
+        number: dto.number,
+        complement: dto.complement,
+        district: dto.district,
+        city: dto.city,
+        state: dto.state,
+        country: dto.country,
+        reference: dto.reference,
+        taxRegime: dto.taxRegime,
+        mainCnae: dto.mainCnae,
+        serviceDescription: dto.serviceDescription,
+        withholdIss: dto.withholdIss,
+        withholdInss: dto.withholdInss,
+        withholdIrrf: dto.withholdIrrf,
+        withholdPis: dto.withholdPis,
+        withholdCofins: dto.withholdCofins,
+        withholdCsll: dto.withholdCsll,
         notes: dto.notes,
         active
       }
@@ -293,8 +497,17 @@ export class SuppliersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SUPPLIER_UPDATED',
+      actionType: 'UPDATE',
+      module: 'suppliers',
       resource: 'supplier',
       resourceId: id,
+      entityName: 'Supplier',
+      entityId: id,
+      description:
+        existing.status !== updated.status || existing.active !== updated.active
+          ? `Status do fornecedor ${existing.name} alterado`
+          : `Fornecedor ${existing.name} atualizado`,
+      status: 'SUCCESS',
       before,
       after: this.buildSupplierSnapshot(updated)
     });
@@ -364,8 +577,14 @@ export class SuppliersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SUPPLIER_SOFT_DELETED',
+      actionType: 'DELETE',
+      module: 'suppliers',
       resource: 'supplier',
       resourceId: id,
+      entityName: 'Supplier',
+      entityId: id,
+      description: `Fornecedor ${existing.name} removido logicamente`,
+      status: 'SUCCESS',
       before: this.buildSupplierSnapshot(existing),
       after: {
         id: existing.id,
@@ -427,8 +646,27 @@ export class SuppliersService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'SUPPLIER_CONTRACT_CREATED',
+      actionType: 'CREATE',
+      module: 'suppliers',
       resource: 'supplier_contract',
       resourceId: created.id,
+      entityName: 'SupplierContract',
+      entityId: created.id,
+      description: `Contrato ${created.contractCode} adicionado ao fornecedor ${supplier.name}`,
+      status: 'SUCCESS',
+      before: {
+        supplierId,
+        supplierName: supplier.name,
+        supplierTaxId: supplier.taxId
+      },
+      after: {
+        contractId: created.id,
+        contractCode: created.contractCode,
+        title: created.title,
+        status: created.status,
+        monthlyValue: created.monthlyValue,
+        supplierId
+      },
       metadata: { supplierId }
     });
 
@@ -1043,9 +1281,33 @@ export class SuppliersService {
     legalName: string | null;
     taxId: string;
     status: SupplierStatus;
+    personType?: string | null;
+    category?: string | null;
+    supplierType?: string | null;
+    municipalRegistration?: string | null;
+    stateRegistration?: string | null;
     email: string | null;
     phone: string | null;
     contactName: string | null;
+    responsibleInternalId?: string | null;
+    zipCode?: string | null;
+    street?: string | null;
+    number?: string | null;
+    complement?: string | null;
+    district?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    reference?: string | null;
+    taxRegime?: string | null;
+    mainCnae?: string | null;
+    serviceDescription?: string | null;
+    withholdIss?: boolean | null;
+    withholdInss?: boolean | null;
+    withholdIrrf?: boolean | null;
+    withholdPis?: boolean | null;
+    withholdCofins?: boolean | null;
+    withholdCsll?: boolean | null;
     notes: string | null;
     active: boolean;
     deletedAt?: Date | null;
@@ -1056,9 +1318,33 @@ export class SuppliersService {
       legalName: supplier.legalName,
       taxId: supplier.taxId,
       status: supplier.status,
+      personType: supplier.personType ?? null,
+      category: supplier.category ?? null,
+      supplierType: supplier.supplierType ?? null,
+      municipalRegistration: supplier.municipalRegistration ?? null,
+      stateRegistration: supplier.stateRegistration ?? null,
       email: supplier.email,
       phone: supplier.phone,
       contactName: supplier.contactName,
+      responsibleInternalId: supplier.responsibleInternalId ?? null,
+      zipCode: supplier.zipCode ?? null,
+      street: supplier.street ?? null,
+      number: supplier.number ?? null,
+      complement: supplier.complement ?? null,
+      district: supplier.district ?? null,
+      city: supplier.city ?? null,
+      state: supplier.state ?? null,
+      country: supplier.country ?? null,
+      reference: supplier.reference ?? null,
+      taxRegime: supplier.taxRegime ?? null,
+      mainCnae: supplier.mainCnae ?? null,
+      serviceDescription: supplier.serviceDescription ?? null,
+      withholdIss: supplier.withholdIss ?? null,
+      withholdInss: supplier.withholdInss ?? null,
+      withholdIrrf: supplier.withholdIrrf ?? null,
+      withholdPis: supplier.withholdPis ?? null,
+      withholdCofins: supplier.withholdCofins ?? null,
+      withholdCsll: supplier.withholdCsll ?? null,
       notes: supplier.notes,
       active: supplier.active,
       deletedAt: supplier.deletedAt ?? null

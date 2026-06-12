@@ -64,6 +64,13 @@ export class BudgetApprovalService {
     if (so.createdById) {
       await this.notificationsService.createInternalNotification({
         userId: so.createdById,
+        module: 'service-orders',
+        category: 'OPERATIONAL',
+        priority: 'MEDIUM',
+        severity: dto.decision === 'REJECTED' ? 'ALERT' : 'INFO',
+        relatedEntity: 'service_order',
+        relatedEntityId: dto.serviceOrderId,
+        actionUrl: `/service-orders/${dto.serviceOrderId}`,
         title: `Orçamento ${dto.decision === 'APPROVED' ? 'aprovado' : 'rejeitado'} — OS #${so.orderNumber}`,
         message:
           dto.decision === 'APPROVED'

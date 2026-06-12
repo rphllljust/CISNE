@@ -3,6 +3,7 @@ import { AttachmentCategory, InvoiceStatus } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
+  IsIn,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -125,6 +126,11 @@ export class ListInvoicesQueryDto extends PaginationQueryDto {
   @IsEnum(InvoiceStatus)
   status?: InvoiceStatus;
 
+  @ApiPropertyOptional({ description: 'Status financeiro derivado', example: 'OPEN' })
+  @IsOptional()
+  @IsIn(['OPEN', 'PAID', 'CANCELED'])
+  financialStatus?: 'OPEN' | 'PAID' | 'CANCELED';
+
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @Transform(({ value }) => (value === '' || value === null ? undefined : value))
@@ -145,6 +151,73 @@ export class ListInvoicesQueryDto extends PaginationQueryDto {
   @ValidateIf((obj) => obj.contractId !== undefined && obj.contractId !== null && obj.contractId !== '')
   @IsUUID()
   contractId?: string;
+
+  @ApiPropertyOptional({ description: 'Filtra pelo numero da nota', example: 1234 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 0 })
+  @Min(1)
+  invoiceNumber?: number;
+
+  @ApiPropertyOptional({ description: 'Filtra pela serie', example: 'NFS' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  series?: string;
+
+  @ApiPropertyOptional({ description: 'Busca por referencia externa' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  externalReference?: string;
+
+  @ApiPropertyOptional({ description: 'Busca pelo nome do cliente' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  clientSearch?: string;
+
+  @ApiPropertyOptional({ description: 'Busca pelo CPF/CNPJ do cliente' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  taxIdSearch?: string;
+
+  @ApiPropertyOptional({ description: 'Busca pela OS vinculada' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  orderSearch?: string;
+
+  @ApiPropertyOptional({ description: 'Filtra pelo tipo de documento', example: 'NFS-E' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  documentType?: string;
+
+  @ApiPropertyOptional({ format: 'date-time', description: 'Data inicial da emissao' })
+  @IsOptional()
+  @IsDateString()
+  issuedFrom?: string;
+
+  @ApiPropertyOptional({ format: 'date-time', description: 'Data final da emissao' })
+  @IsOptional()
+  @IsDateString()
+  issuedTo?: string;
+
+  @ApiPropertyOptional({ description: 'Valor minimo bruto', example: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  minAmount?: number;
+
+  @ApiPropertyOptional({ description: 'Valor maximo bruto', example: 99999.99 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  maxAmount?: number;
 
   @ApiPropertyOptional({ format: 'date-time' })
   @IsOptional()

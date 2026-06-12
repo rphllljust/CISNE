@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { useUiStore } from '@/shared/lib/ui.store';
 import { Button } from '@/shared/ui/button';
 import { ToggleThemeButton } from '@/shared/ui/toggle-theme';
+import { NotificationCenterButton } from '@/widgets/notifications/notification-center-button';
 import { navigationItems } from '@/widgets/navigation/navigation-items';
 
 import './app-shell.css';
@@ -27,6 +28,7 @@ function getInitials(name: string): string {
 
 const roleLabel: Record<string, string> = {
   SUPER_ADMIN: 'Super Admin',
+  OPERATIONS_MANAGER: 'Gerente de Operacoes',
   OPERACOES_MANAGER: 'Gerente de Operacoes',
   SUPERVISOR: 'Supervisor',
   TECHNICIAN: 'Tecnico',
@@ -163,6 +165,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
           <div className="topbar-right">
             <ToggleThemeButton />
+            <NotificationCenterButton />
             <Link to={appRoutes.profile} className="topbar-user topbar-user-link">
               <div className="topbar-user-info">
                 <span className="topbar-user-name">{user?.fullName ?? 'Usuario'}</span>

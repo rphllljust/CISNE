@@ -9,7 +9,8 @@ export enum ContractServiceUnit {
 
 export class CreateContractServiceDto {
   @IsString()
-  contractId!: string;
+  @IsOptional()
+  contractId?: string;
 
   @IsString()
   serviceTypeId!: string;

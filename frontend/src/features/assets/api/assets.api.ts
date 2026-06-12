@@ -14,17 +14,22 @@ export interface Asset {
   code: string;
   name: string;
   description?: string;
+  assetTag?: string;
   serialNumber?: string;
   category: string;
   model?: string;
+  manufacturer?: string;
   brand?: string;
   status: AssetStatus;
   condition: AssetCondition;
   location?: string;
   acquisitionDate?: string;
   acquisitionCost?: number;
+  purchaseDate?: string;
   warrantyUntil?: string;
   depreciationEndDate?: string;
+  warrantyExpiresAt?: string;
+  nextMaintenanceAt?: string;
   nextPreventiveAt?: string;
   lastMaintenanceAt?: string;
   supplierId?: string;
@@ -49,7 +54,9 @@ export interface AssetMaintenance {
   status: MaintenanceStatus;
   description: string;
   scheduledAt: string;
+  startedAt?: string;
   completedAt?: string;
+  finishedAt?: string;
   technicianId?: string;
   cost?: number;
   notes?: string;
@@ -78,6 +85,56 @@ export interface AssetsFilter {
   category?: string;
   supplierId?: string;
   active?: boolean;
+}
+
+export interface AssetSummary {
+  total: number;
+  available: number;
+  inUse: number;
+  maintenance: number;
+  inactive: number;
+  retired: number;
+  dueSoon: number;
+  overdueMaintenance: number;
+  totalValue: number;
+  unassigned: number;
+  alertAssets: number;
+}
+
+export interface AssetReportCategoryRow {
+  category: string;
+  total: number;
+  totalValue: number;
+  active: number;
+  maintenance: number;
+  retired: number;
+}
+
+export interface AssetReportStatusRow {
+  status: AssetStatus;
+  total: number;
+  totalValue: number;
+}
+
+export interface AssetReportResponsibleRow {
+  assignedTechnicianId: string | null;
+  assignedTechnicianName: string;
+  total: number;
+  totalValue: number;
+  active: number;
+  maintenance: number;
+}
+
+export interface AssetReport {
+  period: {
+    search?: string;
+    status?: string;
+    category?: string;
+  };
+  totals: AssetSummary;
+  byCategory: AssetReportCategoryRow[];
+  byStatus: AssetReportStatusRow[];
+  byResponsible: AssetReportResponsibleRow[];
 }
 
 export interface CreateAssetInput {
@@ -130,6 +187,8 @@ export interface CreateInventoryTransactionInput {
 const KEYS = {
   list: (p: object) => ['assets', p] as const,
   detail: (id: string) => ['assets', id] as const,
+  summary: () => ['assets', 'summary'] as const,
+  report: (p: object) => ['assets', 'report', p] as const,
 };
 
 export function useAssets(filter: AssetsFilter) {
@@ -150,6 +209,27 @@ export function useAssetById(id: string) {
       return data;
     },
     enabled: Boolean(id)
+  });
+}
+
+export function useAssetSummary() {
+  return useQuery({
+    queryKey: KEYS.summary(),
+    queryFn: async () => {
+      const { data } = await httpClient.get<AssetSummary>('/assets/summary');
+      return data;
+    }
+  });
+}
+
+export function useAssetReport(filter: AssetsFilter) {
+  return useQuery({
+    queryKey: KEYS.report(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<AssetReport>('/assets/reports', { params: filter });
+      return data;
+    },
+    enabled: false
   });
 }
 

@@ -155,14 +155,44 @@ export interface Supplier {
   legalName?: string | null;
   taxId: string;
   status: SupplierStatus;
+  personType?: string | null;
+  category?: string | null;
+  supplierType?: string | null;
+  municipalRegistration?: string | null;
+  stateRegistration?: string | null;
   email?: string | null;
   phone?: string | null;
   contactName?: string | null;
+  responsibleInternalId?: string | null;
+  zipCode?: string | null;
+  street?: string | null;
+  number?: string | null;
+  complement?: string | null;
+  district?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  reference?: string | null;
+  taxRegime?: string | null;
+  mainCnae?: string | null;
+  serviceDescription?: string | null;
+  withholdIss?: boolean | null;
+  withholdInss?: boolean | null;
+  withholdIrrf?: boolean | null;
+  withholdPis?: boolean | null;
+  withholdCofins?: boolean | null;
+  withholdCsll?: boolean | null;
   notes?: string | null;
   active: boolean;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string | null;
+  responsibleInternal?: {
+    id: string;
+    fullName: string;
+    email: string;
+    status: 'ACTIVE' | 'INACTIVE';
+  } | null;
   contracts?: SupplierContract[];
   contacts?: SupplierContact[];
   bankAccounts?: SupplierBankAccount[];
@@ -188,22 +218,67 @@ export interface Supplier {
   };
 }
 
+export interface SupplierSummary {
+  total: number;
+  active: number;
+  inactive: number;
+  blocked: number;
+  pendingDocuments: number;
+  contractExpired: number;
+  activeContractSuppliers: number;
+  totalContractValue: number | string;
+  filteredTotal: number;
+  openPaymentsTotal: number;
+}
+
 export interface SuppliersFilter {
   page?: number;
   limit?: number;
   search?: string;
+  taxId?: string;
+  city?: string;
+  state?: string;
+  responsibleInternalId?: string;
   active?: boolean;
   status?: SupplierStatus;
+  contractActive?: boolean;
+  documentPending?: boolean;
+  createdFrom?: string;
+  createdTo?: string;
 }
 
 export interface CreateSupplierInput {
   name: string;
   legalName?: string;
   taxId: string;
+  personType?: string;
+  category?: string;
+  supplierType?: string;
+  municipalRegistration?: string;
+  stateRegistration?: string;
   status?: SupplierStatus;
   email?: string;
   phone?: string;
   contactName?: string;
+  responsibleInternalId?: string;
+  zipCode?: string;
+  street?: string;
+  number?: string;
+  complement?: string;
+  district?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  reference?: string;
+  taxRegime?: string;
+  mainCnae?: string;
+  serviceDescription?: string;
+  withholdIss?: boolean;
+  withholdInss?: boolean;
+  withholdIrrf?: boolean;
+  withholdPis?: boolean;
+  withholdCofins?: boolean;
+  withholdCsll?: boolean;
   notes?: string;
   active?: boolean;
 }
@@ -212,10 +287,34 @@ export interface UpdateSupplierInput {
   name?: string;
   legalName?: string;
   taxId?: string;
+  personType?: string;
+  category?: string;
+  supplierType?: string;
+  municipalRegistration?: string;
+  stateRegistration?: string;
   status?: SupplierStatus;
   email?: string;
   phone?: string;
   contactName?: string;
+  responsibleInternalId?: string;
+  zipCode?: string;
+  street?: string;
+  number?: string;
+  complement?: string;
+  district?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  reference?: string;
+  taxRegime?: string;
+  mainCnae?: string;
+  serviceDescription?: string;
+  withholdIss?: boolean;
+  withholdInss?: boolean;
+  withholdIrrf?: boolean;
+  withholdPis?: boolean;
+  withholdCofins?: boolean;
+  withholdCsll?: boolean;
   notes?: string;
   active?: boolean;
 }
@@ -305,6 +404,7 @@ export interface ExpiringContractsFilter {
 const KEYS = {
   list: (params: object) => ['suppliers', params] as const,
   detail: (id: string) => ['suppliers', id] as const,
+  summary: (params: object) => ['suppliers', 'summary', params] as const,
   contracts: {
     expiring: (params: object) => ['suppliers', 'contracts', 'expiring', params] as const
   },
@@ -333,6 +433,16 @@ export function useSuppliers(filter: SuppliersFilter) {
     queryKey: KEYS.list(filter),
     queryFn: async () => {
       const { data } = await httpClient.get<PaginatedResult<Supplier>>('/suppliers', { params: filter });
+      return data;
+    }
+  });
+}
+
+export function useSupplierSummary(filter: Omit<SuppliersFilter, 'page' | 'limit'> = {}) {
+  return useQuery({
+    queryKey: KEYS.summary(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<SupplierSummary>('/suppliers/summary', { params: filter });
       return data;
     }
   });
@@ -575,6 +685,18 @@ export function useUpdateSupplierDocument() {
     }: UpdateSupplierDocumentInput & { supplierId: string; documentId: string }) => {
       const { data } = await httpClient.patch<SupplierDocument>(`/suppliers/${supplierId}/documents/${documentId}`, payload);
       return data;
+    },
+    onSuccess: async (_data, variables) => {
+      await invalidateSupplierDetail(qc, variables.supplierId);
+    }
+  });
+}
+
+export function useDeleteSupplierDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ supplierId, documentId }: { supplierId: string; documentId: string }) => {
+      await httpClient.delete(`/suppliers/${supplierId}/documents/${documentId}`);
     },
     onSuccess: async (_data, variables) => {
       await invalidateSupplierDetail(qc, variables.supplierId);

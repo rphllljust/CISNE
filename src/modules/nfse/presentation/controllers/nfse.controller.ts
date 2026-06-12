@@ -24,7 +24,7 @@ export class NfseController {
   constructor(private readonly nfseService: NfseService) {}
 
   @Post('emitir')
-  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'FINANCIAL_MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({
     summary: 'Emitir NFS-e automaticamente',
     description: 'Cria e emite NFS-e quando SO e finalizada. Integra com SEFAZ, valida com certificado A1.'
@@ -41,7 +41,7 @@ export class NfseController {
   }
 
   @Get('consultar/:nfseId')
-  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'FINANCIAL_MANAGER', 'ATTENDANT')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'ATTENDANT')
   @ApiOperation({
     summary: 'Consultar status na SEFAZ',
     description: 'Verifica status atual da NFS-e no webservice da SEFAZ'
@@ -53,7 +53,7 @@ export class NfseController {
   }
 
   @Delete(':nfseId')
-  @Roles('SUPER_ADMIN', 'FINANCIAL_MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({
     summary: 'Cancelar NFS-e',
     description: 'Cancela NFS-e na SEFAZ. Operacao irreversivel.'

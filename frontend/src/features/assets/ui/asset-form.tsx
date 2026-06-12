@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import type { Asset, AssetCondition, AssetStatus } from '../api/assets.api';
@@ -169,7 +169,7 @@ export function AssetForm({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors }
   } = useForm<AssetFormValues>({
     resolver: zodResolver(assetFormSchema),
@@ -180,8 +180,15 @@ export function AssetForm({
     reset(mergedDefaults);
   }, [mergedDefaults, reset]);
 
-  const status = watch('status');
-  const condition = watch('condition');
+  const status = useWatch({ control, name: 'status' }) ?? 'IN_STOCK';
+  const condition = useWatch({ control, name: 'condition' }) ?? 'GOOD';
+  const tabs: Array<{ value: typeof section; label: string }> = [
+    { value: 'geral', label: 'Dados gerais' },
+    { value: 'tecnica', label: 'Identificacao tecnica' },
+    { value: 'patrimonial', label: 'Dados patrimoniais' },
+    { value: 'vinculos', label: 'Vinculos' },
+    { value: 'operacao', label: 'Observacoes' }
+  ];
 
   return (
     <Card>
@@ -191,18 +198,12 @@ export function AssetForm({
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', padding: '4px', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', background: 'var(--surface-soft)', marginBottom: '1rem' }}>
-        {[
-          ['geral', 'Dados gerais'],
-          ['tecnica', 'Identificacao tecnica'],
-          ['patrimonial', 'Dados patrimoniais'],
-          ['vinculos', 'Vinculos'],
-          ['operacao', 'Observacoes']
-        ].map(([value, label]) => (
+        {tabs.map(({ value, label }) => (
           <Button
             key={value}
             variant="ghost"
             size="sm"
-            onClick={() => setSection(value as typeof section)}
+            onClick={() => setSection(value)}
             type="button"
             style={{
               borderRadius: '999px',
@@ -220,7 +221,7 @@ export function AssetForm({
       <form
         className="page-grid"
         onSubmit={(event) => {
-          void handleSubmit((values) => onSubmit(toPayload(values as AssetFormValues)))(event);
+          void handleSubmit((values) => onSubmit(toPayload(values)))(event);
         }}
       >
         {section === 'geral' ? (
@@ -278,14 +279,8 @@ export function AssetForm({
             <div style={{ display: 'grid', gap: '0.4rem' }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Pre-visualizacao</span>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <StatusBadge
-                  label={assetStatusLabel[status as AssetStatus] ?? status}
-                  tone={status === 'MAINTENANCE' ? 'orange' : status === 'DISPOSED' ? 'red' : status === 'RETIRED' ? 'gray' : 'green'}
-                />
-                <StatusBadge
-                  label={assetConditionLabel[condition as AssetCondition] ?? condition}
-                  tone={condition === 'POOR' || condition === 'DAMAGED' ? 'red' : condition === 'FAIR' ? 'orange' : 'green'}
-                />
+                <StatusBadge label={assetStatusLabel[status]} tone={status === 'MAINTENANCE' ? 'orange' : status === 'DISPOSED' ? 'red' : status === 'RETIRED' ? 'gray' : 'green'} />
+                <StatusBadge label={assetConditionLabel[condition]} tone={condition === 'POOR' || condition === 'DAMAGED' ? 'red' : condition === 'FAIR' ? 'orange' : 'green'} />
               </div>
             </div>
           </div>

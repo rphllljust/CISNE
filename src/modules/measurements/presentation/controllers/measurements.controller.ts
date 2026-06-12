@@ -32,21 +32,21 @@ export class MeasurementsController {
   constructor(private measurementsService: MeasurementsService) {}
 
   @Get()
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Listar medições' })
   async list(@Query('contractId') contractId?: string) {
     return this.measurementsService.findAll(contractId);
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Obter detalhe da medição' })
   async findOne(@Param('id') id: string) {
     return this.measurementsService.findOne(id);
   }
 
   @Post()
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Criar nova medição' })
   async create(
@@ -58,7 +58,7 @@ export class MeasurementsController {
   }
 
   @Post(':id/send')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Enviar medição para cliente' })
   async send(
@@ -69,7 +69,7 @@ export class MeasurementsController {
   }
 
   @Post(':id/approve')
-  @Roles('ADMIN', 'MANAGER', 'CLIENT')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'CLIENT')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Aprovar medição (total)' })
   async approve(
@@ -81,7 +81,7 @@ export class MeasurementsController {
   }
 
   @Post(':id/approve-partial')
-  @Roles('ADMIN', 'MANAGER', 'CLIENT')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'CLIENT')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Aprovar medição (parcial com glosa)' })
   async approvePartial(
@@ -93,7 +93,7 @@ export class MeasurementsController {
   }
 
   @Post(':id/reject')
-  @Roles('ADMIN', 'MANAGER', 'CLIENT')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'CLIENT')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rejeitar medição' })
   async reject(
@@ -105,7 +105,7 @@ export class MeasurementsController {
   }
 
   @Post(':id/invoice')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Gerar fatura da medição' })
   async invoice(@Param('id') id: string) {

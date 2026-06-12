@@ -50,6 +50,20 @@ export class InvoicesController {
     return this.invoicesService.findAll(query);
   }
 
+  @Get('summary')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'ATTENDANT')
+  @ApiOperation({ summary: 'Resumo executivo das notas fiscais' })
+  async summary(@Query() query: ListInvoicesQueryDto): Promise<unknown> {
+    return this.invoicesService.summary(query);
+  }
+
+  @Get('reports')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
+  @ApiOperation({ summary: 'Relatorios consolidados das notas fiscais' })
+  async reports(@Query() query: ListInvoicesQueryDto): Promise<unknown> {
+    return this.invoicesService.reports(query);
+  }
+
   @Get(':id')
   @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR', 'ATTENDANT')
   @ApiOperation({ summary: 'Busca detalhe de nota por id' })

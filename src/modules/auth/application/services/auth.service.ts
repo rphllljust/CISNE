@@ -77,6 +77,21 @@ export class AuthService {
         ip: context.ip,
         userAgent: context.userAgent
       });
+      await this.auditService.register({
+        action: 'AUTH_LOGIN_FAILED',
+        actionType: 'AUTH',
+        resource: 'auth',
+        module: 'auth',
+        userEmail: dto.email,
+        status: 'FAILED',
+        severity: 'WARN',
+        reason: 'Invalid credentials',
+        ip: context.ip,
+        userAgent: context.userAgent,
+        metadata: {
+          email: dto.email
+        }
+      });
       throw new UnauthorizedException('Credenciais invalidas');
     }
 
@@ -89,6 +104,25 @@ export class AuthService {
         failureReason: 'Invalid credentials or inactive user',
         ip: context.ip,
         userAgent: context.userAgent
+      });
+      await this.auditService.register({
+        actorId: user.id,
+        userName: user.fullName,
+        userEmail: user.email,
+        userRole: user.userRoles[0]?.role.name,
+        action: 'AUTH_LOGIN_FAILED',
+        actionType: 'AUTH',
+        resource: 'auth',
+        module: 'auth',
+        status: 'FAILED',
+        severity: 'WARN',
+        reason: 'Invalid credentials or inactive user',
+        ip: context.ip,
+        userAgent: context.userAgent,
+        metadata: {
+          email: dto.email,
+          userStatus: user.status
+        }
       });
       throw new UnauthorizedException('Credenciais invalidas ou usuario inativo');
     }

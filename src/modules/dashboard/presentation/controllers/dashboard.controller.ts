@@ -17,4 +17,11 @@ export class DashboardController {
   async overview(@Query() query: DashboardFilterDto): Promise<Record<string, unknown>> {
     return this.dashboardService.getOverview(query);
   }
+
+  @Get('executive')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
+  @ApiOperation({ summary: 'Painel executivo consolidado' })
+  async executive(@Query() query: DashboardFilterDto): Promise<Record<string, unknown>> {
+    return this.dashboardService.getExecutive(query);
+  }
 }

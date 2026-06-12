@@ -146,8 +146,24 @@ export class InvoicesService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'INVOICE_ISSUED',
+      actionType: 'CREATE',
+      module: 'invoices',
+      entityName: 'Invoice',
+      entityId: created.id,
+      description: `Emissão da nota ${created.invoiceNumber}`,
       resource: 'invoice',
       resourceId: created.id,
+      status: 'SUCCESS',
+      after: {
+        invoiceNumber: created.invoiceNumber,
+        status: created.status,
+        grossAmount: grossAmount,
+        discountAmount: discountAmount,
+        taxAmount: taxAmount,
+        netAmount: netAmount,
+        serviceOrderId: created.serviceOrderId,
+        serviceOrderNumber: created.serviceOrder?.orderNumber
+      },
       metadata: {
         invoiceNumber: created.invoiceNumber,
         serviceOrderId: created.serviceOrderId,
@@ -162,44 +178,7 @@ export class InvoicesService {
     items: Record<string, unknown>[];
     meta: { page: number; limit: number; total: number; totalPages: number };
   }> {
-    const where: Prisma.InvoiceWhereInput = {
-      ...(query.status ? { status: query.status } : {}),
-      ...(query.clientId ? { clientId: query.clientId } : {}),
-      ...(query.serviceOrderId ? { serviceOrderId: query.serviceOrderId } : {}),
-      ...(query.contractId ? { contractId: query.contractId } : {}),
-      ...(query.startDate || query.endDate
-        ? {
-            issueDate: {
-              ...(query.startDate ? { gte: new Date(query.startDate) } : {}),
-              ...(query.endDate ? { lte: new Date(query.endDate) } : {})
-            }
-          }
-        : {})
-    };
-
-    if (query.search) {
-      const searchNumber = Number(query.search);
-      const orFilters: Prisma.InvoiceWhereInput[] = [
-        { series: { contains: query.search, mode: 'insensitive' } },
-        { externalReference: { contains: query.search, mode: 'insensitive' } },
-        {
-          serviceOrder: {
-            title: { contains: query.search, mode: 'insensitive' }
-          }
-        },
-        {
-          client: {
-            name: { contains: query.search, mode: 'insensitive' }
-          }
-        }
-      ];
-
-      if (Number.isInteger(searchNumber) && searchNumber > 0) {
-        orFilters.push({ invoiceNumber: searchNumber });
-      }
-
-      where.OR = orFilters;
-    }
+    const where = this.buildInvoiceWhere(query);
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.invoice.findMany({
@@ -220,6 +199,216 @@ export class InvoicesService {
         total,
         totalPages: Math.ceil(total / query.limit)
       }
+    };
+  }
+
+  async summary(query: ListInvoicesQueryDto): Promise<Record<string, unknown>> {
+    const where = this.buildInvoiceWhere(query);
+    const period = this.buildPeriod(query);
+
+    const [totals, statusTotals, recentInvoices, topClients] = await Promise.all([
+      this.prisma.invoice.aggregate({
+        where,
+        _count: {
+          _all: true
+        },
+        _sum: {
+          grossAmount: true,
+          discountAmount: true,
+          taxAmount: true,
+          netAmount: true
+        }
+      }),
+      this.prisma.invoice.groupBy({
+        by: ['status'],
+        where,
+        _count: {
+          _all: true
+        }
+      }),
+      this.prisma.invoice.findMany({
+        where,
+        include: {
+          client: {
+            select: {
+              id: true,
+              name: true,
+              taxId: true,
+              email: true
+            }
+          },
+          serviceOrder: {
+            select: {
+              id: true,
+              orderNumber: true,
+              title: true,
+              status: true,
+              completedAt: true
+            }
+          }
+        },
+        orderBy: [{ issueDate: 'desc' }, { createdAt: 'desc' }],
+        take: 8
+      }),
+      this.prisma.invoice.groupBy({
+        by: ['clientId'],
+        where,
+        _count: {
+          _all: true
+        },
+        _sum: {
+          netAmount: true
+        },
+        orderBy: {
+          _count: {
+            clientId: 'desc'
+          }
+        },
+        take: 5
+      })
+    ]);
+
+    const invoiceMap = recentInvoices.map((invoice) => this.mapInvoice(invoice));
+    const clientIds = topClients.map((entry) => entry.clientId);
+    const clientRecords = clientIds.length
+        ? await this.prisma.client.findMany({
+          where: {
+            id: {
+              in: clientIds
+            }
+          },
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        })
+      : [];
+
+    const clientNameById = new Map(clientRecords.map((client) => [client.id, client.name]));
+    const statusMap = new Map(statusTotals.map((item) => [item.status, item._count._all]));
+    const totalCount = totals._count._all;
+    const gross = this.toNumber(totals._sum.grossAmount ?? 0);
+    const discount = this.toNumber(totals._sum.discountAmount ?? 0);
+    const tax = this.toNumber(totals._sum.taxAmount ?? 0);
+    const net = this.toNumber(totals._sum.netAmount ?? 0);
+
+    return {
+      period,
+      totals: {
+        total: totalCount,
+        draft: statusMap.get(InvoiceStatus.DRAFT) ?? 0,
+        issued: statusMap.get(InvoiceStatus.ISSUED) ?? 0,
+        canceled: statusMap.get(InvoiceStatus.CANCELED) ?? 0,
+        open: (statusMap.get(InvoiceStatus.DRAFT) ?? 0) + (statusMap.get(InvoiceStatus.ISSUED) ?? 0),
+        gross,
+        discount,
+        tax,
+        net
+      },
+      recentInvoices: invoiceMap,
+      topClients: topClients.map((entry) => ({
+        clientId: entry.clientId,
+        clientName: clientNameById.get(entry.clientId) ?? 'Cliente nao informado',
+        total: entry._count._all,
+        netAmount: this.toNumber(entry._sum.netAmount ?? 0)
+      }))
+    };
+  }
+
+  async reports(query: ListInvoicesQueryDto): Promise<Record<string, unknown>> {
+    const summary = await this.summary(query);
+    const where = this.buildInvoiceWhere(query);
+
+    const [serviceOrderRows, monthlyRows] = await Promise.all([
+      this.prisma.invoice.groupBy({
+        by: ['serviceOrderId'],
+        where,
+        _count: {
+          _all: true
+        },
+        _sum: {
+          netAmount: true
+        },
+        orderBy: {
+          _count: {
+            serviceOrderId: 'desc'
+          }
+        },
+        take: 10
+      }),
+      this.prisma.invoice.findMany({
+        where,
+        select: {
+          issueDate: true,
+          grossAmount: true,
+          discountAmount: true,
+          taxAmount: true,
+          netAmount: true,
+          status: true
+        },
+        orderBy: [{ issueDate: 'asc' }, { createdAt: 'asc' }]
+      })
+    ]);
+
+    const serviceOrderIds = serviceOrderRows.map((entry) => entry.serviceOrderId);
+    const serviceOrders = serviceOrderIds.length
+      ? await this.prisma.serviceOrder.findMany({
+          where: {
+            id: {
+              in: serviceOrderIds
+            }
+          },
+          select: {
+            id: true,
+            orderNumber: true,
+            title: true
+          }
+        })
+      : [];
+
+    const serviceOrderById = new Map(serviceOrders.map((item) => [item.id, item]));
+    const monthlyMap = new Map<
+      string,
+      { month: string; total: number; gross: number; discount: number; tax: number; net: number }
+    >();
+
+    for (const row of monthlyRows) {
+      const month = row.issueDate.toISOString().slice(0, 7);
+      const current =
+        monthlyMap.get(month) ??
+        {
+          month,
+          total: 0,
+          gross: 0,
+          discount: 0,
+          tax: 0,
+          net: 0
+        };
+
+      current.total += 1;
+      current.gross += this.toNumber(row.grossAmount);
+      current.discount += this.toNumber(row.discountAmount);
+      current.tax += this.toNumber(row.taxAmount);
+      current.net += this.toNumber(row.netAmount);
+      monthlyMap.set(month, current);
+    }
+
+    const monthlySeries = [...monthlyMap.values()].sort((a, b) => a.month.localeCompare(b.month));
+
+    return {
+      summary,
+      topServiceOrders: serviceOrderRows.map((entry) => {
+        const serviceOrder = serviceOrderById.get(entry.serviceOrderId);
+        return {
+          serviceOrderId: entry.serviceOrderId,
+          orderNumber: serviceOrder?.orderNumber ?? null,
+          title: serviceOrder?.title ?? 'OS nao encontrada',
+          total: entry._count._all,
+          netAmount: this.toNumber(entry._sum.netAmount ?? 0)
+        };
+      }),
+      monthlySeries
     };
   }
 
@@ -266,8 +455,14 @@ export class InvoicesService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'INVOICE_CANCELED',
+      actionType: 'UPDATE',
+      module: 'invoices',
+      entityName: 'Invoice',
+      entityId: id,
+      description: `Cancelamento da nota ${id}`,
       resource: 'invoice',
       resourceId: id,
+      status: 'SUCCESS',
       metadata: {
         reason: dto.reason
       }
@@ -329,8 +524,14 @@ export class InvoicesService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'INVOICE_ATTACHMENT_UPLOADED',
+      actionType: 'CREATE',
+      module: 'invoices',
+      entityName: 'InvoiceAttachment',
+      entityId: attachment.id,
+      description: `Upload de anexo da nota ${invoiceId}`,
       resource: 'invoice',
       resourceId: invoiceId,
+      status: 'SUCCESS',
       metadata: {
         fileName: file.originalname,
         mimeType: file.mimetype,
@@ -438,8 +639,14 @@ export class InvoicesService {
     await this.auditService.register({
       actorId: actor.sub,
       action: 'INVOICE_EMAIL_SENT',
+      actionType: 'EXPORT',
+      module: 'invoices',
+      entityName: 'Invoice',
+      entityId: invoice.id,
+      description: `Envio de nota por e-mail ${invoice.invoiceNumber}`,
       resource: 'invoice',
       resourceId: invoice.id,
+      status: 'SUCCESS',
       metadata: {
         to: recipient,
         subject,
@@ -609,6 +816,127 @@ export class InvoicesService {
         xmlUrl: `/invoices/${invoice.id}/xml`
       }
     };
+  }
+
+  private buildPeriod(query: ListInvoicesQueryDto): { startDate: string | null; endDate: string | null } {
+    return {
+      startDate: query.issuedFrom ?? query.startDate ?? null,
+      endDate: query.issuedTo ?? query.endDate ?? null
+    };
+  }
+
+  private buildInvoiceWhere(query: ListInvoicesQueryDto): Prisma.InvoiceWhereInput {
+    const where: Prisma.InvoiceWhereInput = {
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.clientId ? { clientId: query.clientId } : {}),
+      ...(query.serviceOrderId ? { serviceOrderId: query.serviceOrderId } : {}),
+      ...(query.contractId ? { contractId: query.contractId } : {}),
+      ...(query.invoiceNumber ? { invoiceNumber: query.invoiceNumber } : {}),
+      ...(query.series ? { series: { contains: query.series, mode: 'insensitive' } } : {}),
+      ...(query.externalReference ? { externalReference: { contains: query.externalReference, mode: 'insensitive' } } : {}),
+      ...(query.documentType && query.documentType.trim().toUpperCase() !== 'NFS-E'
+        ? { id: { in: [] } }
+        : {}),
+      ...(query.minAmount !== undefined || query.maxAmount !== undefined
+        ? {
+            grossAmount: {
+              ...(query.minAmount !== undefined ? { gte: query.minAmount } : {}),
+              ...(query.maxAmount !== undefined ? { lte: query.maxAmount } : {})
+            }
+          }
+        : {}),
+      ...((query.issuedFrom ?? query.startDate ?? query.issuedTo ?? query.endDate)
+        ? {
+            issueDate: {
+              ...(query.issuedFrom ?? query.startDate ? { gte: new Date(query.issuedFrom ?? query.startDate ?? '') } : {}),
+              ...(query.issuedTo ?? query.endDate ? { lte: new Date(query.issuedTo ?? query.endDate ?? '') } : {})
+            }
+          }
+        : {})
+    };
+
+    if (query.financialStatus) {
+      if (query.financialStatus === 'CANCELED') {
+        where.status = InvoiceStatus.CANCELED;
+      } else if (query.financialStatus === 'OPEN') {
+        where.status = {
+          in: [InvoiceStatus.DRAFT, InvoiceStatus.ISSUED]
+        };
+      } else {
+        where.id = { in: [] };
+      }
+    }
+
+    if (query.search || query.clientSearch || query.taxIdSearch || query.orderSearch) {
+      const searchNumber = Number(query.search);
+      const orderNumber = Number(query.orderSearch);
+      const orFilters: Prisma.InvoiceWhereInput[] = [];
+
+      const searchTerm = query.search?.trim();
+      if (searchTerm) {
+        orFilters.push(
+          { series: { contains: searchTerm, mode: 'insensitive' } },
+          { externalReference: { contains: searchTerm, mode: 'insensitive' } },
+          { description: { contains: searchTerm, mode: 'insensitive' } },
+          {
+            serviceOrder: {
+              title: { contains: searchTerm, mode: 'insensitive' }
+            }
+          },
+          {
+            client: {
+              name: { contains: searchTerm, mode: 'insensitive' }
+            }
+          }
+        );
+
+        if (Number.isInteger(searchNumber) && searchNumber > 0) {
+          orFilters.push({ invoiceNumber: searchNumber });
+        }
+      }
+
+      if (query.clientSearch?.trim()) {
+        orFilters.push({
+          client: {
+            name: { contains: query.clientSearch.trim(), mode: 'insensitive' }
+          }
+        });
+      }
+
+      if (query.taxIdSearch?.trim()) {
+        const normalizedTaxId = query.taxIdSearch.replace(/\D/g, '');
+        orFilters.push({
+          client: {
+            taxId: { contains: normalizedTaxId, mode: 'insensitive' }
+          }
+        });
+      }
+
+      if (query.orderSearch?.trim()) {
+        const orderSearch = query.orderSearch.trim();
+        orFilters.push(
+          {
+            serviceOrder: {
+              title: { contains: orderSearch, mode: 'insensitive' }
+            }
+          }
+        );
+
+        if (Number.isInteger(orderNumber) && orderNumber > 0) {
+          orFilters.push({
+            serviceOrder: {
+              orderNumber
+            }
+          });
+        }
+      }
+
+      if (orFilters.length > 0) {
+        where.OR = orFilters;
+      }
+    }
+
+    return where;
   }
 
   private mapAttachment(attachment: {

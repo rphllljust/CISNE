@@ -2,7 +2,8 @@ import { IsString, IsDateString, IsArray, IsOptional } from 'class-validator';
 
 export class CreateMeasurementDto {
   @IsString()
-  contractId!: string;
+  @IsOptional()
+  contractId?: string;
 
   @IsString()
   @IsOptional()

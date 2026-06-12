@@ -2,41 +2,17 @@ import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { useAssetById, useUpdateAsset, type Asset } from '@/features/assets/api/assets.api';
-import { AssetForm, type AssetFormSubmitPayload, type AssetFormValues } from '@/features/assets/ui/asset-form';
+import { useAssetById, useUpdateAsset } from '@/features/assets/api/assets.api';
+import { useClients } from '@/features/clients/api/clients.api';
+import { useSuppliers } from '@/features/suppliers/api/suppliers.api';
+import { useUsers } from '@/features/users/api/users.api';
+import { AssetForm, type AssetFormSubmitPayload } from '@/features/assets/ui/asset-form';
 import { appRoutes } from '@/shared/constants/routes';
 import { getApiErrorMessage } from '@/shared/lib/api-error';
 import { Alert, Breadcrumbs, Button, PageHeader, Skeleton } from '@/shared/ui';
 import { useToastStore } from '@/shared/ui/toast';
 
 import '../../pages.css';
-
-function buildDefaults(asset: Asset): Partial<AssetFormValues> {
-  return {
-    code: asset.code,
-    name: asset.name,
-    category: asset.category,
-    description: asset.description ?? '',
-    serialNumber: asset.serialNumber ?? '',
-    brand: asset.brand ?? '',
-    model: asset.model ?? '',
-    status: asset.status,
-    condition: asset.condition,
-    location: asset.location ?? '',
-    acquisitionDate: asset.acquisitionDate ?? '',
-    acquisitionCost: asset.acquisitionCost != null ? String(asset.acquisitionCost) : '',
-    warrantyUntil: asset.warrantyUntil ?? '',
-    depreciationEndDate: asset.depreciationEndDate ?? '',
-    supplierId: asset.supplierId ?? '',
-    clientId: asset.clientId ?? '',
-    contractId: asset.contractId ?? '',
-    assignedTeamId: asset.assignedTeamId ?? '',
-    assignedTechnicianId: asset.assignedTechnicianId ?? '',
-    nextPreventiveAt: asset.nextPreventiveAt ?? '',
-    active: asset.active,
-    notes: asset.notes ?? ''
-  };
-}
 
 export function AssetEditPage(): React.JSX.Element {
   const { id = '' } = useParams<{ id: string }>();
@@ -45,21 +21,46 @@ export function AssetEditPage(): React.JSX.Element {
   const pushToast = useToastStore((state) => state.push);
 
   const assetQuery = useAssetById(id);
+  const suppliersQuery = useSuppliers({ page: 1, limit: 200, active: true });
+  const clientsQuery = useClients({ page: 1, limit: 200, active: true });
+  const usersQuery = useUsers({ page: 1, limit: 200, status: 'ACTIVE' });
   const updateAsset = useUpdateAsset();
+
   const defaults = useMemo(
-    () => (assetQuery.data ? buildDefaults(assetQuery.data) : undefined),
+    () =>
+      assetQuery.data
+        ? {
+            code: assetQuery.data.code,
+            name: assetQuery.data.name,
+            category: assetQuery.data.category,
+            description: assetQuery.data.description ?? '',
+            serialNumber: assetQuery.data.serialNumber ?? '',
+            brand: assetQuery.data.manufacturer ?? '',
+            model: assetQuery.data.model ?? '',
+            status: assetQuery.data.status,
+            condition: assetQuery.data.condition,
+            location: assetQuery.data.location ?? '',
+            acquisitionDate: assetQuery.data.acquisitionDate ?? '',
+            acquisitionCost: assetQuery.data.acquisitionCost != null ? String(assetQuery.data.acquisitionCost) : '',
+            warrantyUntil: assetQuery.data.warrantyUntil ?? '',
+            depreciationEndDate: assetQuery.data.depreciationEndDate ?? '',
+            supplierId: assetQuery.data.supplierId ?? '',
+            clientId: assetQuery.data.clientId ?? '',
+            contractId: assetQuery.data.contractId ?? '',
+            assignedTeamId: assetQuery.data.assignedTeamId ?? '',
+            assignedTechnicianId: assetQuery.data.assignedTechnicianId ?? '',
+            nextPreventiveAt: assetQuery.data.nextPreventiveAt ?? assetQuery.data.nextMaintenanceAt ?? '',
+            active: assetQuery.data.active,
+            notes: assetQuery.data.notes ?? ''
+          }
+        : undefined,
     [assetQuery.data]
   );
 
   const updateMutation = useMutation({
-    mutationFn: async (payload: AssetFormSubmitPayload) =>
-      updateAsset.mutateAsync({
-        id,
-        ...payload
-      }),
+    mutationFn: async (payload: AssetFormSubmitPayload) => updateAsset.mutateAsync({ id, ...payload }),
     onSuccess: async (asset) => {
       await queryClient.invalidateQueries({ queryKey: ['assets'] });
-      await queryClient.invalidateQueries({ queryKey: ['assets', id] });
       pushToast({ type: 'success', message: `Ativo ${asset.name} atualizado com sucesso.` });
       void navigate(`${appRoutes.assets}/${id}`);
     },
@@ -68,7 +69,7 @@ export function AssetEditPage(): React.JSX.Element {
     }
   });
 
-  if (assetQuery.isLoading) {
+  if (assetQuery.isLoading || suppliersQuery.isLoading || clientsQuery.isLoading || usersQuery.isLoading) {
     return (
       <section className="page-grid">
         <Skeleton height={72} />
@@ -80,7 +81,7 @@ export function AssetEditPage(): React.JSX.Element {
   if (assetQuery.isError || !assetQuery.data) {
     return (
       <section className="page-grid">
-        <PageHeader title="Editar ativo" subtitle="Nao foi possivel carregar os dados do ativo." />
+        <PageHeader title="Editar ativo" subtitle="Nao foi possivel carregar o ativo selecionado." />
         <Alert
           variant="danger"
           message={getApiErrorMessage(assetQuery.error)}
@@ -97,7 +98,7 @@ export function AssetEditPage(): React.JSX.Element {
   return (
     <section className="page-grid">
       <PageHeader
-        eyebrow="Operacoes"
+        eyebrow="Operações"
         breadcrumbs={
           <Breadcrumbs
             items={[
@@ -109,7 +110,7 @@ export function AssetEditPage(): React.JSX.Element {
           />
         }
         title={`Editar ${assetQuery.data.name}`}
-        subtitle="Atualize o cadastro do ativo sem perder o historico registrado."
+        subtitle="Atualize cadastro, vínculos e parâmetros operacionais sem perder o histórico."
         actions={
           <Button variant="secondary" onClick={() => void navigate(`${appRoutes.assets}/${id}`)}>
             Voltar
@@ -119,12 +120,15 @@ export function AssetEditPage(): React.JSX.Element {
 
       <AssetForm
         title="Dados do ativo"
-        subtitle="Edite identificacao tecnica, patrimonio e vinculos operacionais."
+        subtitle="Altere cadastro, condições e vínculo operacional."
         asset={assetQuery.data}
         defaultValues={defaults}
-        submitLabel="Salvar alteracoes"
-        errorMessage={updateMutation.isError ? getApiErrorMessage(updateMutation.error) : undefined}
+        submitLabel="Salvar alterações"
         isSubmitting={updateMutation.isPending}
+        errorMessage={updateMutation.isError ? getApiErrorMessage(updateMutation.error) : undefined}
+        supplierOptions={(suppliersQuery.data?.items ?? []).map((supplier) => ({ value: supplier.id, label: supplier.name }))}
+        clientOptions={(clientsQuery.data?.items ?? []).map((client) => ({ value: client.id, label: client.name }))}
+        technicianOptions={(usersQuery.data?.items ?? []).map((user) => ({ value: user.id, label: user.fullName }))}
         onSubmit={(values) => updateMutation.mutate(values)}
         onCancel={() => void navigate(`${appRoutes.assets}/${id}`)}
       />

@@ -79,6 +79,60 @@ export interface InvoicesFilter {
   limit?: number;
   status?: string;
   search?: string;
+  financialStatus?: string;
+  clientSearch?: string;
+  taxIdSearch?: string;
+  orderSearch?: string;
+  series?: string;
+  documentType?: string;
+  issuedFrom?: string;
+  issuedTo?: string;
+  minAmount?: string;
+  maxAmount?: string;
+}
+
+export interface InvoiceSummary {
+  period: {
+    startDate: string | null;
+    endDate: string | null;
+  };
+  totals: {
+    total: number;
+    draft: number;
+    issued: number;
+    canceled: number;
+    open: number;
+    gross: number;
+    discount: number;
+    tax: number;
+    net: number;
+  };
+  recentInvoices: Invoice[];
+  topClients: Array<{
+    clientId: string;
+    clientName: string;
+    total: number;
+    netAmount: number;
+  }>;
+}
+
+export interface InvoiceReports {
+  summary: InvoiceSummary;
+  topServiceOrders: Array<{
+    serviceOrderId: string;
+    orderNumber: number | null;
+    title: string;
+    total: number;
+    netAmount: number;
+  }>;
+  monthlySeries: Array<{
+    month: string;
+    total: number;
+    gross: number;
+    discount: number;
+    tax: number;
+    net: number;
+  }>;
 }
 
 export interface EmitInvoiceInput {
@@ -113,7 +167,9 @@ export interface SendInvoiceEmailInput {
 const KEYS = {
   list: (p: object) => ['invoices', p] as const,
   detail: (id: string) => ['invoices', id] as const,
-  attachments: (id: string) => ['invoices', id, 'attachments'] as const,
+  summary: (p: object) => ['invoices', 'summary', p] as const,
+  reports: (p: object) => ['invoices', 'reports', p] as const,
+  attachments: (id: string) => ['invoices', id, 'attachments'] as const
 };
 
 export function useInvoices(filter: InvoicesFilter) {
@@ -121,6 +177,26 @@ export function useInvoices(filter: InvoicesFilter) {
     queryKey: KEYS.list(filter),
     queryFn: async () => {
       const { data } = await httpClient.get<PaginatedResult<Invoice>>('/invoices', { params: filter });
+      return data;
+    }
+  });
+}
+
+export function useInvoiceSummary(filter: InvoicesFilter) {
+  return useQuery({
+    queryKey: KEYS.summary(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<InvoiceSummary>('/invoices/summary', { params: filter });
+      return data;
+    }
+  });
+}
+
+export function useInvoiceReports(filter: InvoicesFilter) {
+  return useQuery({
+    queryKey: KEYS.reports(filter),
+    queryFn: async () => {
+      const { data } = await httpClient.get<InvoiceReports>('/invoices/reports', { params: filter });
       return data;
     }
   });

@@ -27,7 +27,7 @@ export class CostsController {
   constructor(private costsService: CostsService) {}
 
   @Get()
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Listar custos' })
   async list(
     @Query('serviceOrderId') serviceOrderId?: string,
@@ -44,14 +44,14 @@ export class CostsController {
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Obter detalhe do custo' })
   async findOne(@Param('id') id: string) {
     return this.costsService.findOne(id);
   }
 
   @Post()
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Registrar custo' })
   async create(@Body() dto: CreateCostDto) {
@@ -59,14 +59,14 @@ export class CostsController {
   }
 
   @Put(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Atualizar custo' })
   async update(@Param('id') id: string, @Body() dto: UpdateCostDto) {
     return this.costsService.update(id, dto);
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Deletar custo' })
   async delete(@Param('id') id: string) {
@@ -78,7 +78,7 @@ export class CostsController {
   // ===========================================================================
 
   @Get('report/by-service-order/:serviceOrderId')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Total de custos por OS' })
   async getTotalByServiceOrder(@Param('serviceOrderId') serviceOrderId: string) {
     const total = await this.costsService.getTotalByServiceOrder(serviceOrderId);
@@ -86,7 +86,7 @@ export class CostsController {
   }
 
   @Get('report/by-contract/:contractId')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Total de custos por contrato' })
   async getTotalByContract(@Param('contractId') contractId: string) {
     const total = await this.costsService.getTotalByContract(contractId);
@@ -94,7 +94,7 @@ export class CostsController {
   }
 
   @Get('report/by-vehicle/:vehicleId')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Total de custos por veículo' })
   async getTotalByVehicle(@Param('vehicleId') vehicleId: string) {
     const total = await this.costsService.getTotalByVehicle(vehicleId);
@@ -102,7 +102,7 @@ export class CostsController {
   }
 
   @Get('report/by-driver/:driverId')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Total de custos por motorista' })
   async getTotalByDriver(@Param('driverId') driverId: string) {
     const total = await this.costsService.getTotalByDriver(driverId);

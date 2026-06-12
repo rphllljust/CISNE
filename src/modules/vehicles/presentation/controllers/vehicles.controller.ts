@@ -27,7 +27,7 @@ export class VehiclesController {
   constructor(private prisma: PrismaService) {}
 
   @Get()
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Listar veículos' })
   async list(@Query('status') status?: string) {
     return this.prisma.vehicle.findMany({
@@ -37,7 +37,7 @@ export class VehiclesController {
   }
 
   @Get('available')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Listar veículos disponíveis' })
   async getAvailable() {
     return this.prisma.vehicle.findMany({
@@ -47,7 +47,7 @@ export class VehiclesController {
   }
 
   @Get(':id')
-  @Roles('ADMIN', 'MANAGER', 'SUPERVISOR')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER', 'SUPERVISOR')
   @ApiOperation({ summary: 'Obter detalhe do veículo' })
   async findOne(@Param('id') id: string) {
     return this.prisma.vehicle.findUnique({
@@ -56,7 +56,7 @@ export class VehiclesController {
   }
 
   @Post()
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Criar veículo' })
   async create(@Body() dto: CreateVehicleDto) {
@@ -70,7 +70,7 @@ export class VehiclesController {
   }
 
   @Put(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @ApiOperation({ summary: 'Atualizar veículo' })
   async update(@Param('id') id: string, @Body() dto: UpdateVehicleDto) {
     return this.prisma.vehicle.update({
@@ -80,7 +80,7 @@ export class VehiclesController {
   }
 
   @Delete(':id')
-  @Roles('ADMIN', 'MANAGER')
+  @Roles('SUPER_ADMIN', 'OPERATIONS_MANAGER')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Deletar veículo' })
   async delete(@Param('id') id: string) {

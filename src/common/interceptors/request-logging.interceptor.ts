@@ -3,10 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { Injectable, Logger, NestInterceptor, type CallHandler, type ExecutionContext } from '@nestjs/common';
 import { Observable, tap } from 'rxjs';
 
+import { AuditRequestContextService } from '../../modules/audit/application/services/audit-request-context.service';
+
 @Injectable()
 export class RequestLoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger(RequestLoggingInterceptor.name);
   private readonly sensitiveKeys = ['password', 'token', 'secret', 'authorization'];
+
+  constructor(private readonly auditRequestContext: AuditRequestContextService) {}
 
   private sanitizeBody(body: unknown): unknown {
     if (!body || typeof body !== 'object') return body;
@@ -27,11 +31,27 @@ export class RequestLoggingInterceptor implements NestInterceptor {
       originalUrl: string;
       headers: Record<string, string | undefined>;
       body?: unknown;
-      user?: { sub: string };
+      ip?: string;
+      user?: { sub: string; fullName?: string; email?: string; roles?: string[] };
     }>();
     const response = context.switchToHttp().getResponse<{ statusCode: number; setHeader: (k: string, v: string) => void }>();
     const requestId = request.headers['x-request-id'] ?? randomUUID();
     response.setHeader('x-request-id', requestId);
+    this.auditRequestContext.enter({
+      requestId,
+      method: request.method,
+      path: request.originalUrl,
+      ip: request.ip ?? request.headers['x-forwarded-for'] ?? undefined,
+      userAgent: request.headers['user-agent'],
+      user: request.user
+        ? {
+            id: request.user.sub,
+            fullName: request.user.fullName,
+            email: request.user.email,
+            roles: request.user.roles
+          }
+        : undefined
+    });
 
     return next.handle().pipe(
       tap({
