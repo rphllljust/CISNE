@@ -166,7 +166,21 @@ function resolveRecipientLabel(item: NotificationItem): string {
 }
 
 function readValue<T extends string>(value?: string): T | '' {
-  return (value ?? '') as T | '';
+  return value ? (value as T) : '';
+}
+
+function formatDetailValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    return `${value}`;
+  }
+
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return '[valor indisponivel]';
+  }
 }
 
 export function NotificationsPage(): React.JSX.Element {
@@ -697,7 +711,7 @@ export function NotificationsPage(): React.JSX.Element {
                   {detailMetadata.map(([key, value]) => (
                     <div key={key} className="notification-detail-kv-item">
                       <span>{key}</span>
-                      <strong>{typeof value === 'object' ? JSON.stringify(value) : String(value)}</strong>
+                      <strong>{formatDetailValue(value)}</strong>
                     </div>
                   ))}
                 </div>

@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 
 import { PrismaService } from '../../../../infrastructure/prisma/prisma.service';
+import { createGuardedControllerTestProviders } from '../../../../test/guarded-controller-test-providers';
 
 import { DriversController } from './drivers.controller';
 
@@ -15,13 +16,14 @@ describe('DriversController', () => {
       update: jest.fn()
     }
   } as any;
+  const { providers } = createGuardedControllerTestProviders();
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
     const module = await Test.createTestingModule({
       controllers: [DriversController],
-      providers: [{ provide: PrismaService, useValue: prismaMock }]
+      providers: [{ provide: PrismaService, useValue: prismaMock }, ...providers]
     }).compile();
 
     controller = module.get(DriversController);

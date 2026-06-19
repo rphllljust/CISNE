@@ -27,7 +27,8 @@ describe('AuthService', () => {
     },
     $transaction: jest.fn(),
     loginHistory: {
-      create: jest.fn()
+      create: jest.fn(),
+      count: jest.fn()
     },
     refreshToken: {
       findMany: jest.fn(),
@@ -60,8 +61,9 @@ describe('AuthService', () => {
     sendPasswordResetEmail: jest.fn()
   };
 
-  beforeEach(async () => {
-    jest.clearAllMocks();
+    beforeEach(async () => {
+      jest.clearAllMocks();
+      mockPrismaService.loginHistory.count.mockResolvedValue(0);
 
     mockConfigService.get.mockImplementation((key: string) => {
       const config: Record<string, string> = {
@@ -157,8 +159,10 @@ describe('AuthService', () => {
       );
       expect(mockPrismaService.loginHistory.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          email: 'user@test.com',
-          success: false
+          data: expect.objectContaining({
+            email: 'user@test.com',
+            success: false
+          })
         })
       );
     });
@@ -293,7 +297,9 @@ describe('AuthService', () => {
       mockPrismaService.refreshToken.findMany.mockResolvedValue([oldRefreshToken]);
       (compare as jest.Mock).mockResolvedValue(true);
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
-      mockJwtService.signAsync.mockResolvedValue('new-token');
+      mockJwtService.signAsync
+        .mockResolvedValueOnce('new-access-token')
+        .mockResolvedValueOnce('new-refresh-token');
       mockPrismaService.refreshToken.update.mockResolvedValue({
         id: 'old-token-123',
         revokedAt: new Date()
@@ -304,8 +310,8 @@ describe('AuthService', () => {
         context
       );
 
-      expect(result.accessToken).toBe('new-token');
-      expect(result.refreshToken).toBe('new-token');
+      expect(result.accessToken).toBe('new-access-token');
+      expect(result.refreshToken).toBe('new-refresh-token');
       expect(mockPrismaService.refreshToken.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'old-token-123' }

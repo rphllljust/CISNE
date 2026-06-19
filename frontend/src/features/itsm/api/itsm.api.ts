@@ -162,8 +162,8 @@ export interface ProblemsFilter {
   page?: number;
   limit?: number;
   search?: string;
-  status?: ProblemStatus | string;
-  priority?: Priority | string;
+  status?: ProblemStatus;
+  priority?: Priority;
   ownerId?: string;
   openedById?: string;
 }

@@ -36,8 +36,22 @@ function formatCurrency(value: number | string | null | undefined): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number.isFinite(parsed) ? parsed : 0);
 }
 
+function toCsvText(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    return `${value}`;
+  }
+  if (value instanceof Date) return value.toISOString();
+  try {
+    return JSON.stringify(value) ?? '';
+  } catch {
+    return '';
+  }
+}
+
 function downloadCsv(filename: string, rows: Supplier[]): void {
-  const escape = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+  const escape = (value: unknown) => `"${toCsvText(value).replaceAll('"', '""')}"`;
   const header = ['Fornecedor', 'Nome fantasia', 'CPF/CNPJ', 'Categoria', 'Cidade', 'UF', 'Contato', 'Telefone', 'E-mail', 'Status'];
   const lines = [
     header.map(escape).join(';'),
@@ -95,7 +109,7 @@ export function SuppliersListPage(): React.JSX.Element {
   const [state, setState] = useState('');
   const [responsibleInternalId, setResponsibleInternalId] = useState('');
   const [active, setActive] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<SupplierStatus | ''>('');
   const [contractActive, setContractActive] = useState('');
   const [documentPending, setDocumentPending] = useState('');
   const [createdFrom, setCreatedFrom] = useState('');
@@ -114,7 +128,7 @@ export function SuppliersListPage(): React.JSX.Element {
       state: state || undefined,
       responsibleInternalId: responsibleInternalId || undefined,
       active: active === '' ? undefined : active === 'true',
-      status: status === '' ? undefined : (status as SupplierStatus),
+      status: status || undefined,
       contractActive: contractActive === '' ? undefined : contractActive === 'true',
       documentPending: documentPending === '' ? undefined : documentPending === 'true',
       createdFrom: createdFrom || undefined,
@@ -142,7 +156,7 @@ export function SuppliersListPage(): React.JSX.Element {
   };
 
   const handleExport = (): void => {
-    downloadCsv(`fornecedores-${new Date().toISOString().slice(0, 10)}.csv`, rows as Supplier[]);
+    downloadCsv(`fornecedores-${new Date().toISOString().slice(0, 10)}.csv`, rows);
   };
 
   const resetFilters = (): void => {
@@ -237,7 +251,7 @@ export function SuppliersListPage(): React.JSX.Element {
         <Select
           label="Ciclo de vida"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => setStatus(e.target.value as SupplierStatus | '')}
           options={[
             { value: '', label: 'Todos' },
             { value: 'ACTIVE', label: 'Ativo' },
@@ -364,7 +378,7 @@ export function SuppliersListPage(): React.JSX.Element {
               render: (row) => (
                 <StatusBadge
                   label={row.status ?? (row.active ? 'Ativo' : 'Inativo')}
-                  tone={row.status ? supplierStatusTone[row.status as SupplierStatus] : getSupplierStatusTone(row.active)}
+                  tone={row.status ? supplierStatusTone[row.status] : getSupplierStatusTone(row.active)}
                 />
               )
             },

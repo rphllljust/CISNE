@@ -11,7 +11,7 @@ const ROLE_ALIASES: Record<string, UserRole> = {
   FINANCIAL_MANAGER: 'OPERATIONS_MANAGER'
 };
 
-function normalizeRole(role: string): UserRole | string {
+function normalizeRole(role: string): string {
   return ROLE_ALIASES[role] ?? role;
 }
 
@@ -98,7 +98,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     const userRoles = user.roles.map((role) => normalizeRole(role));
-    return roles.some((role) => userRoles.includes(normalizeRole(role) as UserRole));
+    return roles.some((role) => userRoles.includes(normalizeRole(role)));
   },
 
   hasPermission(permission) {

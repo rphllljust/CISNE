@@ -39,13 +39,16 @@ const priorityTone: Record<Priority, 'green' | 'orange' | 'red'> = {
 export function ProblemsListPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
-  const [priority, setPriority] = useState('');
+  const [status, setStatus] = useState<ProblemStatus | ''>('');
+  const [priority, setPriority] = useState<Priority | ''>('');
   const [page, setPage] = useState(1);
 
+  const selectedStatus = status === '' ? undefined : status;
+  const selectedPriority = priority === '' ? undefined : priority;
+
   const filter = useMemo(
-    () => ({ page, limit: 20, search: search || undefined, status: status || undefined, priority: priority || undefined }),
-    [page, search, status, priority]
+    () => ({ page, limit: 20, search: search || undefined, status: selectedStatus, priority: selectedPriority }),
+    [page, search, selectedStatus, selectedPriority]
   );
 
   const problemsQuery = useProblems(filter);
@@ -82,7 +85,7 @@ export function ProblemsListPage(): React.JSX.Element {
         <Select
           label="Status"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => setStatus(e.target.value as ProblemStatus | '')}
           options={[
             { value: '', label: 'Todos' },
             { value: 'OPEN', label: 'Aberto' },
@@ -95,7 +98,7 @@ export function ProblemsListPage(): React.JSX.Element {
         <Select
           label="Prioridade"
           value={priority}
-          onChange={(e) => setPriority(e.target.value)}
+          onChange={(e) => setPriority(e.target.value as Priority | '')}
           options={[
             { value: '', label: 'Todas' },
             { value: 'LOW', label: 'Baixa' },

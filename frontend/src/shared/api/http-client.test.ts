@@ -1,10 +1,12 @@
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const getAccessTokenMock = vi.fn(() => null as string | null);
-const getRefreshTokenMock = vi.fn(() => null as string | null);
-const setTokensMock = vi.fn();
-const clearTokensMock = vi.fn();
+const { getAccessTokenMock, getRefreshTokenMock, setTokensMock, clearTokensMock } = vi.hoisted(() => ({
+  getAccessTokenMock: vi.fn(() => null as string | null),
+  getRefreshTokenMock: vi.fn(() => null as string | null),
+  setTokensMock: vi.fn(),
+  clearTokensMock: vi.fn()
+}));
 
 vi.mock('@/shared/lib/token-storage', () => ({
   tokenStorage: {

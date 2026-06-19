@@ -1,6 +1,9 @@
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
+import { AuditService } from '../../modules/audit/application/services/audit.service';
+import { NotificationsService } from '../../modules/notifications/application/services/notifications.service';
+
 import { RolesGuard } from './roles.guard';
 
 describe('RolesGuard', () => {
@@ -9,6 +12,12 @@ describe('RolesGuard', () => {
   const mockReflector = {
     getAllAndOverride: jest.fn()
   };
+  const mockAuditService = {
+    register: jest.fn()
+  };
+  const mockNotificationsService = {
+    createInternalNotification: jest.fn()
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -16,7 +25,9 @@ describe('RolesGuard', () => {
     const module = await Test.createTestingModule({
       providers: [
         RolesGuard,
-        { provide: Reflector, useValue: mockReflector }
+        { provide: Reflector, useValue: mockReflector },
+        { provide: AuditService, useValue: mockAuditService },
+        { provide: NotificationsService, useValue: mockNotificationsService }
       ]
     }).compile();
 

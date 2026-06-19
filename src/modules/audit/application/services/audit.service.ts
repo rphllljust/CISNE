@@ -12,8 +12,6 @@ import type { CreateAuditLogInput } from './create-audit-log.input';
 
 type AuditStatus = 'SUCCESS' | 'FAILED' | 'DENIED';
 
-type AuditSeverity = 'INFO' | 'WARN' | 'ERROR';
-
 @Injectable()
 export class AuditService {
   constructor(

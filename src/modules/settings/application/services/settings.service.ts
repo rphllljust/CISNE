@@ -80,10 +80,6 @@ function maskValue(value: unknown): unknown {
   return '****';
 }
 
-function toPlainRecord<T extends Record<string, unknown>>(value: T): T {
-  return { ...value };
-}
-
 @Injectable()
 export class SettingsService implements OnModuleInit {
   constructor(
@@ -713,11 +709,10 @@ export class SettingsService implements OnModuleInit {
     const integrations = await this.prisma.integrationSetting.findMany({ orderBy: [{ name: 'asc' }] });
 
     return integrations.map((integration) => {
-      const { credentials, ...safeIntegration } = integration;
       return {
-        ...safeIntegration,
+        ...integration,
         credentials: null,
-        credentialsMasked: credentials ? '********' : null
+        credentialsMasked: integration.credentials ? '********' : null
       };
     });
   }
@@ -732,21 +727,19 @@ export class SettingsService implements OnModuleInit {
       throw new NotFoundException('Integracao nao encontrada');
     }
 
-      const updated = await this.prisma.integrationSetting.update({
-        where: { id },
-        data: {
-          name: dto.name ?? current.name,
-          provider: dto.provider ?? current.provider,
-          environment: dto.environment ?? current.environment,
-          status: dto.status ?? current.status,
-          endpointUrl: dto.endpointUrl ?? current.endpointUrl,
-          credentials: dto.credentials
-            ? (dto.credentials as Prisma.InputJsonValue)
-            : current.credentials ?? Prisma.JsonNull,
-          metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : current.metadata ?? Prisma.JsonNull,
-          isActive: dto.isActive ?? current.isActive
-        }
-      });
+    const updated = await this.prisma.integrationSetting.update({
+      where: { id },
+      data: {
+        name: dto.name ?? current.name,
+        provider: dto.provider ?? current.provider,
+        environment: dto.environment ?? current.environment,
+        status: dto.status ?? current.status,
+        endpointUrl: dto.endpointUrl ?? current.endpointUrl,
+        credentials: dto.credentials ? (dto.credentials as Prisma.InputJsonValue) : current.credentials ?? Prisma.JsonNull,
+        metadata: dto.metadata ? (dto.metadata as Prisma.InputJsonValue) : current.metadata ?? Prisma.JsonNull,
+        isActive: dto.isActive ?? current.isActive
+      }
+    });
 
     await this.auditService.register({
       actorId: actor?.sub,
@@ -760,10 +753,7 @@ export class SettingsService implements OnModuleInit {
     });
 
     return {
-      ...(() => {
-        const { credentials, ...safeIntegration } = updated;
-        return safeIntegration;
-      })(),
+      ...updated,
       credentials: null,
       credentialsMasked: updated.credentials ? '********' : null
     };

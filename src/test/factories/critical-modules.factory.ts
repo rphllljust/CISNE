@@ -1,4 +1,4 @@
-import { ContractStatus, Priority } from '@prisma/client';
+import { ContractStatus } from '@prisma/client';
 
 export function makeVehicle(overrides: Record<string, unknown> = {}) {
   return {
@@ -169,4 +169,3 @@ export function makeServiceType(overrides: Record<string, unknown> = {}) {
     ...overrides
   };
 }
-

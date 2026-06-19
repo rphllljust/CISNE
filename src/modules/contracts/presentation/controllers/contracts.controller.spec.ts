@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 
 import { BusinessRulesService } from '../../../../common/services/business-rules.service';
+import { createGuardedControllerTestProviders } from '../../../../test/guarded-controller-test-providers';
 import { ContractServicesService } from '../../application/services/contract-services.service';
 import { ContractsService } from '../../application/services/contracts.service';
 
@@ -27,6 +28,7 @@ describe('ContractsController', () => {
   const businessRulesMock = {
     validateContractHasServices: jest.fn()
   };
+  const { providers } = createGuardedControllerTestProviders();
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -36,7 +38,8 @@ describe('ContractsController', () => {
       providers: [
         { provide: ContractsService, useValue: contractsServiceMock },
         { provide: ContractServicesService, useValue: contractServicesServiceMock },
-        { provide: BusinessRulesService, useValue: businessRulesMock }
+        { provide: BusinessRulesService, useValue: businessRulesMock },
+        ...providers
       ]
     }).compile();
 

@@ -452,7 +452,23 @@ function normalizeText(value: unknown): string {
     return '';
   }
 
-  return String(value);
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    return `${value}`;
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return '';
+  }
 }
 
 function FieldRenderer({ section, field, value, onChange, disabled }: FieldRenderProps): React.JSX.Element {
@@ -677,7 +693,7 @@ export function SettingsPage(): React.JSX.Element {
     return (overview?.referenceData ?? [])
       .filter((item) => {
         const matchesType = referenceTypeFilter ? item.typeCode === referenceTypeFilter : true;
-        const matchesActive = referenceActiveFilter ? String(item.isActive) === referenceActiveFilter : true;
+      const matchesActive = referenceActiveFilter ? normalizeText(item.isActive) === referenceActiveFilter : true;
         const matchesSearch = search
           ? [item.name, item.code, item.description ?? '', item.typeName, item.module ?? '']
               .join(' ')
@@ -698,7 +714,7 @@ export function SettingsPage(): React.JSX.Element {
         return;
       }
 
-      if (companyDraft.taxId && !isValidCpfCnpj(String(companyDraft.taxId))) {
+      if (companyDraft.taxId && !isValidCpfCnpj(normalizeText(companyDraft.taxId))) {
         toast({ type: 'error', message: 'CPF/CNPJ da empresa invalido.' });
         return;
       }
@@ -1346,7 +1362,7 @@ export function SettingsPage(): React.JSX.Element {
                             code: row.code,
                             description: row.description ?? '',
                             module: row.module ?? '',
-                            displayOrder: String(row.displayOrder),
+                            displayOrder: normalizeText(row.displayOrder),
                             isActive: row.isActive,
                             isSystem: false
                           })
@@ -1669,18 +1685,21 @@ export function SettingsPage(): React.JSX.Element {
               {
                 key: 'action',
                 title: 'Acao',
-                render: (row) => <code>{String(row.action)}</code>
+                render: (row) => <code>{normalizeText(row.action)}</code>
               },
               {
                 key: 'resource',
                 title: 'Modulo',
-                render: (row) => String(row.resource)
+                render: (row) => normalizeText(row.resource)
               },
               {
                 key: 'severity',
                 title: 'Severidade',
                 width: '120px',
-                render: (row) => <StatusBadge label={String(row.severity)} tone={String(row.severity) === 'HIGH' ? 'red' : 'gray'} />
+                render: (row) => {
+                  const severity = normalizeText(row.severity);
+                  return <StatusBadge label={severity} tone={severity === 'HIGH' ? 'red' : 'gray'} />;
+                }
               }
             ]}
           />

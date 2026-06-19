@@ -137,10 +137,13 @@ function buildVisibleFilters(filters: AuditFilterState): AuditLogFilter {
 function formatJson(value: unknown): string {
   if (value === null || value === undefined) return 'Sem dados';
   if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    return `${value}`;
+  }
   try {
     return JSON.stringify(value, null, 2);
   } catch {
-    return String(value);
+    return '[valor indisponivel]';
   }
 }
 
@@ -342,17 +345,17 @@ export function AuditPage(): React.JSX.Element {
                 {
                   key: 'action',
                   title: 'Ação',
-                  render: (row) => <code style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', background: 'var(--surface-soft)', padding: '3px 8px', borderRadius: 6, color: 'var(--primary)' }}>{String(row.action)}</code>
+                  render: (row) => <code style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', background: 'var(--surface-soft)', padding: '3px 8px', borderRadius: 6, color: 'var(--primary)' }}>{formatJson(row.action)}</code>
                 },
                 {
                   key: 'module',
                   title: 'Módulo',
-                  render: (row) => <span style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>{row.module ?? row.resource}</span>
+                  render: (row) => <span style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>{formatJson(row.module ?? row.resource)}</span>
                 },
                 {
                   key: 'entityName',
                   title: 'Entidade',
-                  render: (row) => <span style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>{row.entityName ?? row.resource}</span>
+                  render: (row) => <span style={{ fontSize: '0.84rem', color: 'var(--text-soft)' }}>{formatJson(row.entityName ?? row.resource)}</span>
                 },
                 {
                   key: 'entityId',
@@ -364,13 +367,19 @@ export function AuditPage(): React.JSX.Element {
                   key: 'severity',
                   title: 'Severidade',
                   width: '118px',
-                  render: (row) => <StatusBadge label={String(row.severity)} tone={getSeverityTone(String(row.severity))} />
+                  render: (row) => {
+                    const severity = formatJson(row.severity);
+                    return <StatusBadge label={severity} tone={getSeverityTone(severity)} />;
+                  }
                 },
                 {
                   key: 'status',
                   title: 'Status',
                   width: '110px',
-                  render: (row) => <StatusBadge label={String(row.status ?? 'SUCCESS')} tone={getStatusTone(String(row.status ?? 'SUCCESS'))} />
+                  render: (row) => {
+                    const status = formatJson(row.status ?? 'SUCCESS');
+                    return <StatusBadge label={status} tone={getStatusTone(status)} />;
+                  }
                 },
                 {
                   key: 'ip',

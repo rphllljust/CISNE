@@ -125,7 +125,7 @@ export function ChangeDetailPage(): React.JSX.Element {
     }
   }
 
-  const currentChange = change!;
+  const currentChange = change;
   const problem = currentChange.problem;
 
   return (

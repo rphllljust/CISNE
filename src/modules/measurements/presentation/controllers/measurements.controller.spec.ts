@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 
+import { createGuardedControllerTestProviders } from '../../../../test/guarded-controller-test-providers';
 import { MeasurementsService } from '../../application/services/measurements.service';
 
 import { MeasurementsController } from './measurements.controller';
@@ -17,13 +18,14 @@ describe('MeasurementsController', () => {
     reject: jest.fn(),
     invoice: jest.fn()
   };
+  const { providers } = createGuardedControllerTestProviders();
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
     const module = await Test.createTestingModule({
       controllers: [MeasurementsController],
-      providers: [{ provide: MeasurementsService, useValue: serviceMock }]
+      providers: [{ provide: MeasurementsService, useValue: serviceMock }, ...providers]
     }).compile();
 
     controller = module.get(MeasurementsController);
